@@ -44,3 +44,10 @@ def uf_por_sigla(sigla: str) -> Uf | None:
     if cod_ibge is None:
         return None
     return Uf(normalizada, cod_ibge)
+
+
+def sigla_por_cod_ibge(cod_ibge: str | None) -> str | None:
+    for sigla, codigo in COD_IBGE_POR_SIGLA.items():
+        if codigo == cod_ibge:
+            return sigla
+    return None

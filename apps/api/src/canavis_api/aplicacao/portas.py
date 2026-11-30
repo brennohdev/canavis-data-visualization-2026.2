@@ -1,6 +1,17 @@
 from datetime import date
 from typing import Protocol
 
+from canavis_api.dominio.indicadores import (
+    FonteGold,
+    IndicadorSerie,
+    LinhaIndustria,
+    LinhaProducao,
+    Metodologia,
+    Nivel,
+    PontoIndicador,
+    Tendencia,
+    Territorio,
+)
 from canavis_api.dominio.mercado import FonteMercado, PontoSerie
 from canavis_api.dominio.producao import ProducaoUF
 from canavis_api.dominio.territorio import Uf
@@ -18,3 +29,54 @@ class MercadoRepositorio(Protocol):
     def pontos(
         self, serie_ids: tuple[str, ...], desde: date | None, ate: date | None
     ) -> list[PontoSerie]: ...
+
+
+class IndicadoresRepositorio(Protocol):
+    def territorios(self, nivel: Nivel | None, cod_uf: str | None) -> tuple[Territorio, ...]: ...
+    def fontes_gold(self) -> tuple[FonteGold, ...]: ...
+    def anos_presentes(self) -> tuple[tuple[str, int], ...]: ...
+    def situacao_ultimo_levantamento(self, fonte_id: str) -> str | None: ...
+    def territorio(self, territorio_id: str) -> Territorio | None: ...
+    def linhas(self, nivel: Nivel, ano: int) -> tuple[LinhaProducao, ...]: ...
+    def serie(
+        self, territorio_id: str, nivel: Nivel, indicador: IndicadorSerie
+    ) -> tuple[PontoIndicador, ...]: ...
+    def industria(self, territorio_id: str) -> tuple[LinhaIndustria, ...]: ...
+
+
+class CalculoIndicadores(Protocol):
+    def ultimo_ano_por_fonte(
+        self, anos_presentes: tuple[tuple[str, int], ...]
+    ) -> dict[str, int]: ...
+    def produtividade_ponderada(
+        self, quantidades: list[float | None], areas: list[float | None]
+    ) -> float | None: ...
+    def participacao(self, valor: float | None, total: float | None) -> float | None: ...
+    def desvio_vs_selecao(
+        self,
+        produtividade: float | None,
+        quantidades: list[float | None],
+        areas: list[float | None],
+    ) -> float | None: ...
+    def desvio_vs_grupo(
+        self,
+        produtividade: float | None,
+        tier: str | None,
+        quantidades: list[float | None],
+        areas: list[float | None],
+    ) -> float | None: ...
+    def share_atr_acucar(
+        self, acucar_mil_t: float | None, anidro_mil_l: float | None, hidratado_mil_l: float | None
+    ) -> float | None: ...
+    def share_atr_etanol(
+        self, acucar_mil_t: float | None, anidro_mil_l: float | None, hidratado_mil_l: float | None
+    ) -> float | None: ...
+    def atr_acucar_kg(self, acucar_mil_t: float | None) -> float | None: ...
+    def atr_etanol_kg(
+        self, anidro_mil_l: float | None, hidratado_mil_l: float | None
+    ) -> float | None: ...
+    def tendencias(self, anos: list[int], valores: list[float | None]) -> tuple[Tendencia, ...]: ...
+
+
+class CatalogoRepositorio(Protocol):
+    def carregar(self) -> Metodologia: ...

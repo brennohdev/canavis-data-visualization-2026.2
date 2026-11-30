@@ -1,13 +1,13 @@
 from fastapi.responses import JSONResponse
 
-from canavis_api.aplicacao.saude import VerificarDados
+from canavis_api.aplicacao.saude import ConsultarSaude
 from canavis_api.apresentacao.controladores.base import ControladorBase
 from canavis_api.apresentacao.esquemas import SaudeResposta
 
 
 class SaudeControlador(ControladorBase):
-    def __init__(self, verificar_dados: VerificarDados) -> None:
-        self._verificar_dados = verificar_dados
+    def __init__(self, consultar_saude: ConsultarSaude) -> None:
+        self._consultar_saude = consultar_saude
         super().__init__()
 
     def _registrar_rotas(self) -> None:
@@ -20,7 +20,20 @@ class SaudeControlador(ControladorBase):
         )
 
     def saude(self) -> JSONResponse:
-        if self._verificar_dados.executar():
-            return JSONResponse(SaudeResposta(status="ok", dados=True).model_dump())
-        corpo = SaudeResposta(status="degradado", dados=False).model_dump()
-        return JSONResponse(corpo, status_code=503)
+        saude = self._consultar_saude.executar()
+        if saude.dados:
+            corpo = SaudeResposta(
+                status="ok",
+                dados=True,
+                fontes=[
+                    {
+                        "fonte_id": f.fonte_id,
+                        "ultimo_ano": f.ultimo_ano,
+                        "defasagem_anos": f.defasagem_anos,
+                    }
+                    for f in saude.fontes
+                ],
+            )
+            return JSONResponse(corpo.model_dump())
+        corpo = SaudeResposta(status="degradado", dados=False)
+        return JSONResponse(corpo.model_dump(), status_code=503)

@@ -21,7 +21,15 @@ def cliente():
 def test_saude_ok(cliente):
     r = cliente().get("/api/v1/saude")
     assert r.status_code == 200
-    assert r.json() == {"status": "ok", "dados": True}
+    corpo = r.json()
+    assert corpo["status"] == "ok" and corpo["dados"] is True
+    fontes = {f["fonte_id"]: f for f in corpo["fontes"]}
+    assert {i: f["ultimo_ano"] for i, f in fontes.items()} == {
+        "ibge_pam_1612": 2023,
+        "anp_vendas_etanol": 2024,
+        "conab_cana": 2026,
+    }
+    assert all(set(f) == {"fonte_id", "ultimo_ano", "defasagem_anos"} for f in fontes.values())
 
 
 def test_producao_pb_2021(cliente):
@@ -43,7 +51,11 @@ def test_ano_fora_do_intervalo_404(cliente):
 
 
 def test_ano_invalido_422(cliente):
-    assert cliente().get("/api/v1/uf/PB/producao?ano=abc").status_code == 422
+    r = cliente().get("/api/v1/uf/PB/producao?ano=abc")
+    assert r.status_code == 422
+    assert isinstance(r.json()["detail"], str)
+    assert r.json()["detail"].startswith("Valor inválido para «ano»: ")
+    assert "abc" not in r.json()["detail"]
 
 
 def test_injecao_de_sql_na_sigla_404(cliente):
@@ -55,7 +67,9 @@ def test_injecao_de_sql_na_sigla_404(cliente):
 
 def test_dados_ausentes_503(cliente, tmp_path):
     c = cliente(data_dir=tmp_path)
-    assert c.get("/api/v1/saude").status_code == 503
+    r = c.get("/api/v1/saude")
+    assert r.status_code == 503
+    assert r.json() == {"status": "degradado", "dados": False, "fontes": []}
     r = c.get("/api/v1/uf/PB/producao?ano=2021")
     assert r.status_code == 503
     assert "indisponíveis" in r.json()["detail"]
