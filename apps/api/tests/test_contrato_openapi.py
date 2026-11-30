@@ -58,3 +58,22 @@ def test_openapi_descreve_todas_as_rotas_novas():
         "/api/v1/metodologia",
     }
     assert esperadas <= set(rotas)
+
+
+def test_tiers_do_busca_ts_batem_com_a_dimensao_territorio():
+    import duckdb
+
+    texto = BUSCA_TS.read_text(encoding="utf-8")
+    bloco = re.search(r"export const TIERS = \{(.*?)\} as const;", texto, re.DOTALL).group(1)
+    do_front = set(re.findall(r':\s*"([^"]+)"', bloco))
+    parquet = DADOS / "dim_territorio.parquet"
+    linhas = duckdb.connect().execute(
+        "SELECT DISTINCT tier FROM read_parquet(?) WHERE nivel_territorial = 'uf' AND tier IS NOT NULL",
+        [str(parquet)],
+    )
+    assert do_front == {linha[0] for linha in linhas.fetchall()}
+
+
+def test_ano_padrao_do_busca_ts_e_o_ultimo_ano():
+    texto = BUSCA_TS.read_text(encoding="utf-8")
+    assert re.search(r"export const ANO_PADRAO = ANO_MAX;", texto)

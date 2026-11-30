@@ -1,19 +1,22 @@
-import { PainelLeitura } from "@/components/dados/painel-leitura";
+import { EstadoDaVisao } from "@/components/dados/estado-da-visao";
+import { LinkRota } from "@/components/dados/link-rota";
 import { Pagina } from "@/components/ui/pagina";
-import { LinkTexto } from "@/components/ui/link-texto";
 import { Titulo } from "@/components/ui/titulo";
+import type { Ref } from "@/lib/busca";
+import { useBuscaAtual } from "@/lib/navegacao";
+import { PainelPanorama } from "@/routes/painel-panorama";
 
-export function TelaInicio() {
+export function TelaInicio({ ano, ref }: { ano: number; ref: Ref }) {
+  const busca = useBuscaAtual();
   return (
     <Pagina>
       <Titulo nivel={1}>CanaVis</Titulo>
-      <PainelLeitura>
-        Benchmarking regional da produção de cana-de-açúcar na Paraíba. Esta é a fatia vertical
-        mínima da Etapa 3.
-      </PainelLeitura>
-      <LinkTexto to="/uf/$sigla" params={{ sigla: "PB" }} search={{ ano: 2021 }}>
-        Ver a Paraíba em 2021
-      </LinkTexto>
+      <PainelPanorama territorio="uf:25" ano={ano} ref={ref} />
+      <LinkRota destino="uf" sigla="PB">
+        Ver a Paraíba
+      </LinkRota>
+      <LinkRota destino="municipios">Ver os municípios</LinkRota>
+      <EstadoDaVisao rota="panorama" busca={busca} />
     </Pagina>
   );
 }
