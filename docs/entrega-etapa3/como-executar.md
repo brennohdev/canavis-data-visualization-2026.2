@@ -62,6 +62,32 @@ make build   # build do web
 O `ruff check` usa regras mínimas (erros e pyflakes) e ignora `notebooks/`, para não reescrever
 o código legado do pipeline. O `ruff format --check` vale só para `apps/`.
 
+## Teste e2e do link copiado
+O Playwright abre o app no Chromium e confere que o link copiado reabre a mesma visão em um contexto
+limpo e que o botão Voltar restaura os filtros.
+```bash
+cd apps/web
+pnpm install --frozen-lockfile
+pnpm exec playwright install chromium   # uma vez por máquina
+pnpm build                              # a API serve apps/web/dist
+pnpm e2e
+```
+O `playwright.config.ts` sobe sozinho o `uvicorn` na porta 7861, na raiz do repositório, com o
+`.venv` criado por `uv sync --extra api`. Fora do CI, se a porta já estiver em uso, o Playwright
+reaproveita o servidor. O relatório HTML fica em `apps/web/playwright-report` e os rastros em
+`apps/web/test-results` (ambos ignorados pelo git). O CI roda o mesmo roteiro no job `e2e` de
+`.github/workflows/ci.yml`.
+Rotas do app (a visão fica inteira na URL):
+| Rota | Exemplo |
+|---|---|
+| `/` | `/?ano=2021&ref=participacao` |
+| `/uf/:sigla` | `/uf/PB?ano=2021&meta=65` |
+| `/microrregiao/:cod` | `/microrregiao/25021?ano=2021` |
+| `/municipio/:cod` | `/municipio/2507507?ano=2021` |
+| `/municipios` | `/municipios?ano=2023&area_min=1000&ordem=area` |
+| `/cenarios`, `/mercado`, `/prioridades`, `/metodologia` | `/cenarios?uf=PB&meta=65` |
+O botão "Copiar link" grava o endereço sem os valores padrão. Por exemplo, a partir de
+`/uf/PB?ano=2021&ref=grupo&meta=65`, o link copiado é `/uf/PB?ano=2021&meta=65`, pois `ref=grupo` é o padrão.
 ## Publicação no Render
 
 App publicado: <https://canavis.onrender.com/uf/PB?ano=2021>. Um único Web Service roda o contêiner
