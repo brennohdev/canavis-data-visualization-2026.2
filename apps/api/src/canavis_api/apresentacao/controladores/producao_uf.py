@@ -18,7 +18,11 @@ class ProducaoUFControlador(ControladorBase):
             self.producao_uf,
             methods=["GET"],
             response_model=ProducaoUFResposta,
-            responses={404: {"model": ErroResposta}, 503: {"model": ErroResposta}},
+            responses={
+                404: {"model": ErroResposta},
+                422: {"model": ErroResposta},
+                503: {"model": ErroResposta},
+            },
         )
 
     def producao_uf(self, sigla: str, ano: Annotated[int, Query()] = 2021) -> ProducaoUFResposta:

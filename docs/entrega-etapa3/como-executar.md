@@ -38,6 +38,8 @@ Copie `.env.example` para `.env` (ignorado pelo git) se quiser alterar algo.
 | `CANAVIS_EXTERNAL_DIR` | `data/external` (`/app/data/external` na imagem) | Snapshots das fontes internacionais |
 | `CANAVIS_INTL_LIVE` | `0` | `1` liga o modo ao vivo de `/mercado/cambio` e `/mercado/acucar` |
 | `CANAVIS_SOURCES_FILE` | `config/sources.yaml` | Configuração das fontes lida pelo modo ao vivo |
+| `CANAVIS_CATALOG_FILE` | `config/indicadores.yaml` (`/app/config/indicadores.yaml` na imagem) | Catálogo de indicadores lido por `/metodologia` e `/indicadores/panorama` |
+| `CANAVIS_QUERY_TIMEOUT_S` | `5.0` | Tempo máximo de cada consulta ao DuckDB; acima disso a API responde 503 |
 
 A porta é fixa em 7860, no comando do uvicorn no `Dockerfile`; a API não lê variável de porta.
 
@@ -124,10 +126,7 @@ seguem só com snapshot.
   paga a busca.
 - O Yahoo não é oficial e pode bloquear IPs de nuvem; nesse caso a origem fica `snapshot`.
 - Padrão desligado. O arquivo lido é `CANAVIS_SOURCES_FILE` (`config/sources.yaml`).
-- **Limitação atual da imagem:** o `Dockerfile` não copia `config/sources.yaml` nem define
-  `CANAVIS_SOURCES_FILE`. Sem o arquivo, o modo ao vivo se desliga sozinho (aviso no log) e tudo
-  vem do snapshot, mesmo com `CANAVIS_INTL_LIVE=1`. Para habilitar, falta `COPY config/sources.yaml
-  ./config/` e `ENV CANAVIS_SOURCES_FILE=/app/config/sources.yaml`, pendente de aprovação.
+- A imagem já copia `config/sources.yaml` e define `CANAVIS_SOURCES_FILE=/app/config/sources.yaml`, então basta `CANAVIS_INTL_LIVE=1` no Render.
 
 ## Roteiro de verificação em máquina limpa (PENDENTE: manual do time)
 

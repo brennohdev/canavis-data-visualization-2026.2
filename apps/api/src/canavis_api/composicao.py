@@ -1,16 +1,36 @@
+from datetime import date
+
 from fastapi import FastAPI
+
+from canavis_api.adaptadores.calculo_canavis import CalculoCanavis
+from canavis_api.adaptadores.catalogo_yaml import CatalogoYaml
 
 from canavis_api.aplicacao.consultar_acucar import ConsultarAcucar
 from canavis_api.aplicacao.consultar_cambio import ConsultarCambio
 from canavis_api.aplicacao.consultar_cot import ConsultarCot
+from canavis_api.aplicacao.consultar_fontes import ConsultarFontes
+from canavis_api.aplicacao.consultar_metodologia import ConsultarMetodologia
+from canavis_api.aplicacao.consultar_mix import ConsultarMix
+from canavis_api.aplicacao.consultar_municipios import ConsultarMunicipios
 from canavis_api.aplicacao.consultar_paises import ConsultarPaises
+from canavis_api.aplicacao.consultar_panorama import ConsultarPanorama
+from canavis_api.aplicacao.consultar_ranking import ConsultarRanking
+from canavis_api.aplicacao.consultar_serie import ConsultarSerie
+from canavis_api.aplicacao.consultar_territorios import ConsultarTerritorios
 from canavis_api.aplicacao.producao_uf import ConsultarProducaoUF
-from canavis_api.aplicacao.saude import VerificarDados
+from canavis_api.aplicacao.saude import ConsultarSaude, VerificarDados
+from canavis_api.apresentacao.controladores.fontes import FontesControlador
+from canavis_api.apresentacao.controladores.indicadores import IndicadoresControlador
 from canavis_api.apresentacao.controladores.mercado import MercadoControlador
+from canavis_api.apresentacao.controladores.metodologia import MetodologiaControlador
+from canavis_api.apresentacao.controladores.municipios import MunicipiosControlador
 from canavis_api.apresentacao.controladores.producao_uf import ProducaoUFControlador
 from canavis_api.apresentacao.controladores.saude import SaudeControlador
+from canavis_api.apresentacao.controladores.territorios import TerritoriosControlador
 from canavis_api.apresentacao.erros import registrar_erros
 from canavis_api.apresentacao.spa import montar_spa
+from canavis_api.repositorios.gold_duckdb import GoldDuckDB
+from canavis_api.repositorios.indicadores_duckdb import IndicadoresDuckDB
 from canavis_api.repositorios.mercado_ao_vivo import MercadoAoVivo, criar_fontes_ao_vivo
 from canavis_api.repositorios.mercado_duckdb import MercadoDuckDB
 from canavis_api.repositorios.producao_duckdb import ProducaoDuckDB
@@ -19,12 +39,27 @@ from canavis_api.settings import Settings
 
 def create_app(settings: Settings | None = None) -> FastAPI:
     settings = settings or Settings.from_env()
-    repositorio = ProducaoDuckDB(settings.data_dir)
+    gold = GoldDuckDB(settings.data_dir, settings.query_timeout_s)
+    repositorio = ProducaoDuckDB(settings.data_dir, gold)
+    indicadores = IndicadoresDuckDB(gold)
     mercado = MercadoDuckDB(settings.external_dir)
     if settings.intl_live:
         mercado = MercadoAoVivo(mercado, criar_fontes_ao_vivo(settings.sources_file))
+    calculo = CalculoCanavis()
+    catalogo = CatalogoYaml(settings.catalog_file)
+    fontes = ConsultarFontes(indicadores, calculo, mercado, date.today)
     controladores = [
-        SaudeControlador(VerificarDados(repositorio)),
+        SaudeControlador(ConsultarSaude(VerificarDados(repositorio), fontes)),
+        FontesControlador(fontes),
+        TerritoriosControlador(ConsultarTerritorios(indicadores)),
+        MetodologiaControlador(ConsultarMetodologia(catalogo)),
+        IndicadoresControlador(
+            ConsultarPanorama(indicadores, calculo, catalogo),
+            ConsultarSerie(indicadores, calculo),
+            ConsultarRanking(indicadores, calculo),
+            ConsultarMix(indicadores, calculo),
+        ),
+        MunicipiosControlador(ConsultarMunicipios(indicadores, calculo)),
         ProducaoUFControlador(ConsultarProducaoUF(repositorio)),
         MercadoControlador(
             ConsultarCambio(mercado),

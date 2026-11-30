@@ -50,3 +50,19 @@ def test_main_nao_referencia_configuracao():
     texto = (RAIZ / "main.py").read_text(encoding="utf-8").lower()
     for proibido in ("settings", "environ", "canavis_"):
         assert proibido not in texto.replace("canavis_api", "")
+
+
+CANAVIS_LEGADO = ("mercado_ao_vivo.py",)
+
+
+def test_canavis_fica_em_adaptadores():
+    for arquivo in RAIZ.rglob("*.py"):
+        if "adaptadores" in arquivo.relative_to(RAIZ).parts or arquivo.name in CANAVIS_LEGADO:
+            continue
+        assert "canavis" not in {m.split(".")[0] for m in _importacoes(arquivo)}, arquivo.name
+
+
+def test_adaptadores_nao_importam_duckdb_nem_fastapi():
+    for arquivo in _arquivos("adaptadores"):
+        modulos = {m.split(".")[0] for m in _importacoes(arquivo)}
+        assert not modulos & {"duckdb", "fastapi"}, arquivo.name

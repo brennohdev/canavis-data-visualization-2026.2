@@ -124,3 +124,6 @@ def montar_series(
             )
         )
     return tuple(series)
+
+
+FONTES_MERCADO = tuple(dict.fromkeys(_FONTE_POR_SERIE.values()))

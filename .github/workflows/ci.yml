@@ -36,6 +36,8 @@ jobs:
           cache: pnpm
           cache-dependency-path: apps/web/pnpm-lock.yaml
       - run: pnpm install --frozen-lockfile
+      - run: pnpm gerar:api
+      - run: git diff --exit-code src/lib/api-tipos.d.ts
       - run: pnpm typecheck
       - run: pnpm lint
       - run: pnpm test
