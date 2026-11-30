@@ -43,6 +43,32 @@ jobs:
       - run: pnpm test
       - run: pnpm build
 
+  e2e:
+    runs-on: ubuntu-latest
+    env:
+      CI: "1"
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.0
+        with:
+          version: "0.11.3"
+      - run: uv sync --frozen --extra api
+      - uses: pnpm/action-setup@v6
+        with:
+          package_json_file: apps/web/package.json
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24.13.0"
+          cache: pnpm
+          cache-dependency-path: apps/web/pnpm-lock.yaml
+      - run: pnpm install --frozen-lockfile
+        working-directory: apps/web
+      - run: pnpm build
+        working-directory: apps/web
+      - run: pnpm exec playwright install --with-deps chromium
+        working-directory: apps/web
+      - run: pnpm e2e
+        working-directory: apps/web
   secrets:
     runs-on: ubuntu-latest
     steps:
@@ -60,7 +86,7 @@ jobs:
       - run: docker build -t canavis:ci .
   deploy:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    needs: [py, web, secrets, docker]
+    needs: [py, web, secrets, docker, e2e]
     runs-on: ubuntu-latest
     concurrency:
       group: render-deploy
