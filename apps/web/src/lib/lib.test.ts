@@ -3,7 +3,6 @@ import type { components } from "./api-tipos";
 import type { ProducaoUF } from "./api";
 import { buscaUfSchema } from "./busca";
 import { formatarInteiro, formatarToneladasPorHa } from "./formato";
-import { textoProducao } from "./texto";
 
 const pb2021: components["schemas"]["ProducaoUFResposta"] = {
   sigla: "PB",
@@ -32,19 +31,6 @@ describe("formato pt-BR", () => {
 describe("tipos da API", () => {
   it("ProducaoUF vem do esquema gerado", () => {
     expect(doEsquema.territorio_id).toBe("uf:25");
-  });
-});
-
-describe("textoProducao", () => {
-  it("descreve a produção sem verbos de causa", () => {
-    expect(textoProducao(pb2021)).toBe(
-      "Em 2021, Paraíba produziu 5,6 milhões de toneladas de cana, com produtividade de 55,7 t/ha.",
-    );
-  });
-
-  it("avisa quando o valor está ausente", () => {
-    const texto = textoProducao({ ...pb2021, produtividade_t_ha: null });
-    expect(texto).toContain("não há dado");
   });
 });
 

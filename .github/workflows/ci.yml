@@ -19,6 +19,7 @@ jobs:
       - run: .venv/bin/ruff check .
       - run: .venv/bin/ruff format --check apps
       - run: .venv/bin/pytest -q
+      - run: .venv/bin/python scripts/gerar_tabela_33.py --check
 
   web:
     runs-on: ubuntu-latest

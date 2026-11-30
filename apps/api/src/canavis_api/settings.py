@@ -16,6 +16,7 @@ class Settings:
     intl_live: bool = False
     query_timeout_s: float = 5.0
     catalog_file: Path = Path("config/indicadores.yaml")
+    regras_file: Path = Path("config/regras.yaml")
 
     @classmethod
     def from_env(cls, env: Mapping[str, str] | None = None) -> "Settings":
@@ -28,4 +29,5 @@ class Settings:
             intl_live=fonte.get("CANAVIS_INTL_LIVE", "0").strip().lower() in _VERDADEIROS,
             query_timeout_s=float(fonte.get("CANAVIS_QUERY_TIMEOUT_S", "5.0")),
             catalog_file=Path(fonte.get("CANAVIS_CATALOG_FILE", "config/indicadores.yaml")),
+            regras_file=Path(fonte.get("CANAVIS_REGRAS_FILE", "config/regras.yaml")),
         )

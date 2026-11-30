@@ -13,11 +13,15 @@ O contrato está em `apps/api/openapi.json`; a documentação interativa fica em
 | `/indicadores/ranking` | `nivel`, `indicador`, `ano?`, `uf?`, `ordem?`, `limite?` | itens ordenados |
 | `/indicadores/mix` | `uf`, `ano_inicial?`, `ano_final?` | mix açúcar e etanol (produção, ATR, participação) |
 | `/municipios` | `uf?`, `ano?`, `ordenar?`, `ordem?` | municípios, cobertura por situação |
+| `/insights` | `territorio?`, `ano?`, `ref?`, `meta?`, `mercado?` | textos, evidências e limitações por regra |
+| `/prioridades` | `uf?`, `ano?`, `n?`, `mercado?` | até três achados do recorte ou recusa por cobertura |
 | `/metodologia` | nenhum | parâmetros e indicadores do catálogo, com limitações |
 | `/uf/{sigla}/producao` | `ano?` | produção da UF (rota da #28) |
 
 Território tem o formato `nivel:codigo`, por exemplo `uf:25`. Ano omitido usa o último ano da PAM.
 Território existente sem linha no ano devolve 200 com valores `null` e `situacao: "sem_registro"`.
+O ranking municipal retorna 200 com `status: "base_insuficiente"` e `itens: []`
+quando o recorte tem menos de cinco produtores. Nos demais rankings, `status` é `"ok"`.
 
 ## Exemplos
 
@@ -26,6 +30,16 @@ curl 'http://localhost:7860/api/v1/indicadores/panorama?territorio=uf:25&ano=202
 curl 'http://localhost:7860/api/v1/indicadores/serie?territorio=uf:25&indicador=produtividade_t_ha'
 curl 'http://localhost:7860/api/v1/indicadores/ranking?nivel=uf&indicador=produtividade_ponderada&limite=3'
 curl 'http://localhost:7860/api/v1/municipios?uf=PB&ano=2023'
+```
+
+Os textos usam a referência da seleção por padrão. `ref=grupo` usa o tier quando
+o território é uma UF com grupo. `meta` é dada em t/ha. `mercado=true` inclui a
+leitura internacional quando há cobertura. O padrão de ambos os endpoints é a
+Paraíba. Os limiares e os casos-limite estão na [Tabela 3.3](tabela-3.3-regras.md).
+
+```bash
+curl 'http://localhost:7860/api/v1/insights?territorio=uf:25&ano=2023&ref=grupo&meta=75'
+curl 'http://localhost:7860/api/v1/prioridades?uf=PB&ano=2023&n=3'
 ```
 
 ## Regenerar o contrato

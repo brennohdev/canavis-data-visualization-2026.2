@@ -4,11 +4,13 @@ from fastapi import FastAPI
 
 from canavis_api.adaptadores.calculo_canavis import CalculoCanavis
 from canavis_api.adaptadores.catalogo_yaml import CatalogoYaml
+from canavis_api.adaptadores.engine_insights import EngineRegras
 
 from canavis_api.aplicacao.consultar_acucar import ConsultarAcucar
 from canavis_api.aplicacao.consultar_cambio import ConsultarCambio
 from canavis_api.aplicacao.consultar_cot import ConsultarCot
 from canavis_api.aplicacao.consultar_fontes import ConsultarFontes
+from canavis_api.aplicacao.consultar_insights import ConsultarInsights
 from canavis_api.aplicacao.consultar_metodologia import ConsultarMetodologia
 from canavis_api.aplicacao.consultar_mix import ConsultarMix
 from canavis_api.aplicacao.consultar_municipios import ConsultarMunicipios
@@ -21,6 +23,7 @@ from canavis_api.aplicacao.producao_uf import ConsultarProducaoUF
 from canavis_api.aplicacao.saude import ConsultarSaude, VerificarDados
 from canavis_api.apresentacao.controladores.fontes import FontesControlador
 from canavis_api.apresentacao.controladores.indicadores import IndicadoresControlador
+from canavis_api.apresentacao.controladores.insights import InsightsControlador
 from canavis_api.apresentacao.controladores.mercado import MercadoControlador
 from canavis_api.apresentacao.controladores.metodologia import MetodologiaControlador
 from canavis_api.apresentacao.controladores.municipios import MunicipiosControlador
@@ -48,18 +51,32 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     calculo = CalculoCanavis()
     catalogo = CatalogoYaml(settings.catalog_file)
     fontes = ConsultarFontes(indicadores, calculo, mercado, date.today)
+    panorama = ConsultarPanorama(indicadores, calculo, catalogo)
+    municipios = ConsultarMunicipios(indicadores, calculo)
+    regras = EngineRegras(settings.regras_file)
+    insights = ConsultarInsights(
+        indicadores,
+        calculo,
+        panorama,
+        municipios,
+        fontes,
+        mercado,
+        regras,
+        date.today,
+    )
     controladores = [
+        InsightsControlador(insights),
         SaudeControlador(ConsultarSaude(VerificarDados(repositorio), fontes)),
         FontesControlador(fontes),
         TerritoriosControlador(ConsultarTerritorios(indicadores)),
         MetodologiaControlador(ConsultarMetodologia(catalogo)),
         IndicadoresControlador(
-            ConsultarPanorama(indicadores, calculo, catalogo),
+            panorama,
             ConsultarSerie(indicadores, calculo),
-            ConsultarRanking(indicadores, calculo),
+            ConsultarRanking(indicadores, calculo, regras.minimo_produtores),
             ConsultarMix(indicadores, calculo),
         ),
-        MunicipiosControlador(ConsultarMunicipios(indicadores, calculo)),
+        MunicipiosControlador(municipios),
         ProducaoUFControlador(ConsultarProducaoUF(repositorio)),
         MercadoControlador(
             ConsultarCambio(mercado),

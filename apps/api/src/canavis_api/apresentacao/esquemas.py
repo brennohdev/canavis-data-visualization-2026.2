@@ -6,6 +6,21 @@ from pydantic import BaseModel
 from canavis_api.dominio.indicadores import IndicadorRanking, IndicadorSerie, Nivel
 
 
+class InsightResposta(BaseModel):
+    model_config = {"from_attributes": True}
+
+    regra_id: str
+    funcao: Literal["descrever", "destacar", "sugerir"]
+    texto: str
+    severidade: Literal["info", "atencao", "recusa"]
+    evidencias: dict[str, str | int | float]
+    limitacoes: tuple[str, ...]
+
+
+class InsightsResposta(BaseModel):
+    itens: tuple[InsightResposta, ...]
+
+
 class ProducaoUFResposta(BaseModel):
     sigla: str
     territorio_id: str
@@ -191,6 +206,7 @@ class RankingResposta(BaseModel):
     indicador: IndicadorRanking
     ano: int
     itens: list[ItemRankingResposta]
+    status: Literal["ok", "base_insuficiente"]
 
 
 class PontoMixResposta(BaseModel):

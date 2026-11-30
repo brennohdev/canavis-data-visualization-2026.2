@@ -6,14 +6,24 @@ import { PainelLeitura } from "@/components/dados/painel-leitura";
 import { LinkTexto } from "@/components/ui/link-texto";
 import { Pagina } from "@/components/ui/pagina";
 import { Titulo } from "@/components/ui/titulo";
-import { buscarProducaoUF, ErroApi } from "@/lib/api";
+import { buscarInsights, buscarProducaoUF, ErroApi } from "@/lib/api";
 import { formatarInteiro, formatarToneladasPorHa } from "@/lib/formato";
-import { textoProducao } from "@/lib/texto";
 
 export function TelaUF({ sigla, ano }: { sigla: string; ano: number }) {
   const consulta = useQuery({
     queryKey: ["producao-uf", sigla, ano],
     queryFn: () => buscarProducaoUF(sigla, ano),
+    retry: false,
+  });
+
+  const territorio = consulta.data?.territorio_id;
+  const insights = useQuery({
+    queryKey: ["insights", territorio, ano],
+    queryFn: () => {
+      if (territorio === undefined) throw new Error("Território indisponível.");
+      return buscarInsights(territorio, ano);
+    },
+    enabled: territorio !== undefined,
     retry: false,
   });
 
@@ -41,7 +51,15 @@ export function TelaUF({ sigla, ano }: { sigla: string; ano: number }) {
               valor: `${formatarInteiro(consulta.data.quantidade_produzida_t)} t`,
             }}
           />
-          <PainelLeitura>{textoProducao(consulta.data)}</PainelLeitura>
+          {insights.isPending && <Carregando />}
+          {insights.isError && (
+            <ErroCarga mensagem="Não foi possível carregar o painel de leitura." />
+          )}
+          {insights.data?.itens.map((item) => (
+            <PainelLeitura key={item.texto}>
+              {[item.texto, ...item.limitacoes].join(" ")}
+            </PainelLeitura>
+          ))}
         </>
       )}
       <Legenda titulo="Legenda de exemplo">

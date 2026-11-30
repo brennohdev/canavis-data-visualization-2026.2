@@ -1,3 +1,5 @@
+from collections.abc import Callable
+
 from canavis_api.aplicacao.ano_padrao import ano_padrao
 from canavis_api.aplicacao.portas import CalculoIndicadores, IndicadoresRepositorio
 from canavis_api.dominio.erros import ParametroInvalido, TerritorioNaoEncontrado
@@ -13,9 +15,15 @@ from canavis_api.dominio.territorio import uf_por_sigla
 
 
 class ConsultarRanking:
-    def __init__(self, repositorio: IndicadoresRepositorio, calculo: CalculoIndicadores) -> None:
+    def __init__(
+        self,
+        repositorio: IndicadoresRepositorio,
+        calculo: CalculoIndicadores,
+        minimo_produtores: Callable[[], int],
+    ) -> None:
         self._repositorio = repositorio
         self._calculo = calculo
+        self._minimo_produtores = minimo_produtores
 
     def executar(
         self,
@@ -32,12 +40,18 @@ class ConsultarRanking:
             raise TerritorioNaoEncontrado(sigla_uf.strip().upper())
         ano = ano if ano is not None else ano_padrao(self._repositorio, self._calculo)
         linhas = self._repositorio.linhas(nivel, ano)
-        valores = self._valores(linhas, indicador)
-        itens = [
-            (linha, valores[linha.territorio_id])
-            for linha in linhas
-            if sigla_uf is None or linha.uf == sigla_uf.strip().upper()
+        selecao = [
+            linha for linha in linhas if sigla_uf is None or linha.uf == sigla_uf.strip().upper()
         ]
+        if nivel is Nivel.MUNICIPIO:
+            produtores = sum(
+                linha.situacao == "presente" and (linha.quantidade_produzida_t or 0) > 0
+                for linha in selecao
+            )
+            if produtores < self._minimo_produtores():
+                return Ranking(nivel, indicador, ano, (), "base_insuficiente")
+        valores = self._valores(linhas, indicador)
+        itens = [(linha, valores[linha.territorio_id]) for linha in selecao]
         com_valor = [par for par in itens if par[1] is not None]
         sem_valor = [par for par in itens if par[1] is None]
         com_valor.sort(key=lambda par: par[1], reverse=ordem is Ordem.DESC)

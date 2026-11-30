@@ -5,6 +5,227 @@
     "version": "0.1.0"
   },
   "paths": {
+    "/api/v1/insights": {
+      "get": {
+        "summary": "Insights",
+        "operationId": "insights_api_v1_insights_get",
+        "parameters": [
+          {
+            "name": "territorio",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^(uf|microrregiao|municipio):[0-9]{1,7}$",
+              "default": "uf:25",
+              "title": "Territorio"
+            }
+          },
+          {
+            "name": "ano",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "maximum": 2100,
+                  "minimum": 1900
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Ano"
+            }
+          },
+          {
+            "name": "ref",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "selecao",
+                "grupo"
+              ],
+              "type": "string",
+              "default": "selecao",
+              "title": "Ref"
+            }
+          },
+          {
+            "name": "meta",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Meta"
+            }
+          },
+          {
+            "name": "mercado",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": false,
+              "title": "Mercado"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InsightsResposta"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroResposta"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroResposta"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroResposta"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        }
+      }
+    },
+    "/api/v1/prioridades": {
+      "get": {
+        "summary": "Prioridades",
+        "operationId": "prioridades_api_v1_prioridades_get",
+        "parameters": [
+          {
+            "name": "uf",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z]{2}$",
+              "default": "PB",
+              "title": "Uf"
+            }
+          },
+          {
+            "name": "ano",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "maximum": 2100,
+                  "minimum": 1900
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Ano"
+            }
+          },
+          {
+            "name": "n",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 3,
+              "minimum": 1,
+              "default": 3,
+              "title": "N"
+            }
+          },
+          {
+            "name": "mercado",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": false,
+              "title": "Mercado"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InsightsResposta"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroResposta"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroResposta"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroResposta"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        }
+      }
+    },
     "/api/v1/saude": {
       "get": {
         "summary": "Saude",
@@ -1504,6 +1725,86 @@
         ],
         "title": "IndustriaPanoramaResposta"
       },
+      "InsightResposta": {
+        "properties": {
+          "regra_id": {
+            "type": "string",
+            "title": "Regra Id"
+          },
+          "funcao": {
+            "type": "string",
+            "enum": [
+              "descrever",
+              "destacar",
+              "sugerir"
+            ],
+            "title": "Funcao"
+          },
+          "texto": {
+            "type": "string",
+            "title": "Texto"
+          },
+          "severidade": {
+            "type": "string",
+            "enum": [
+              "info",
+              "atencao",
+              "recusa"
+            ],
+            "title": "Severidade"
+          },
+          "evidencias": {
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "number"
+                }
+              ]
+            },
+            "type": "object",
+            "title": "Evidencias"
+          },
+          "limitacoes": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Limitacoes"
+          }
+        },
+        "type": "object",
+        "required": [
+          "regra_id",
+          "funcao",
+          "texto",
+          "severidade",
+          "evidencias",
+          "limitacoes"
+        ],
+        "title": "InsightResposta"
+      },
+      "InsightsResposta": {
+        "properties": {
+          "itens": {
+            "items": {
+              "$ref": "#/components/schemas/InsightResposta"
+            },
+            "type": "array",
+            "title": "Itens"
+          }
+        },
+        "type": "object",
+        "required": [
+          "itens"
+        ],
+        "title": "InsightsResposta"
+      },
       "ItemMunicipioResposta": {
         "properties": {
           "territorio_id": {
@@ -2101,6 +2402,14 @@
             },
             "type": "array",
             "title": "Itens"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "ok",
+              "base_insuficiente"
+            ],
+            "title": "Status"
           }
         },
         "type": "object",
@@ -2108,7 +2417,8 @@
           "nivel",
           "indicador",
           "ano",
-          "itens"
+          "itens",
+          "status"
         ],
         "title": "RankingResposta"
       },
