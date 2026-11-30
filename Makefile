@@ -1,4 +1,4 @@
-.PHONY: dev test lint build up
+.PHONY: dev test lint build up contrato
 
 # Desenvolvimento sem Docker: API em :7860 (uvicorn --reload) e Vite em :5173,
 # com proxy de /api para a API. Abra http://localhost:5173/uf/PB?ano=2021.
@@ -21,3 +21,6 @@ build:
 
 up:
 	docker compose up --build
+contrato:
+	.venv/bin/python scripts/exportar_openapi.py
+	cd apps/web && pnpm gerar:api

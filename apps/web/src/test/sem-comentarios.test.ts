@@ -4,6 +4,7 @@ import ts from "typescript";
 import { describe, expect, it } from "vitest";
 
 const raiz = path.resolve(import.meta.dirname, "..");
+const GERADOS = new Set(["lib/api-tipos.d.ts"]);
 
 function listarArquivos(pasta: string): string[] {
   return readdirSync(pasta, { withFileTypes: true }).flatMap((entrada) => {
@@ -38,7 +39,9 @@ function acharComentarios(arquivo: string): string[] {
 
 describe("código-fonte sem comentários", () => {
   it("não há comentário em nenhum .ts ou .tsx de src", () => {
-    const achados = listarArquivos(raiz).flatMap(acharComentarios);
+    const achados = listarArquivos(raiz)
+      .filter((arquivo) => !GERADOS.has(path.relative(raiz, arquivo).split(path.sep).join("/")))
+      .flatMap(acharComentarios);
     expect(achados).toEqual([]);
   });
 });

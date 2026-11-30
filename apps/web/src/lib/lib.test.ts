@@ -1,10 +1,11 @@
 import { describe, expect, it } from "vitest";
+import type { components } from "./api-tipos";
 import type { ProducaoUF } from "./api";
 import { buscaUfSchema } from "./busca";
 import { formatarInteiro, formatarToneladasPorHa } from "./formato";
 import { textoProducao } from "./texto";
 
-const pb2021: ProducaoUF = {
+const pb2021: components["schemas"]["ProducaoUFResposta"] = {
   sigla: "PB",
   territorio_id: "uf:25",
   nome: "Paraíba",
@@ -13,6 +14,8 @@ const pb2021: ProducaoUF = {
   quantidade_produzida_t: 5630113,
   area_colhida_ha: 101163,
 };
+
+const doEsquema: ProducaoUF = pb2021;
 
 describe("formato pt-BR", () => {
   it("usa vírgula decimal e ponto de milhar", () => {
@@ -23,6 +26,12 @@ describe("formato pt-BR", () => {
   it("nunca transforma ausente em zero", () => {
     expect(formatarInteiro(null)).toBe("dado ausente");
     expect(formatarToneladasPorHa(null)).toBe("dado ausente");
+  });
+});
+
+describe("tipos da API", () => {
+  it("ProducaoUF vem do esquema gerado", () => {
+    expect(doEsquema.territorio_id).toBe("uf:25");
   });
 });
 
