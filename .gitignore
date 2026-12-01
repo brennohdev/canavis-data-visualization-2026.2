@@ -33,6 +33,8 @@ data/raw/intl/
 # Node e artefatos do web
 node_modules/
 apps/web/dist/
+apps/web/test-results/
+apps/web/playwright-report/
 
 # Configuração local (nunca versionar)
 .env

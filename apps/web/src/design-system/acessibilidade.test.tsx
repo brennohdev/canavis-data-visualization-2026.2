@@ -4,6 +4,7 @@ import { cleanup, render, screen } from "@testing-library/react";
 import axe from "axe-core";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { criarRouter } from "@/router";
+import { respostaDeApi } from "@/test/api-falsa";
 
 function renderizar(url: string) {
   const router = criarRouter(createMemoryHistory({ initialEntries: [url] }));
@@ -28,8 +29,9 @@ afterEach(() => {
 
 describe("acessibilidade com axe-core", () => {
   it("/ não tem violações", async () => {
+    vi.stubGlobal("fetch", vi.fn(respostaDeApi));
     const { container } = renderizar("/");
-    await screen.findByRole("heading", { level: 1, name: "CanaVis" });
+    await screen.findByText("64,7 t/ha");
     expect(await violacoes(container)).toEqual([]);
   });
 
@@ -55,4 +57,13 @@ describe("acessibilidade com axe-core", () => {
     await screen.findByText("55,7 t/ha");
     expect(await violacoes(container)).toEqual([]);
   });
+  it.each(["/municipios?ano=2021&ordem=nome", "/uf/PB?meta=65&ano=abc", "/mercado", "/metodologia"])(
+    "%s não tem violações",
+    async (url) => {
+      vi.stubGlobal("fetch", vi.fn(respostaDeApi));
+      const { container } = renderizar(url);
+      await screen.findByText("Estado da visão");
+      expect(await violacoes(container)).toEqual([]);
+    },
+  );
 });

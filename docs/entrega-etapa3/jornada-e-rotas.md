@@ -252,3 +252,51 @@ Decisão para o app:
 5. O ranking é recusado (R12) quando restam menos de 5 municípios com produção.
 6. A narrativa e o relatório não prometem análise de fornecedores.
 
+
+## 8. Implementação da Task 8
+
+### 8.1 Escopo por rota
+| Rota | Parâmetros no escopo | Controles visíveis | Retidos na URL, sem controle |
+|---|---|---|---|
+| `/` | ano ref tier ind janela | ano ref tier ind janela | nenhum |
+| `/uf/:sigla` | ano ref tier ind janela meta cambio ice | ano ref janela meta | tier ind cambio ice |
+| `/microrregiao/:cod` | ano janela ref tier ind | ano janela | ref tier ind |
+| `/municipio/:cod` | ano janela ref tier ind | ano | janela ref tier ind |
+| `/municipios` | ano janela micro area_min ordem pagina ref tier ind | ano area_min ordem | janela micro pagina ref tier ind |
+| `/cenarios` | uf ano ref tier janela meta cambio ice | ano ref janela meta cambio ice | uf tier |
+| `/prioridades` | uf ano | ano | uf |
+| `/mercado` | cambio ice | cambio ice | nenhum |
+| `/metodologia` | nenhum | nenhum | nenhum (`ind` vira âncora `#ind`) |
+
+### 8.2 O que cada controle faz hoje
+| Controle | Efeito nesta entrega | Fica para a #33 |
+|---|---|---|
+| `ano` | Consulta a API e muda KPIs e leitura | |
+| `ref` | Escolhe o indicador do KPI de desvio (`desvio_vs_selecao`, `desvio_vs_grupo`, `participacao_regional`) | Efeito nos gráficos |
+| `meta` | Selo "Cenário: meta N t/ha" e KPI de diferença para a meta na UF | Cenários completos |
+| `area_min`, `ordem`, `pagina` | Filtram, ordenam e paginam a lista de `/municipios` no cliente | |
+| `tier`, `ind`, `janela` | Mudam só a URL, o chip e o "Estado da visão" | Efeito em gráficos e inclinação |
+| `micro` | Só na URL; `ItemMunicipioResposta` não traz a microrregião | Filtro da lista |
+| `cambio`, `ice`, `uf` | Só na URL (`uf` sem controle visual) | Telas de mercado e prioridades |
+
+### 8.3 Padrão de ano e interpretações
+- O padrão de `ano` é o último ano da PAM (`ANO_PADRAO = ANO_MAX`, hoje 2023). Antes era 2021. Um
+  teste pytest confere que o valor acompanha `ANO_MAX`.
+- Valores padrão são omitidos da URL e do link copiado.
+- Parâmetro inválido nunca gera erro: a tela usa o padrão e mostra o aviso "Ajustamos o parâmetro
+  X para o padrão (Y)". O aviso some na primeira interação.
+- `ref`, `tier` e `ind` ficam retidos nas rotas abaixo da UF (somem da tela, voltam ao retornar).
+- `meta` só persiste entre `/uf` e `/cenarios`; `cambio` e `ice` entre `/uf`, `/cenarios` e `/mercado`.
+- `micro`, `area_min`, `ordem` e `pagina` reiniciam em qualquer troca de rota; `micro` e `pagina`
+  também ao trocar `ano`. Trocar `area_min` ou `ordem` e "Limpar" zeram `pagina`.
+- Participação da API já vem em % e é exibida com 2 casas.
+
+### 8.4 Suposições de faixa
+Estas faixas não vêm dos dados nem das tabelas 3.1 e 4; são suposições:
+| Parâmetro | Faixa aceita |
+|---|---|
+| `meta` | 1 a 200 t/ha |
+| `cambio` | 1 a 20 R$/US$ |
+| `ice` | 1 a 100 c/lb |
+| `janela` | 5, 10 ou 21 |
+Os tiers aceitos na URL (`grande`, `media`, `pequena`) são conferidos por pytest contra `dim_territorio.parquet`.

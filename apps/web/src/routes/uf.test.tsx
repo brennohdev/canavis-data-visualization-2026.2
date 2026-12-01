@@ -61,7 +61,7 @@ describe("rota /uf/PB?ano=2021", () => {
     vi.stubGlobal("fetch", fetchMock);
     renderizar("/uf/PB?ano=abc");
     await screen.findByRole("alert");
-    expect(fetchMock).toHaveBeenCalledWith("/api/v1/uf/PB/producao?ano=2021");
+    expect(fetchMock).toHaveBeenCalledWith("/api/v1/uf/PB/producao?ano=2023");
   });
 
   it("exibe a legenda de exemplo com as hachuras dos tokens", async () => {

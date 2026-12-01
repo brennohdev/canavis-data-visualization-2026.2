@@ -53,7 +53,7 @@ const importsDeClasse = {
 };
 
 export default tseslint.config(
-  { ignores: ["dist", "node_modules", "src/lib/api-tipos.d.ts"] },
+  { ignores: ["dist", "node_modules", "test-results", "playwright-report", "src/lib/api-tipos.d.ts"] },
   js.configs.recommended,
   ...tseslint.configs.recommended,
   {

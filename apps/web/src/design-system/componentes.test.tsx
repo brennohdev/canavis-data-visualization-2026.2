@@ -1,11 +1,19 @@
 import { RouterProvider, createMemoryHistory, createRootRoute, createRouter } from "@tanstack/react-router";
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import type { ComponentProps } from "react";
-import { afterEach, describe, expect, expectTypeOf, it } from "vitest";
+import { afterEach, describe, expect, expectTypeOf, it, vi } from "vitest";
+import { AvisoAjuste } from "@/components/dados/aviso-ajuste";
+import { ChipFiltro } from "@/components/dados/chip-filtro";
+import { EstadoDaVisao } from "@/components/dados/estado-da-visao";
+import { SeloCenario } from "@/components/dados/selo-cenario";
+import { TabelaMunicipios } from "@/components/dados/tabela-municipios";
 import { Carregando, ErroCarga } from "@/components/dados/estado-consulta";
 import { Kpi } from "@/components/dados/kpi";
 import { ItemLegenda, Legenda } from "@/components/dados/legenda";
 import { PainelLeitura } from "@/components/dados/painel-leitura";
+import { Botao } from "@/components/ui/botao";
+import { CampoNumero } from "@/components/ui/campo-numero";
+import { Seletor } from "@/components/ui/seletor";
 import { Card } from "@/components/ui/card";
 import { LinkTexto } from "@/components/ui/link-texto";
 import { Pagina } from "@/components/ui/pagina";
@@ -165,5 +173,156 @@ describe("estados de consulta", () => {
   it("ErroCarga cai na microcopy padrão sem mensagem", () => {
     render(<ErroCarga />);
     expect(screen.getByRole("alert")).toHaveTextContent("Não foi possível carregar estes dados.");
+  });
+});
+
+describe("Botao", () => {
+  it.each([
+    ["primario", ["bg-marca", "text-superficie"]],
+    ["secundario", ["border-eixo", "bg-superficie"]],
+    ["discreto", ["text-marca", "underline"]],
+  ] as const)("variante %s", (variante, classes) => {
+    render(<Botao variante={variante}>Ação</Botao>);
+    const botao = screen.getByRole("button", { name: "Ação" });
+    for (const classe of classes) expect(botao).toHaveClass(classe);
+    expect(botao).toHaveAttribute("type", "button");
+  });
+  it("não aceita className nem style", () => {
+    expectTypeOf<ComponentProps<typeof Botao>>().not.toHaveProperty("className");
+    expectTypeOf<ComponentProps<typeof Botao>>().not.toHaveProperty("style");
+  });
+});
+describe("Seletor", () => {
+  it("associa o rótulo ao select e devolve o valor escolhido", () => {
+    const aoMudar = vi.fn();
+    render(
+      <Seletor
+        rotulo="Ano"
+        valor="2023"
+        opcoes={[
+          { valor: "2023", rotulo: "2023" },
+          { valor: "2022", rotulo: "2022" },
+        ]}
+        onChange={aoMudar}
+      />,
+    );
+    const select = screen.getByLabelText("Ano");
+    expect(select).toHaveValue("2023");
+    fireEvent.change(select, { target: { value: "2022" } });
+    expect(aoMudar).toHaveBeenCalledWith("2022");
+  });
+});
+describe("CampoNumero", () => {
+  it("associa o rótulo ao campo e respeita min e max", () => {
+    const aoMudar = vi.fn();
+    render(<CampoNumero rotulo="Meta" valor={undefined} min={1} max={200} onChange={aoMudar} />);
+    const campo = screen.getByLabelText("Meta");
+    expect(campo).toHaveAttribute("type", "number");
+    expect(campo).toHaveAttribute("min", "1");
+    expect(campo).toHaveAttribute("max", "200");
+    fireEvent.change(campo, { target: { value: "65" } });
+    expect(aoMudar).toHaveBeenLastCalledWith(65);
+    fireEvent.change(campo, { target: { value: "500" } });
+    expect(aoMudar).toHaveBeenCalledTimes(1);
+    fireEvent.change(campo, { target: { value: "" } });
+    expect(aoMudar).toHaveBeenLastCalledWith(undefined);
+  });
+});
+describe("ChipFiltro", () => {
+  it("mostra nome e valor e remove pelo botão rotulado", () => {
+    const remover = vi.fn();
+    render(
+      <ul>
+        <ChipFiltro nome="Ano" valor="2021" onRemover={remover} />
+      </ul>,
+    );
+    expect(screen.getByText("Ano: 2021")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Remover filtro Ano" }));
+    expect(remover).toHaveBeenCalledTimes(1);
+  });
+});
+describe("AvisoAjuste", () => {
+  it("anuncia cada parâmetro ajustado em role status", () => {
+    render(
+      <AvisoAjuste
+        avisos={[
+          { parametro: "ano", rotulo: "ano", padrao: "2023" },
+          { parametro: "meta", rotulo: "meta", padrao: "sem filtro" },
+        ]}
+      />,
+    );
+    const aviso = screen.getByRole("status");
+    expect(aviso).toHaveTextContent("Ajustamos o parâmetro ano para o padrão (2023).");
+    expect(aviso).toHaveTextContent("Ajustamos o parâmetro meta para o padrão (sem filtro).");
+  });
+  it("não renderiza nada sem avisos", () => {
+    render(<AvisoAjuste avisos={[]} />);
+    expect(screen.queryByRole("status")).toBeNull();
+  });
+});
+describe("SeloCenario", () => {
+  it("mostra o cenário ativo e volta ao realizado", () => {
+    const voltar = vi.fn();
+    const { container } = render(<SeloCenario meta={65} onVoltar={voltar} />);
+    expect(screen.getByText("Cenário: meta 65 t/ha")).toBeInTheDocument();
+    expect(container.querySelector("[data-cenario='ativo']")).not.toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "voltar ao realizado" }));
+    expect(voltar).toHaveBeenCalledTimes(1);
+  });
+});
+describe("EstadoDaVisao", () => {
+  it("lista os parâmetros da rota em português", () => {
+    render(<EstadoDaVisao rota="uf" busca={{ ano: 2021, ref: "selecao", janela: 10, meta: 65 }} />);
+    expect(screen.getByText("Estado da visão")).toBeInTheDocument();
+    expect(screen.getByText("Referência").nextElementSibling).toHaveTextContent("Seleção");
+    expect(screen.getByText("Ano").nextElementSibling).toHaveTextContent("2021");
+    expect(screen.getByText("Meta").nextElementSibling).toHaveTextContent("65 t/ha");
+    expect(screen.getByText("Tier").nextElementSibling).toHaveTextContent("sem filtro");
+  });
+  it("informa quando a rota não tem filtros", () => {
+    render(<EstadoDaVisao rota="metodologia" busca={{}} />);
+    expect(screen.getByText("Sem filtros nesta tela.")).toBeInTheDocument();
+  });
+});
+describe("TabelaMunicipios", () => {
+  it("tem legenda, cabeçalhos e formata ausente sem virar zero", () => {
+    render(
+      <TabelaMunicipios
+        legenda="Municípios"
+        itens={[
+          {
+            territorio_id: "municipio:1",
+            nome: "Alfa",
+            quantidade_produzida_t: 1000,
+            area_colhida_ha: 1500,
+            produtividade_t_ha: 50,
+            participacao_area_pb: 1.5,
+            situacao: "presente",
+          },
+          {
+            territorio_id: "municipio:2",
+            nome: "Beta",
+            quantidade_produzida_t: null,
+            area_colhida_ha: null,
+            produtividade_t_ha: null,
+            participacao_area_pb: null,
+            situacao: "suprimido",
+          },
+        ]}
+      />,
+    );
+    const tabela = screen.getByRole("table", { name: "Municípios" });
+    expect(within(tabela).getAllByRole("columnheader").map((c) => c.textContent)).toEqual([
+      "Município",
+      "Área colhida (ha)",
+      "Participação",
+      "Situação",
+    ]);
+    const alfa = screen.getByRole("row", { name: /Alfa/ });
+    expect(alfa).toHaveTextContent("1.500");
+    expect(alfa).toHaveTextContent("1,50 %");
+    const beta = screen.getByRole("row", { name: /Beta/ });
+    expect(beta).toHaveTextContent("dado ausente");
+    expect(beta).toHaveTextContent("Dado suprimido");
   });
 });

@@ -4,6 +4,16 @@ const umaCasa = new Intl.NumberFormat("pt-BR", {
   maximumFractionDigits: 1,
 });
 
+const duasCasas = new Intl.NumberFormat("pt-BR", {
+  minimumFractionDigits: 2,
+  maximumFractionDigits: 2,
+});
+const diferenca = new Intl.NumberFormat("pt-BR", {
+  minimumFractionDigits: 1,
+  maximumFractionDigits: 1,
+  signDisplay: "exceptZero",
+});
+const decimal = new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 2 });
 export const ausente = "dado ausente";
 
 export function formatarInteiro(valor: number | null): string {
@@ -16,4 +26,13 @@ export function formatarUmaCasa(valor: number | null): string {
 
 export function formatarToneladasPorHa(valor: number | null): string {
   return valor === null ? ausente : `${umaCasa.format(valor)} t/ha`;
+}
+export function formatarPercentual(valor: number | null): string {
+  return valor === null ? ausente : `${duasCasas.format(valor)} %`;
+}
+export function formatarDiferencaToneladasPorHa(valor: number | null): string {
+  return valor === null ? ausente : `${diferenca.format(valor)} t/ha`;
+}
+export function formatarDecimal(valor: number): string {
+  return decimal.format(valor);
 }
