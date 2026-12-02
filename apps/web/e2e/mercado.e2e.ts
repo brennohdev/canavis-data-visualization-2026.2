@@ -2,6 +2,7 @@ import { expect, test, type Page } from "@playwright/test";
 async function resumo(page: Page) {
   await expect(page.getByRole("list", { name: "Fontes de mercado" })).toBeVisible();
   await expect(page.getByText("Ver como tabela").first()).toBeVisible();
+  await expect(page.locator("h1")).not.toHaveText("Mercado internacional do açúcar");
   return {
     titulo: await page.locator("h1").innerText(),
     graficos: await page.locator("figure h2").allInnerTexts(),
