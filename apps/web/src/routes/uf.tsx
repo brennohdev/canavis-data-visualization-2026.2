@@ -6,7 +6,7 @@ import { LinkRota } from "@/components/dados/link-rota";
 import { PainelInsights } from "@/components/dados/painel-insights";
 import { CabecalhoPagina } from "@/components/ui/cabecalho-pagina";
 import { Card } from "@/components/ui/card";
-import { ListaFila } from "@/components/ui/fila";
+import { Fila, ListaFila } from "@/components/ui/fila";
 import { Grade } from "@/components/ui/grade";
 import { GraficoInclinacao, PALAVRA_CLASSE } from "@/components/ui/grafico-inclinacao";
 import { GraficoRanking, type ItemRanking } from "@/components/ui/grafico-ranking";
@@ -356,6 +356,19 @@ export function TelaUF({ sigla, ano, meta }: { sigla: string; ano: number; meta?
             </LinkRota>
           </Card>
         )}
+        <Card espaco="compacto">
+          <Texto tom="secundario">
+            Teste uma meta ou o preço do açúcar em reais, ou veja os casos para levar à reunião.
+          </Texto>
+          <Fila>
+            <LinkRota destino="cenarios" variante="contorno">
+              Simular cenários
+            </LinkRota>
+            <LinkRota destino="prioridades" variante="contorno">
+              Ver os casos prioritários
+            </LinkRota>
+          </Fila>
+        </Card>
       </Secao>
       <EstadoDaVisao rota="uf" busca={busca} />
     </Pagina>
