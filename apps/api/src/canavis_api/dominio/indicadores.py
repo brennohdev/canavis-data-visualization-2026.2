@@ -13,6 +13,7 @@ class IndicadorRanking(StrEnum):
     PRODUTIVIDADE_PONDERADA = "produtividade_ponderada"
     PARTICIPACAO_REGIONAL = "participacao_regional"
     DESVIO_VS_SELECAO = "desvio_vs_selecao"
+    DESVIO_VS_GRUPO = "desvio_vs_grupo"
     QUANTIDADE_PRODUZIDA_T = "quantidade_produzida_t"
     AREA_COLHIDA_HA = "area_colhida_ha"
 
@@ -152,6 +153,7 @@ class LinhaProducao:
     nivel_suavizado_t_ha: float | None
     oscilacao_t_ha: float | None
     situacao: str
+    microrregiao: str | None = None
 
 
 @dataclass(frozen=True)
@@ -261,6 +263,7 @@ class ItemMunicipio:
     produtividade_t_ha: float | None
     participacao_area_pb: float | None
     situacao: str
+    microrregiao: str | None = None
 
 
 @dataclass(frozen=True)

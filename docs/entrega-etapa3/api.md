@@ -10,9 +10,9 @@ O contrato está em `apps/api/openapi.json`; a documentação interativa fica em
 | `/territorios` | `nivel?`, `uf?` | territórios com nível, UF e tier |
 | `/indicadores/panorama` | `territorio`, `ano?` | indicadores do catálogo para o território no ano |
 | `/indicadores/serie` | `territorio`, `indicador?`, `ano_inicial?`, `ano_final?` | pontos por ano e tendências (5, 10 e 21 anos, com e sem o último ano) |
-| `/indicadores/ranking` | `nivel`, `indicador`, `ano?`, `uf?`, `ordem?`, `limite?` | itens ordenados |
+| `/indicadores/ranking` | `nivel`, `indicador`, `ano?`, `uf?`, `ordem?`, `limite?` | itens ordenados. `indicador` aceita também `desvio_vs_grupo` (só tem valor para UF com grupo) |
 | `/indicadores/mix` | `uf`, `ano_inicial?`, `ano_final?` | mix açúcar e etanol (produção, ATR, participação) |
-| `/municipios` | `uf?`, `ano?`, `ordenar?`, `ordem?` | municípios, cobertura por situação |
+| `/municipios` | `uf?`, `ano?`, `ordenar?`, `ordem?`, `micro?` | municípios, cobertura por situação. `micro` (código de 5 dígitos) filtra por microrregião, recalcula a cobertura e cada item traz `microrregiao`; microrregião desconhecida devolve 404 |
 | `/insights` | `territorio?`, `ano?`, `ref?`, `meta?`, `mercado?` | textos, evidências e limitações por regra |
 | `/prioridades` | `uf?`, `ano?`, `n?`, `mercado?` | até três achados do recorte ou recusa por cobertura |
 | `/metodologia` | nenhum | parâmetros e indicadores do catálogo, com limitações |

@@ -400,7 +400,7 @@ export interface components {
          * IndicadorRanking
          * @enum {string}
          */
-        IndicadorRanking: "produtividade_ponderada" | "participacao_regional" | "desvio_vs_selecao" | "quantidade_produzida_t" | "area_colhida_ha";
+        IndicadorRanking: "produtividade_ponderada" | "participacao_regional" | "desvio_vs_selecao" | "desvio_vs_grupo" | "quantidade_produzida_t" | "area_colhida_ha";
         /**
          * IndicadorSerie
          * @enum {string}
@@ -470,6 +470,8 @@ export interface components {
             participacao_area_pb: number | null;
             /** Situacao */
             situacao: string;
+            /** Microrregiao */
+            microrregiao?: string | null;
         };
         /** ItemRankingResposta */
         ItemRankingResposta: {
@@ -1169,6 +1171,7 @@ export interface operations {
                 ano?: number | null;
                 ordenar?: components["schemas"]["OrdenarMunicipios"];
                 ordem?: components["schemas"]["Ordem"];
+                micro?: string | null;
             };
             header?: never;
             path?: never;

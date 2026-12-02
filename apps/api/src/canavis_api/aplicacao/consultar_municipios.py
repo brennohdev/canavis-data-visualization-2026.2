@@ -27,11 +27,21 @@ class ConsultarMunicipios:
         self._calculo = calculo
 
     def executar(
-        self, sigla_uf: str, ano: int | None, ordenar: OrdenarMunicipios, ordem: Ordem
+        self,
+        sigla_uf: str,
+        ano: int | None,
+        ordenar: OrdenarMunicipios,
+        ordem: Ordem,
+        microrregiao: str | None = None,
     ) -> Municipios:
         uf = uf_por_sigla(sigla_uf)
         if uf is None:
             raise TerritorioNaoEncontrado(sigla_uf.strip().upper())
+        if (
+            microrregiao is not None
+            and self._repositorio.territorio(f"microrregiao:{microrregiao}") is None
+        ):
+            raise TerritorioNaoEncontrado(f"microrregiao:{microrregiao}")
         ano = ano if ano is not None else ano_padrao(self._repositorio, self._calculo)
         area_uf = next(
             (
@@ -44,7 +54,7 @@ class ConsultarMunicipios:
         linhas = [
             linha
             for linha in self._repositorio.linhas(Nivel.MUNICIPIO, ano)
-            if linha.uf == uf.sigla
+            if linha.uf == uf.sigla and (microrregiao is None or linha.microrregiao == microrregiao)
         ]
         itens = [self._item(linha, area_uf) for linha in linhas]
         return Municipios(
@@ -62,6 +72,7 @@ class ConsultarMunicipios:
             produtividade_t_ha=linha.produtividade_t_ha,
             participacao_area_pb=self._calculo.participacao(linha.area_colhida_ha, area_uf),
             situacao=linha.situacao,
+            microrregiao=linha.microrregiao,
         )
 
     def _cobertura(self, itens: list[ItemMunicipio]) -> CoberturaMunicipios:
