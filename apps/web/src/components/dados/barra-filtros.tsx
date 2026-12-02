@@ -10,6 +10,9 @@ import {
   ESCOPO,
   INDS,
   JANELAS,
+  LIMITES_CAMBIO,
+  LIMITES_ICE,
+  LIMITES_META,
   ORDENS,
   PERIODOS,
   PADROES,
@@ -50,9 +53,9 @@ const OPCOES: Partial<Record<ChaveBusca, readonly OpcaoSeletor[]>> = {
 };
 
 const NUMEROS: Partial<Record<ChaveBusca, { rotulo: string; min: number; max?: number }>> = {
-  meta: { rotulo: "Meta (t/ha)", min: 1, max: 200 },
-  cambio: { rotulo: "Câmbio (R$/US$)", min: 1, max: 20 },
-  ice: { rotulo: "ICE (c/lb)", min: 1, max: 100 },
+  meta: { rotulo: "Meta (t/ha)", ...LIMITES_META },
+  cambio: { rotulo: "Câmbio (R$/US$)", ...LIMITES_CAMBIO },
+  ice: { rotulo: "ICE (c/lb)", ...LIMITES_ICE },
   area_min: { rotulo: "Área mínima (ha)", min: 0 },
 };
 

@@ -50,3 +50,9 @@ testar com dados reais. O slider usa debounce de 250 ms.
   preserva a descrição 422 entre versões do Python; o cliente usa os tipos gerados.
 - Os limiares, incluindo a área mínima inicial de 100 ha, são hipóteses.
   A revisão com duas pessoas continua pendente e tem um [roteiro de calibração](../entrega-etapa3/calibracao-regras.md).
+## Extensão da #35
+- R17 (leitura da meta de cenário) e R18 (açúcar em reais a partir de ICE e câmbio) ficam em
+  `src/canavis/domain/regras/cenarios.py` e no catálogo. `dominancia_pct` (50) é o novo limiar.
+- Correção: a R16 mostrava o ano candidato como 0. O repositório lia o sinalizador
+  `ponto_candidato_quebra` da linha do ano consultado em vez do ano marcado na série.
+

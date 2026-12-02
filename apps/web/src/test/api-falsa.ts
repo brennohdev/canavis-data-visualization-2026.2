@@ -201,6 +201,141 @@ export const MERCADO_COT = {
   ],
   observacoes: [],
 };
+const PRODUTIVIDADE_SIMULADA = 64.69;
+function leituraDeMeta(meta: number, rotulo: string) {
+  const folga = PRODUTIVIDADE_SIMULADA - meta;
+  const texto =
+    folga < 0
+      ? `Com a meta de ${meta} t/ha (${rotulo}), faltaram ${Math.abs(folga).toFixed(2)} t/ha para Paraíba em 2023.`
+      : `Com a meta de ${meta} t/ha (${rotulo}), Paraíba em 2023 ficou ${folga.toFixed(2)} t/ha acima.`;
+  return {
+    regra_id: "R17",
+    funcao: "destacar",
+    texto,
+    severidade: folga < 0 ? "atencao" : "info",
+    evidencias: { meta_t_ha: meta, distancia_t_ha: folga },
+    limitacoes: ["A meta foi atingida em 1 de 11 anos entre 2013 e 2023."],
+  };
+}
+function cenarioDeMeta(id: string, rotulo: string, meta: number) {
+  const folga = PRODUTIVIDADE_SIMULADA - meta;
+  return {
+    id,
+    rotulo,
+    meta_t_ha: meta,
+    distancia_t_ha: folga,
+    distancia_pct: (100 * folga) / meta,
+    anos_atingidos: 1,
+    anos_total: 11,
+    leitura: leituraDeMeta(meta, rotulo),
+  };
+}
+function cenarioDePreco(id: string, rotulo: string, ice: number, cambio: number) {
+  const reais = ice * 22.0462 * cambio;
+  const base = 18.27 * 22.0462 * 5.5686;
+  const variacao = id === "base" ? null : (100 * (reais - base)) / base;
+  return {
+    id,
+    rotulo,
+    ice_us_centavos_lb: ice,
+    cambio_reais_por_us: cambio,
+    us_por_t: ice * 22.0462,
+    reais_por_t: reais,
+    variacao_base_pct: variacao,
+    variacao_90_dias_pct: id === "base" ? 9.81 : null,
+    leitura: {
+      regra_id: "R18",
+      funcao: "destacar",
+      texto: `ICE de ${ice} US¢/lb e câmbio de R$ ${cambio} por dólar equivalem a R$ ${Math.round(reais)}/t. É uma conversão aritmética, não é previsão.`,
+      severidade: "info",
+      evidencias: { reais_por_t: reais },
+      limitacoes: ["Considera só ICE e câmbio; não inclui prêmio, frete, impostos nem custo."],
+    },
+  };
+}
+function simulacao(url: URL) {
+  const numero = (chave: string) => {
+    const valor = url.searchParams.get(chave);
+    return valor === null ? undefined : Number(valor);
+  };
+  const meta = numero("meta");
+  const cambio = numero("cambio");
+  const ice = numero("ice");
+  const metas = [
+    cenarioDeMeta("base", "média ponderada do grupo de escala", 62.56),
+    cenarioDeMeta("alt1", "média ponderada das UFs com dados", 77.9),
+    cenarioDeMeta("alt2", "máximo da própria série, 2013–2023", 64.69),
+    ...(meta === undefined ? [] : [cenarioDeMeta("ativo", "meta informada", meta)]),
+  ];
+  const precos = [
+    cenarioDePreco("base", "base", 18.27, 5.5686),
+    cenarioDePreco("alt1", "câmbio +10%", 18.27, 6.12546),
+    cenarioDePreco("alt2", "ICE −15%", 15.5295, 5.5686),
+    ...(cambio === undefined && ice === undefined
+      ? []
+      : [cenarioDePreco("ativo", "valores informados", ice ?? 18.27, cambio ?? 5.5686)]),
+  ];
+  const foco = meta === undefined ? 0 : metas.length - 1;
+  const focoPreco = cambio === undefined && ice === undefined ? 0 : precos.length - 1;
+  return {
+    uf: url.searchParams.get("uf") ?? "PB",
+    territorio: "Paraíba",
+    ano: 2023,
+    produtividade_t_ha: PRODUTIVIDADE_SIMULADA,
+    grupo: "media escala",
+    inicio_janela: 2013,
+    fim_janela: 2023,
+    ativo: meta !== undefined || cambio !== undefined || ice !== undefined,
+    metas,
+    precos,
+    serie: Array.from({ length: 11 }, (_, i) => ({
+      ano: 2013 + i,
+      valor: i === 10 ? PRODUTIVIDADE_SIMULADA : 55 + (i % 4),
+    })),
+    data_preco: "2026-12-01",
+    leitura: [metas[foco]?.leitura, precos[focoPreco]?.leitura],
+  };
+}
+export const PRIORIDADES = {
+  itens: [
+    {
+      regra_id: "R13",
+      funcao: "sugerir",
+      texto: "Vale revisar a priorização de área e tratos em Paraíba; confira a área colhida em 2023 (101163,00 ha) antes de decidir.",
+      severidade: "atencao",
+      evidencias: { ano: 2023 },
+      limitacoes: [],
+    },
+    {
+      regra_id: "R09",
+      funcao: "destacar",
+      texto: "Em 2023, a produtividade das microrregiões da PB variou de 32,00 t/ha a 65,00 t/ha.",
+      severidade: "atencao",
+      evidencias: { minimo: 32, maximo: 65 },
+      limitacoes: ["Empate técnico entre Sapé e Litoral Sul."],
+    },
+    {
+      regra_id: "R10",
+      funcao: "destacar",
+      texto: "Na safra 2023/24 (previsão), o açúcar representa 27,54% do ATR de Paraíba; mediana das UFs: 43,80%.",
+      severidade: "atencao",
+      evidencias: { share_atr_pct: 27.54, mediana_pct: 43.8 },
+      limitacoes: ["Fatores CONSECANA são premissas a confirmar."],
+    },
+  ],
+};
+export const PRIORIDADES_RECUSA = {
+  itens: [
+    {
+      regra_id: "R12",
+      funcao: "sugerir",
+      texto: "Dados insuficientes para recomendar nesta combinação: cobertura histórica insuficiente.",
+      severidade: "recusa",
+      evidencias: { ano: 2023 },
+      limitacoes: [],
+    },
+  ],
+};
 export async function respostaDeApi(url: string | URL | Request): Promise<Response> {
   const endereco = String(url);
   const analisada = new URL(endereco, "http://localhost");
@@ -209,6 +344,8 @@ export async function respostaDeApi(url: string | URL | Request): Promise<Respon
   if (endereco.includes("/indicadores/ranking")) corpo = ranking(analisada);
   if (endereco.includes("/indicadores/serie")) corpo = serieIndicador(analisada);
   if (endereco.includes("/api/v1/insights")) corpo = INSIGHTS;
+  if (endereco.includes("/api/v1/cenarios/simular")) corpo = simulacao(analisada);
+  if (endereco.includes("/api/v1/prioridades")) corpo = PRIORIDADES;
   if (endereco.includes("/api/v1/territorios")) {
     const nivel = analisada.searchParams.get("nivel");
     const lista =

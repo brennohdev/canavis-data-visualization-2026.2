@@ -6,6 +6,7 @@ const grade = cva("grid gap-5", {
     colunas: {
       indicadores: "grid-cols-2 lg:grid-cols-4",
       pares: "grid-cols-1 xl:grid-cols-2",
+      cenarios: "grid-cols-[repeat(auto-fit,minmax(min(100%,17rem),1fr))]",
       principal: "grid-cols-1 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]",
     },
   },
