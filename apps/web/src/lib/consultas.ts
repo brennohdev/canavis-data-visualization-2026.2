@@ -1,6 +1,9 @@
-import { useQuery } from "@tanstack/react-query";
+import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import {
   buscarInsights,
+  buscarPrioridades,
+  buscarSimulacao,
+  type ParametrosSimulacao,
   buscarMunicipios,
   buscarPanorama,
   buscarRanking,
@@ -60,6 +63,21 @@ export function useMunicipios(
   return useQuery({
     queryKey: ["municipios", ano, ordenar, ordem, micro],
     queryFn: () => buscarMunicipios(ano, ordenar, ordem, micro),
+    retry: false,
+  });
+}
+export function useSimulacao(parametros: ParametrosSimulacao) {
+  return useQuery({
+    queryKey: ["simulacao", parametros],
+    queryFn: () => buscarSimulacao(parametros),
+    retry: false,
+    placeholderData: keepPreviousData,
+  });
+}
+export function usePrioridades(uf: string, ano: number) {
+  return useQuery({
+    queryKey: ["prioridades", uf, ano],
+    queryFn: () => buscarPrioridades(uf, ano),
     retry: false,
   });
 }

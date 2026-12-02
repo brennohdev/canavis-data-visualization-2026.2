@@ -4,6 +4,9 @@ type Esquemas = components["schemas"];
 
 export type InsightsResposta = Esquemas["InsightsResposta"];
 
+export type SimulacaoResposta = Esquemas["SimulacaoResposta"];
+export type CenarioMeta = Esquemas["CenarioMetaResposta"];
+export type CenarioPreco = Esquemas["CenarioPrecoResposta"];
 export type ProducaoUF = Esquemas["ProducaoUFResposta"];
 export type ErroResposta = Esquemas["ErroResposta"];
 export type Saude = Esquemas["SaudeResposta"];
@@ -92,4 +95,28 @@ export function buscarInsights(
 ): Promise<InsightsResposta> {
   const params = new URLSearchParams({ territorio, ano: String(ano), ref });
   return pedir<InsightsResposta>(`/api/v1/insights?${params}`);
+}
+export interface ParametrosSimulacao {
+  uf: string;
+  ano: number;
+  ref: "grupo" | "selecao";
+  meta?: number;
+  cambio?: number;
+  ice?: number;
+}
+export function buscarSimulacao(parametros: ParametrosSimulacao): Promise<SimulacaoResposta> {
+  const params = new URLSearchParams({
+    uf: parametros.uf,
+    ano: String(parametros.ano),
+    ref: parametros.ref,
+  });
+  for (const chave of ["meta", "cambio", "ice"] as const) {
+    const valor = parametros[chave];
+    if (valor !== undefined) params.set(chave, String(valor));
+  }
+  return pedir<SimulacaoResposta>(`/api/v1/cenarios/simular?${params}`);
+}
+export function buscarPrioridades(uf: string, ano: number): Promise<InsightsResposta> {
+  const params = new URLSearchParams({ uf, ano: String(ano), n: "3", mercado: "true" });
+  return pedir<InsightsResposta>(`/api/v1/prioridades?${params}`);
 }
