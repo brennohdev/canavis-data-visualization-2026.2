@@ -21,6 +21,58 @@ class InsightsResposta(BaseModel):
     itens: tuple[InsightResposta, ...]
 
 
+class CenarioMetaResposta(BaseModel):
+    model_config = {"from_attributes": True}
+
+    id: Literal["base", "alt1", "alt2", "ativo"]
+    rotulo: str
+    meta_t_ha: float
+    distancia_t_ha: float
+    distancia_pct: float
+    anos_atingidos: int
+    anos_total: int
+    leitura: InsightResposta
+
+
+class CenarioPrecoResposta(BaseModel):
+    model_config = {"from_attributes": True}
+
+    id: Literal["base", "alt1", "alt2", "ativo"]
+    rotulo: str
+    ice_us_centavos_lb: float
+    cambio_reais_por_us: float
+    us_por_t: float
+    reais_por_t: float
+    variacao_base_pct: float | None
+    variacao_90_dias_pct: float | None
+    leitura: InsightResposta
+
+
+class PontoAnualResposta(BaseModel):
+    model_config = {"from_attributes": True}
+
+    ano: int
+    valor: float
+
+
+class SimulacaoResposta(BaseModel):
+    model_config = {"from_attributes": True}
+
+    uf: str
+    territorio: str
+    ano: int
+    produtividade_t_ha: float
+    grupo: str
+    inicio_janela: int
+    fim_janela: int
+    ativo: bool
+    metas: tuple[CenarioMetaResposta, ...]
+    precos: tuple[CenarioPrecoResposta, ...]
+    serie: tuple[PontoAnualResposta, ...]
+    data_preco: date | None
+    leitura: tuple[InsightResposta, ...]
+
+
 class ProducaoUFResposta(BaseModel):
     sigla: str
     territorio_id: str

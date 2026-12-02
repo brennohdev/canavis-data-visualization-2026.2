@@ -5,6 +5,8 @@ from pathlib import Path
 import yaml
 
 from canavis.domain.regras import Contexto, Limiares, Tendencia, avaliar, priorizar
+from canavis.domain.regras.cenarios import ContextoMeta, ContextoPreco, ler_meta, ler_preco
+from canavis_api.dominio.cenarios import LeituraMeta, LeituraPreco
 from canavis_api.dominio.erros import DadosIndisponiveis
 from canavis_api.dominio.insights import Insight
 
@@ -50,3 +52,9 @@ class EngineRegras:
             recusa = tuple(i for i in itens if i.regra_id == "R12")
             itens = recusa or priorizar(itens, limite)
         return tuple(Insight(**asdict(i)) for i in itens)
+
+    def ler_meta(self, dados: LeituraMeta) -> Insight:
+        return Insight(**asdict(ler_meta(ContextoMeta(**asdict(dados)), self._limiares())))
+
+    def ler_preco(self, dados: LeituraPreco) -> Insight:
+        return Insight(**asdict(ler_preco(ContextoPreco(**asdict(dados)), self._limiares())))

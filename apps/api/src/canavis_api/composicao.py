@@ -20,7 +20,9 @@ from canavis_api.aplicacao.consultar_ranking import ConsultarRanking
 from canavis_api.aplicacao.consultar_serie import ConsultarSerie
 from canavis_api.aplicacao.consultar_territorios import ConsultarTerritorios
 from canavis_api.aplicacao.producao_uf import ConsultarProducaoUF
+from canavis_api.aplicacao.simular_cenarios import SimularCenarios
 from canavis_api.aplicacao.saude import ConsultarSaude, VerificarDados
+from canavis_api.apresentacao.controladores.cenarios import CenariosControlador
 from canavis_api.apresentacao.controladores.fontes import FontesControlador
 from canavis_api.apresentacao.controladores.indicadores import IndicadoresControlador
 from canavis_api.apresentacao.controladores.insights import InsightsControlador
@@ -66,6 +68,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     )
     controladores = [
         InsightsControlador(insights),
+        CenariosControlador(SimularCenarios(indicadores, calculo, mercado, regras, date.today)),
         SaudeControlador(ConsultarSaude(VerificarDados(repositorio), fontes)),
         FontesControlador(fontes),
         TerritoriosControlador(ConsultarTerritorios(indicadores)),
