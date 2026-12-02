@@ -13,6 +13,11 @@ const diferenca = new Intl.NumberFormat("pt-BR", {
   maximumFractionDigits: 1,
   signDisplay: "exceptZero",
 });
+const comSinal = new Intl.NumberFormat("pt-BR", {
+  minimumFractionDigits: 2,
+  maximumFractionDigits: 2,
+  signDisplay: "exceptZero",
+});
 const decimal = new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 2 });
 export const ausente = "dado ausente";
 
@@ -35,4 +40,20 @@ export function formatarDiferencaToneladasPorHa(valor: number | null): string {
 }
 export function formatarDecimal(valor: number): string {
   return decimal.format(valor);
+}
+
+export function formatarProdutividade(valor: number | null): string {
+  return valor === null ? ausente : `${duasCasas.format(valor)} t/ha`;
+}
+export function formatarPercentualSinal(valor: number | null): string {
+  return valor === null ? ausente : `${comSinal.format(valor)} %`;
+}
+export function formatarPercentualCurto(valor: number | null): string {
+  return valor === null ? ausente : `${umaCasa.format(Math.abs(valor))}%`;
+}
+export function formatarHectares(valor: number | null): string {
+  return valor === null ? ausente : `${inteiro.format(valor)} ha`;
+}
+export function formatarDiferencaProdutividade(valor: number): string {
+  return `${comSinal.format(valor)} t/ha`;
 }

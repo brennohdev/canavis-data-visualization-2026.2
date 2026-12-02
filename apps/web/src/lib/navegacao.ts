@@ -56,3 +56,13 @@ export function useAtualizarBusca(): (
     router.history.push(`${caminho}${stringifyBuscaCanonica(proxima)}`);
   };
 }
+
+export function useIrPara(): (destino: Rota, caminho: string) => void {
+  const origem = useRotaAtual();
+  const atual = useBuscaAtual();
+  const router = useRouter();
+  return (destino, caminho) => {
+    const herdada = validarChaves(ESCOPO[destino], herdarBusca(atual, origem, destino));
+    router.history.push(`${caminho}${stringifyBuscaCanonica(herdada)}`);
+  };
+}
