@@ -33,6 +33,13 @@ import { Casca } from "@/components/ui/casca";
 import { ControleSegmentado } from "@/components/ui/controle-segmentado";
 import { Faixa } from "@/components/ui/faixa";
 import { Grade } from "@/components/ui/grade";
+import { PainelInsights } from "@/components/dados/painel-insights";
+import { TabelaPares } from "@/components/dados/tabela-pares";
+import { Fila, ListaFila } from "@/components/ui/fila";
+import { Secao } from "@/components/ui/secao";
+import { GraficoInclinacao } from "@/components/ui/grafico-inclinacao";
+import { GraficoRanking } from "@/components/ui/grafico-ranking";
+import { GraficoSerieAnual } from "@/components/ui/grafico-serie-anual";
 import { Grafico } from "@/components/ui/grafico";
 import { GraficoBarras } from "@/components/ui/grafico-barras";
 import { GraficoSerie } from "@/components/ui/grafico-serie";
@@ -777,5 +784,253 @@ describe("RodapeFonte e estados de carregamento", () => {
   it("Carregando reserva a altura de um gráfico", () => {
     render(<Carregando altura="grafico" />);
     expect(screen.getByRole("status")).toHaveClass("min-h-64");
+  });
+});
+
+describe("GraficoRanking", () => {
+  const itens = [
+    { id: "a", rotulo: "Alfa", valor: 40, texto: "+40,00 %", destaque: true },
+    { id: "b", rotulo: "Beta", valor: -20, texto: "-20,00 %" },
+    { id: "c", rotulo: "Gama", valor: 0, texto: "0 · sem produção" },
+    { id: "d", rotulo: "Delta", valor: null, texto: "sem informação", ausente: true },
+  ];
+  it("desenha barra divergente com zero no centro, sinal no texto e rótulo de direção", () => {
+    const { container } = render(
+      <GraficoRanking
+        titulo="Quem está acima ou abaixo?"
+        alt="Barras por UF"
+        unidade="desvio (%)"
+        colunaRotulo="UF"
+        itens={itens}
+        divergente
+        eixo={{ esquerda: "abaixo", direita: "acima" }}
+      />,
+    );
+    const svg = container.querySelector("svg");
+    expect(svg).toHaveTextContent("+40,00 %");
+    expect(svg).toHaveTextContent("-20,00 %");
+    expect(svg).toHaveTextContent("← abaixo");
+    expect(svg).toHaveTextContent("acima →");
+    expect(
+      screen.getByRole("heading", { level: 2, name: "Quem está acima ou abaixo?" }),
+    ).toBeInTheDocument();
+  });
+  it("ausente aparece hachurado e com texto próprio, e zero registrado continua sendo zero", () => {
+    const { container } = render(
+      <GraficoRanking
+        titulo="Ausente x zero"
+        alt="Barras"
+        unidade="ha"
+        colunaRotulo="Município"
+        itens={itens}
+      />,
+    );
+    const svg = container.querySelector("svg");
+    expect(svg?.innerHTML).toContain("url(#hachura-ausente)");
+    expect(svg).toHaveTextContent("sem informação");
+    expect(svg).toHaveTextContent("0 · sem produção");
+    expect(screen.getByRole("row", { name: /Delta/ })).toHaveTextContent("sem informação");
+    expect(screen.getByRole("row", { name: /Gama/ })).toHaveTextContent("0 · sem produção");
+  });
+  it("referência trocada muda os valores e a tabela equivalente", () => {
+    const base = { titulo: "Ref", alt: "Barras", unidade: "%", colunaRotulo: "UF" };
+    const { rerender } = render(
+      <GraficoRanking {...base} itens={[{ id: "a", rotulo: "Alfa", valor: 3.41, texto: "+3,41 %" }]} />,
+    );
+    expect(screen.getByRole("row", { name: /Alfa/ })).toHaveTextContent("+3,41 %");
+    rerender(
+      <GraficoRanking {...base} itens={[{ id: "a", rotulo: "Alfa", valor: -16.96, texto: "-16,96 %" }]} />,
+    );
+    expect(screen.getByRole("row", { name: /Alfa/ })).toHaveTextContent("-16,96 %");
+    expect(screen.queryByText("+3,41 %")).toBeNull();
+  });
+  it("clique na barra e botão da tabela chamam aoSelecionar e o ícone (i) explica", () => {
+    const aoSelecionar = vi.fn();
+    const { container } = render(
+      <GraficoRanking
+        titulo="Clicável"
+        alt="Barras"
+        unidade="%"
+        colunaRotulo="UF"
+        itens={itens}
+        aoSelecionar={aoSelecionar}
+        clicavel="Clique em uma barra para abrir."
+      />,
+    );
+    const linhas = container.querySelectorAll('.linhas-clicaveis rect');
+    expect(linhas).toHaveLength(itens.length);
+    fireEvent.click(linhas[1] as Element);
+    expect(aoSelecionar).toHaveBeenCalledWith("b");
+    fireEvent.click(screen.getByRole("button", { name: "Abrir Alfa" }));
+    expect(aoSelecionar).toHaveBeenCalledWith("a");
+    expect(screen.getByText("Clique em uma barra para abrir.")).toBeInTheDocument();
+  });
+  it("base pequena: uma única barra continua legível", () => {
+    render(
+      <GraficoRanking
+        titulo="Base pequena"
+        alt="Uma barra"
+        unidade="ha"
+        colunaRotulo="Município"
+        itens={[{ id: "a", rotulo: "Único", valor: 100, texto: "100 ha" }]}
+      />,
+    );
+    expect(screen.getByRole("row", { name: /Único/ })).toHaveTextContent("100 ha");
+  });
+});
+describe("GraficoSerieAnual", () => {
+  const pontos = [
+    { ano: 2003, valor: 10 },
+    { ano: 2004, valor: null },
+    { ano: 2005, valor: 14 },
+  ];
+  it("liga os pontos por linha reta, hachura o ano sem informação e não preenche com zero", () => {
+    const { container } = render(
+      <GraficoSerieAnual
+        titulo="Série"
+        alt="Linha"
+        unidade="t/ha"
+        rotuloSerie="Paraíba"
+        pontos={pontos}
+        formatarValor={(v) => `${v} t/ha`}
+        destaque={{ ano: 2005, rotulo: "2005: 14" }}
+        marco={{ ano: 2004, rotulo: "marco" }}
+      />,
+    );
+    const svg = container.querySelector("svg");
+    expect(svg?.innerHTML).toContain("url(#hachura-ausente)");
+    expect(svg).toHaveTextContent("2005: 14");
+    expect(svg).toHaveTextContent("marco");
+    expect(screen.getByRole("row", { name: /2004/ })).toHaveTextContent("sem informação");
+    expect(screen.getByRole("row", { name: /2003/ })).toHaveTextContent("10 t/ha");
+  });
+  it("mostra zero registrado como zero na tabela", () => {
+    render(
+      <GraficoSerieAnual
+        titulo="Área"
+        alt="Linha"
+        unidade="ha"
+        rotuloSerie="Município"
+        pontos={[{ ano: 2003, valor: 0, situacao: "sem_producao" }]}
+        formatarValor={(v) => `${v} ha`}
+        baseZero
+      />,
+    );
+    expect(screen.getByRole("row", { name: /2003/ })).toHaveTextContent("0 ha (sem produção)");
+  });
+});
+describe("GraficoInclinacao", () => {
+  it("diz a classe em texto, não só pela cor", () => {
+    const { container } = render(
+      <GraficoInclinacao
+        titulo="Tendência"
+        alt="Inclinação"
+        unidade="t/ha por ano"
+        linhas={[
+          {
+            id: "com",
+            rotulo: "2014–2023",
+            valor: 0.5,
+            inferior: -0.2,
+            superior: 1.2,
+            classe: "estavel",
+            texto: "■ estável · +0,5",
+          },
+          {
+            id: "sem",
+            rotulo: "sem estimativa",
+            valor: null,
+            inferior: null,
+            superior: null,
+            classe: "indefinida",
+            texto: "sem estimativa",
+            oco: true,
+          },
+        ]}
+      />,
+    );
+    expect(container.querySelector("svg")).toHaveTextContent("estável");
+    expect(screen.getByRole("row", { name: /2014/ })).toHaveTextContent("■ estável");
+    expect(screen.getAllByRole("row", { name: /sem estimativa/ })[0]).toHaveTextContent("sem informação");
+  });
+});
+describe("TabelaPares, PainelInsights, Secao e Fila", () => {
+  it("TabelaPares marca a linha em foco para leitor de tela", () => {
+    render(
+      <TabelaPares
+        legenda="Pares"
+        colunaValor="Produtividade"
+        linhas={[
+          { id: "a", nome: "Alfa", grupo: "media escala", valor: "60 t/ha", destaque: true },
+          { id: "b", nome: "Beta", grupo: "media escala", valor: "50 t/ha" },
+        ]}
+      />,
+    );
+    expect(screen.getByRole("row", { name: /Alfa/ })).toHaveAttribute("aria-current", "true");
+    expect(screen.getByRole("row", { name: /Alfa/ })).toHaveTextContent("(em foco)");
+    expect(screen.getByRole("row", { name: /Beta/ })).not.toHaveAttribute("aria-current");
+  });
+  it("PainelInsights mostra os textos e a regra em Por que vejo isto?", () => {
+    const itens = ["R01", "R02", "R03"].map((regra_id) => ({
+      regra_id,
+      funcao: "descrever" as const,
+      texto: `Texto ${regra_id}.`,
+      severidade: "info" as const,
+      evidencias: {},
+      limitacoes: regra_id === "R03" ? ["Limite."] : [],
+    }));
+    const { container } = render(<PainelInsights insights={{ itens }} />);
+    expect(container.querySelector(".leitura")).toHaveTextContent("Texto R02.");
+    expect(container.querySelector(".leitura")).not.toHaveTextContent("Texto R03.");
+    expect(screen.getByText("Por que vejo isto?")).toBeInTheDocument();
+    expect(container.querySelector("details")).toHaveTextContent("Regra R03");
+    expect(container.querySelector("details")).toHaveTextContent("Limitações: Limite.");
+  });
+  it("PainelInsights sem itens não ocupa espaço", () => {
+    const { container } = render(<PainelInsights insights={{ itens: [] }} />);
+    expect(container).toBeEmptyDOMElement();
+  });
+  it("Secao rotula a região e Fila lista links", () => {
+    render(
+      <Secao rotulo="Evidência">
+        <Fila>
+          <span>acao</span>
+        </Fila>
+        <ListaFila rotulo="Itens" itens={[{ id: "1", conteudo: "Um" }]} />
+      </Secao>,
+    );
+    expect(screen.getByRole("region", { name: "Evidência" })).toBeInTheDocument();
+    expect(within(screen.getByRole("list", { name: "Itens" })).getByText("Um")).toBeInTheDocument();
+  });
+  it("Kpi marcado destaca o cartão e diz o motivo", () => {
+    const { container } = render(
+      <Kpi rotulo="Contra o grupo" valor="+3,41 %" marcado="Medida do gráfico abaixo" />,
+    );
+    expect(container.firstElementChild).toHaveClass("ring-2");
+    expect(screen.getByText("Medida do gráfico abaixo")).toBeInTheDocument();
+  });
+});
+describe("TabelaMunicipios com produtividade informativa", () => {
+  it("mostra suprimido com hachura e zero registrado como 0, sem ranking de produtividade", () => {
+    const base = {
+      quantidade_produzida_t: null,
+      produtividade_t_ha: null,
+      participacao_area_pb: null,
+    };
+    const { container } = render(
+      <TabelaMunicipios
+        legenda="Municípios"
+        comProdutividade
+        itens={[
+          { ...base, territorio_id: "municipio:1", nome: "Zero", area_colhida_ha: 0, situacao: "sem_producao" },
+          { ...base, territorio_id: "municipio:2", nome: "Oculto", area_colhida_ha: null, situacao: "suprimido" },
+        ]}
+      />,
+    );
+    expect(screen.getByRole("row", { name: /Zero/ })).toHaveTextContent("0");
+    expect(screen.getByRole("row", { name: /Zero/ })).toHaveTextContent("Sem produção");
+    expect(screen.getByRole("row", { name: /Oculto/ })).toHaveTextContent("Dado suprimido");
+    expect(container.querySelectorAll(".hachura-ausente")).toHaveLength(1);
+    expect(screen.getByRole("columnheader", { name: /informativa/ })).toBeInTheDocument();
   });
 });

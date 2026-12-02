@@ -50,7 +50,14 @@ Primitivos genéricos em `components/ui/`; componentes do domínio em `component
 | `Grafico` | `ui/grafico.tsx` | nenhuma | Base dos gráficos (Observable Plot). Largura segue o cartão (`ResizeObserver`). `figure` com título (h2), unidade, SVG oculto da leitura, `RodapeFonte`, `role="img"` com texto alternativo e "Ver como tabela" |
 | `GraficoSerie` | `ui/grafico-serie.tsx` | por série: `cor` marca, acucar, etanol, neutro e `traco` continuo ou tracejado | Uma ou mais linhas no tempo, com rótulo direto no fim de cada linha e tabela equivalente com uma coluna por série |
 | `GraficoBarras` | `ui/grafico-barras.tsx` | `destaque` por barra | Barras horizontais com valor em texto em cada barra e tabela equivalente |
-| `TabelaEquivalente` | `ui/tabela-equivalente.tsx` | nenhuma | Tabela com legenda, cabeçalho de coluna e de linha. Serve de alternativa a qualquer gráfico |
+| `TabelaEquivalente` | `ui/tabela-equivalente.tsx` | nenhuma | Tabela com legenda, cabeçalho de coluna e de linha. Serve de alternativa a qualquer gráfico. Células aceitam elementos (botão que abre o território) |
+| `GraficoRanking` | `ui/grafico-ranking.tsx` | `cor` neutra, marca ou sinal; `divergente`; `destaque` por item | Barras horizontais ordenadas de uma medida só. Com `divergente` o zero fica no centro, o sinal vai no texto e os rótulos "abaixo/acima" nomeiam a direção. `ausente` desenha hachura e "sem informação"; zero registrado é barra de largura zero com texto próprio. `aoSelecionar` torna a linha clicável e põe um botão por linha na tabela |
+| `GraficoSerieAnual` | `ui/grafico-serie-anual.tsx` | `baseZero`; opcionais `fases`, `marco`, `destaque`, `referencia` | Linha anual com segmentos retos (sem suavização), média por fase, marco exploratório, ano em destaque e série de referência tracejada. Ano sem informação fica hachurado e a linha quebra |
+| `GraficoInclinacao` | `ui/grafico-inclinacao.tsx` | `oco` por linha | Inclinação com intervalo de 95% e zero marcado. A classe (sobe, estável, cai) vai em texto e símbolo |
+| `Secao` | `ui/secao.tsx` | nenhuma | Região rotulada (Evidência, Detalhe) que ordena a narrativa da tela |
+| `Fila`, `ListaFila` | `ui/fila.tsx` | nenhuma | Linha de ações e lista de links que quebra linha |
+| `PainelInsights` | `dados/painel-insights.tsx` | nenhuma | Textos das regras da `/insights` no painel de leitura, com "Por que vejo isto?" (regra, função e limitações) |
+| `TabelaPares` | `dados/tabela-pares.tsx` | nenhuma | UFs do mesmo grupo de escala com o valor ao lado, linha em foco com `aria-current` |
 
 | `Logo` e `SimboloCanaVis` | `marca/logo.tsx` | `variante` completa, simbolo; `tamanho` pequeno, medio, grande | Marca do produto. O símbolo sozinho tem `role="img"` e nome "CanaVis"; na logo completa ele é `aria-hidden` e o texto "Cana" (verde) + "Vis" (laranja) dá o nome |
 | `CabecalhoSite` | `dados/cabecalho-site.tsx` | nenhuma | `<header>` com faixa de gradiente da marca, logo (link ao Panorama), frase de posicionamento (a partir de 1280 px), navegação e, abaixo, a barra de filtros |
@@ -68,7 +75,7 @@ e confere as classes de token.
 Nada abaixo existe hoje. Cada item nasce junto com a tela que o usa.
 | Componente | Issue |
 |---|---|
-| Componentes base de gráfico: série, barras e tabela equivalente nasceram na #36 (`Grafico`, `GraficoSerie`, `GraficoBarras`, `TabelaEquivalente`). Barras divergentes e ranking ficam para a #33, sobre estes | #33 |
+| Componentes base de gráfico: `Grafico`, `GraficoSerie`, `GraficoBarras` e `TabelaEquivalente` nasceram na #36. Barras divergentes, ranking, série anual por fase e inclinação com intervalo nasceram na #33 (Task 9), sobre eles | #33 |
 | Coroplético, slope e múltiplos pequenos, sobre os componentes base | #38 |
 | Painel de leitura completo (descrever, destacar, sugerir) e selo de cenário | #35 |
 | Estados vazio, esqueleto e botão após 8 s | #37 |
