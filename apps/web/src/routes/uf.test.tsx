@@ -1,10 +1,10 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { RouterProvider } from "@tanstack/react-router";
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, render, screen, within } from "@testing-library/react";
 import { createMemoryHistory } from "@tanstack/react-router";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { criarRouter } from "@/router";
-
+import { respostaDeApi } from "@/test/api-falsa";
 function renderizar(url: string) {
   const router = criarRouter(createMemoryHistory({ initialEntries: [url] }));
   const client = new QueryClient();
@@ -14,75 +14,74 @@ function renderizar(url: string) {
     </QueryClientProvider>,
   );
 }
-
-function responder(status: number, corpo: unknown) {
-  return vi.fn().mockResolvedValue(
-    new Response(JSON.stringify(corpo), {
-      status,
-      headers: { "Content-Type": "application/json" },
-    }),
-  );
-}
-
 afterEach(() => {
   cleanup();
   vi.unstubAllGlobals();
 });
-
-describe("rota /uf/PB?ano=2021", () => {
-  it("mostra o KPI e o texto dinâmico vindos da API", async () => {
-    const producao = responder(200, {
-      sigla: "PB",
-      territorio_id: "uf:25",
-      nome: "Paraíba",
-      ano: 2021,
-      produtividade_t_ha: 55.653875,
-      quantidade_produzida_t: 5630113,
-      area_colhida_ha: 101163,
-    });
-    const insights = responder(200, {
-      itens: [{
-        regra_id: "R01",
-        texto: "Recorte: Paraíba, 2021. Produtividade de 55,65 t/ha (IBGE PAM, 2021).",
-        funcao: "descrever",
-        severidade: "info",
-        evidencias: { ano: 2021 },
-        limitacoes: [],
-      }],
-    });
-    const fetchMock = vi.fn((url: string) => url.includes("/insights?") ? insights() : producao());
+describe("rota /uf/PB", () => {
+  it("mostra o achado no título, os KPIs e o texto dinâmico vindos da API", async () => {
+    const fetchMock = vi.fn(respostaDeApi);
     vi.stubGlobal("fetch", fetchMock);
-
     const { container } = renderizar("/uf/PB?ano=2021");
-
-    expect(await screen.findByText("55,7 t/ha")).toBeInTheDocument();
-    expect(container.querySelector("[data-kpi]")).toHaveTextContent("55,7 t/ha");
-    expect(await screen.findByText(/Recorte: Paraíba, 2021/)).toBeInTheDocument();
-    expect(fetchMock).toHaveBeenCalledWith("/api/v1/uf/PB/producao?ano=2021");
+    expect(
+      await screen.findByRole("heading", { level: 1, name: /Paraíba em 2021: produtividade 3,4% acima/ }),
+    ).toBeInTheDocument();
+    expect(container.querySelector("[data-kpi]")).toHaveTextContent("64,70 t/ha");
+    expect((await screen.findAllByText(/Recorte: Paraíba, 2023/)).length).toBeGreaterThan(0);
     expect(fetchMock).toHaveBeenCalledWith("/api/v1/insights?territorio=uf%3A25&ano=2021&ref=grupo");
+    expect(fetchMock).toHaveBeenCalledWith("/api/v1/indicadores/panorama?territorio=uf%3A25&ano=2021");
   });
-
   it("mostra a mensagem em português quando a API responde 503", async () => {
-    vi.stubGlobal("fetch", responder(503, { detail: "Dados indisponíveis no momento." }));
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue(
+        new Response(JSON.stringify({ detail: "Dados indisponíveis no momento." }), {
+          status: 503,
+          headers: { "Content-Type": "application/json" },
+        }),
+      ),
+    );
     renderizar("/uf/PB?ano=2021");
-    expect(await screen.findByRole("alert")).toHaveTextContent("Dados indisponíveis no momento.");
+    expect((await screen.findAllByRole("alert"))[0]).toHaveTextContent("Dados indisponíveis no momento.");
   });
-
   it("usa o ano padrão quando o ano da URL é inválido", async () => {
-    const fetchMock = responder(404, { detail: "Sem dados." });
+    const fetchMock = vi.fn(respostaDeApi);
     vi.stubGlobal("fetch", fetchMock);
     renderizar("/uf/PB?ano=abc");
-    await screen.findByRole("alert");
-    expect(fetchMock).toHaveBeenCalledWith("/api/v1/uf/PB/producao?ano=2023");
+    await screen.findByRole("heading", { level: 1, name: /Paraíba em 2023/ });
+    expect(fetchMock).toHaveBeenCalledWith("/api/v1/indicadores/panorama?territorio=uf%3A25&ano=2023");
   });
-
-  it("exibe a legenda de exemplo com as hachuras dos tokens", async () => {
-    vi.stubGlobal("fetch", responder(503, { detail: "x" }));
-    const { container } = renderizar("/uf/PB?ano=2021");
-    await screen.findByRole("alert");
-    expect(container.querySelector(".hachura-etanol")).not.toBeNull();
-    expect(container.querySelector(".hachura-ausente")).not.toBeNull();
-    expect(screen.getByText("Etanol")).toBeInTheDocument();
-    expect(screen.getByText("Dado ausente")).toBeInTheDocument();
+  it("cada gráfico tem pergunta, texto alternativo e tabela equivalente", async () => {
+    vi.stubGlobal("fetch", vi.fn(respostaDeApi));
+    renderizar("/uf/PB");
+    expect(
+      await screen.findByRole("heading", { level: 2, name: /melhorou entre as fases ou 2023 é um ponto isolado/ }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", { level: 2, name: /tendência dos últimos 10 anos/ }),
+    ).toBeInTheDocument();
+    const imagens = await screen.findAllByRole("img");
+    expect(imagens.length).toBeGreaterThanOrEqual(4);
+    for (const imagem of imagens) expect(imagem).toHaveAccessibleName();
+    expect(screen.getAllByText("Ver como tabela").length).toBeGreaterThanOrEqual(4);
+  });
+  it("não confunde zero registrado com sem informação na lista de microrregiões", async () => {
+    vi.stubGlobal("fetch", vi.fn(respostaDeApi));
+    const { container } = renderizar("/uf/PB");
+    await screen.findByRole("heading", { level: 2, name: /maior produtividade/ });
+    const tabelas = container.querySelectorAll("figure table");
+    const textos = Array.from(tabelas).map((tabela) => tabela.textContent ?? "");
+    const doRanking = textos.find((texto) => texto.includes("Esperança")) ?? "";
+    expect(doRanking).toContain("0 · sem produção");
+    const umbuzeiro = within(container).getByRole("button", { name: "Abrir Umbuzeiro" }).closest("tr");
+    expect(umbuzeiro).toHaveTextContent("sem informação");
+    expect(umbuzeiro).not.toHaveTextContent("sem produção");
+  });
+  it("UF diferente da Paraíba mostra a Paraíba ao lado e não oferece microrregiões", async () => {
+    vi.stubGlobal("fetch", vi.fn(respostaDeApi));
+    renderizar("/uf/SP");
+    expect((await screen.findAllByText(/^Paraíba:/))[0]).toHaveTextContent("Paraíba: 64,70 t/ha");
+    expect(screen.getByText(/existem só para a Paraíba/)).toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: /^Microrregião de/ })).toBeNull();
   });
 });

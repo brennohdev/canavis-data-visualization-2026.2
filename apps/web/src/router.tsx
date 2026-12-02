@@ -26,7 +26,7 @@ const panorama = createRoute({
   validateSearch: buscaDa("panorama"),
   component: function RotaPanorama() {
     const { ano, ref } = panorama.useSearch();
-    return <TelaInicio ano={ano ?? ANO_PADRAO} ref={ref ?? "grupo"} />;
+    return <TelaInicio ano={ano ?? ANO_PADRAO} referencia={ref ?? "grupo"} />;
   },
 });
 const uf = createRoute({
@@ -46,7 +46,7 @@ const microrregiao = createRoute({
   component: function RotaMicrorregiao() {
     const { cod } = microrregiao.useParams();
     const { ano, ref } = microrregiao.useSearch();
-    return <TelaMicrorregiao cod={cod} ano={ano ?? ANO_PADRAO} ref={ref ?? "grupo"} />;
+    return <TelaMicrorregiao cod={cod} ano={ano ?? ANO_PADRAO} referencia={ref ?? "grupo"} />;
   },
 });
 const municipios = createRoute({
@@ -72,7 +72,7 @@ const municipio = createRoute({
   component: function RotaMunicipio() {
     const { cod } = municipio.useParams();
     const { ano, ref } = municipio.useSearch();
-    return <TelaMunicipio cod={cod} ano={ano ?? ANO_PADRAO} ref={ref ?? "grupo"} />;
+    return <TelaMunicipio cod={cod} ano={ano ?? ANO_PADRAO} referencia={ref ?? "grupo"} />;
   },
 });
 const cenarios = createRoute({

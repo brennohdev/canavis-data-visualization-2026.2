@@ -56,7 +56,7 @@ def _sql_linhas(nivel: Nivel) -> str:
     return (
         "SELECT d.territorio_id, d.nome_territorio, d.cod_uf, d.tier, "
         "f.quantidade_produzida_t, f.area_colhida_ha, f.produtividade_t_ha, "
-        f"{suavizacao}, COALESCE(f.situacao_quantidade, 'sem_registro') "
+        f"{suavizacao}, COALESCE(f.situacao_quantidade, 'sem_registro'), d.cod_microrregiao "
         f"FROM v_dim_territorio d LEFT JOIN {_VIEW_FATO[nivel]} f "
         "ON f.territorio_id = d.territorio_id AND f.ano_referencia = ? "
         "WHERE d.nivel_territorial = ? ORDER BY d.nome_territorio_sem_acento, d.territorio_id"
@@ -128,6 +128,7 @@ class IndicadoresDuckDB:
                 nivel_suavizado_t_ha=_numero(linha[7]),
                 oscilacao_t_ha=_numero(linha[8]),
                 situacao=linha[9],
+                microrregiao=linha[10] if nivel is Nivel.MUNICIPIO else None,
             )
             for linha in linhas
         )

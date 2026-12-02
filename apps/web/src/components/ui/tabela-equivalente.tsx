@@ -1,4 +1,4 @@
-import type { ComponentProps } from "react";
+import type { ComponentProps, ReactNode } from "react";
 
 export type TabelaEquivalenteProps = Omit<
   ComponentProps<"table">,
@@ -6,7 +6,7 @@ export type TabelaEquivalenteProps = Omit<
 > & {
   legenda: string;
   colunas: readonly string[];
-  linhas: readonly (readonly string[])[];
+  linhas: readonly (readonly ReactNode[])[];
 };
 
 export function TabelaEquivalente({ legenda, colunas, linhas, ...props }: TabelaEquivalenteProps) {
@@ -27,11 +27,11 @@ export function TabelaEquivalente({ legenda, colunas, linhas, ...props }: Tabela
         </tr>
       </thead>
       <tbody>
-        {linhas.map((linha) => (
-          <tr key={linha[0]} className="border-t border-borda-suave">
+        {linhas.map((linha, posicao) => (
+          <tr key={posicao} className="border-t border-borda-suave">
             {linha.map((celula, indice) =>
               indice === 0 ? (
-                <th key={celula} scope="row" className="px-3 py-1.5 font-normal">
+                <th key={colunas[0]} scope="row" className="px-3 py-1.5 font-normal">
                   {celula}
                 </th>
               ) : (

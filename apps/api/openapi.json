@@ -835,6 +835,23 @@
               "$ref": "#/components/schemas/Ordem",
               "default": "asc"
             }
+          },
+          {
+            "name": "micro",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^\\d{5}$"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Micro"
+            }
           }
         ],
         "responses": {
@@ -1644,6 +1661,7 @@
           "produtividade_ponderada",
           "participacao_regional",
           "desvio_vs_selecao",
+          "desvio_vs_grupo",
           "quantidade_produzida_t",
           "area_colhida_ha"
         ],
@@ -1862,6 +1880,17 @@
           "situacao": {
             "type": "string",
             "title": "Situacao"
+          },
+          "microrregiao": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Microrregiao"
           }
         },
         "type": "object",

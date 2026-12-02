@@ -307,3 +307,33 @@ def test_503_quando_dados_ausentes(tmp_path):
     app = create_app(Settings(data_dir=tmp_path, static_dir=tmp_path / "x"))
     r = TestClient(app).get(f"{BASE}/indicadores/panorama", params={"territorio": PB})
     assert r.status_code == 503
+
+
+def test_ranking_de_ufs_por_desvio_contra_o_grupo_bate_com_o_panorama(cliente):
+    corpo = cliente.get(
+        f"{BASE}/indicadores/ranking",
+        params={"nivel": "uf", "indicador": "desvio_vs_grupo", "ano": 2023, "limite": 30},
+    ).json()
+    por_id = {item["territorio_id"]: item["valor"] for item in corpo["itens"]}
+    assert por_id[PB] == pytest.approx(3.41, abs=0.01)
+    valores = [item["valor"] for item in corpo["itens"] if item["valor"] is not None]
+    assert valores == sorted(valores, reverse=True)
+
+
+def test_municipios_filtrados_por_microrregiao(cliente):
+    todos = cliente.get(f"{BASE}/municipios", params={"ano": 2023}).json()
+    corpo = cliente.get(f"{BASE}/municipios", params={"ano": 2023, "micro": "25021"}).json()
+    assert 0 < len(corpo["itens"]) < len(todos["itens"])
+    assert {item["microrregiao"] for item in corpo["itens"]} == {"25021"}
+    assert sum(corpo["cobertura"].values()) == len(corpo["itens"])
+    assert all(item["microrregiao"] is not None for item in todos["itens"])
+
+
+def test_municipios_com_microrregiao_inexistente_devolve_404(cliente):
+    r = cliente.get(f"{BASE}/municipios", params={"micro": "99999"})
+    assert r.status_code == 404
+
+
+def test_municipios_com_microrregiao_malformada_devolve_422(cliente):
+    r = cliente.get(f"{BASE}/municipios", params={"micro": "25021; DROP"})
+    assert r.status_code == 422

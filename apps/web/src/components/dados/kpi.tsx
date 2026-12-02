@@ -6,6 +6,7 @@ export interface VariacaoKpi {
   valor: number;
   texto: string;
   contexto: string;
+  palavra?: string;
 }
 
 export interface KpiProps {
@@ -13,7 +14,9 @@ export interface KpiProps {
   valor: string;
   unidade?: string;
   detalhe?: { rotulo: string; valor: string };
+  outros?: readonly { rotulo: string; valor: string }[];
   variacao?: VariacaoKpi;
+  marcado?: string;
 }
 
 type Direcao = "alta" | "queda" | "estavel";
@@ -37,10 +40,10 @@ function sentidoDe(valor: number): Direcao {
   return "estavel";
 }
 
-export function Kpi({ rotulo, valor, unidade, detalhe, variacao }: KpiProps) {
+export function Kpi({ rotulo, valor, unidade, detalhe, outros = [], variacao, marcado }: KpiProps) {
   const sentido = variacao === undefined ? undefined : sentidoDe(variacao.valor);
   return (
-    <Card espaco="compacto">
+    <Card espaco="compacto" realce={marcado === undefined ? "nenhum" : "ativo"}>
       <Texto tom="secundario" tamanho="pequeno">
         {rotulo}
       </Texto>
@@ -57,16 +60,21 @@ export function Kpi({ rotulo, valor, unidade, detalhe, variacao }: KpiProps) {
           <span aria-hidden="true" className="text-xs">
             {SETA[sentido]}
           </span>
-          <span className="sr-only">{PALAVRA[sentido]}</span>
+          <span className="sr-only">{variacao.palavra ?? PALAVRA[sentido]}</span>
           <span className="num">{variacao.texto}</span>
           <span className="font-normal text-texto-secundario">{variacao.contexto}</span>
         </p>
       )}
-      {detalhe && (
-        <Texto tom="secundario" tamanho="pequeno">
-          {detalhe.rotulo}: <span className="num">{detalhe.valor}</span>
+      {marcado !== undefined && (
+        <Texto tamanho="pequeno" tom="secundario">
+          {marcado}
         </Texto>
       )}
+      {[...(detalhe === undefined ? [] : [detalhe]), ...outros].map((linha) => (
+        <Texto key={linha.rotulo} tom="secundario" tamanho="pequeno">
+          {linha.rotulo}: <span className="num">{linha.valor}</span>
+        </Texto>
+      ))}
     </Card>
   );
 }

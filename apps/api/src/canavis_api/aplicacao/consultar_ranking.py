@@ -84,7 +84,7 @@ class ConsultarRanking:
         areas = [linha.area_colhida_ha for linha in completas]
         total = sum(quantidades) if quantidades else None
         return {
-            linha.territorio_id: self._valor(linha, indicador, quantidades, areas, total)
+            linha.territorio_id: self._valor(linha, indicador, quantidades, areas, total, completas)
             for linha in linhas
         }
 
@@ -95,6 +95,7 @@ class ConsultarRanking:
         quantidades: list[float | None],
         areas: list[float | None],
         total: float | None,
+        completas: list[LinhaProducao],
     ) -> float | None:
         if indicador is IndicadorRanking.QUANTIDADE_PRODUZIDA_T:
             return linha.quantidade_produzida_t
@@ -107,4 +108,12 @@ class ConsultarRanking:
         )
         if indicador is IndicadorRanking.DESVIO_VS_SELECAO:
             return self._calculo.desvio_vs_selecao(produtividade, quantidades, areas)
+        if indicador is IndicadorRanking.DESVIO_VS_GRUPO:
+            grupo = [outra for outra in completas if outra.tier == linha.tier]
+            return self._calculo.desvio_vs_grupo(
+                produtividade,
+                linha.tier,
+                [outra.quantidade_produzida_t for outra in grupo],
+                [outra.area_colhida_ha for outra in grupo],
+            )
         return produtividade

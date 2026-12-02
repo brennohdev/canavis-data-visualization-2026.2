@@ -49,12 +49,47 @@ export function buscarMunicipios(
   ano: number,
   ordenar: Esquemas["OrdenarMunicipios"],
   ordem: Esquemas["Ordem"],
+  micro?: string,
 ): Promise<MunicipiosResposta> {
-  return pedir<MunicipiosResposta>(
-    `/api/v1/municipios?ano=${encodeURIComponent(String(ano))}&ordenar=${encodeURIComponent(ordenar)}&ordem=${encodeURIComponent(ordem)}`,
-  );
+  const params = new URLSearchParams({ ano: String(ano), ordenar, ordem });
+  if (micro !== undefined) params.set("micro", micro);
+  return pedir<MunicipiosResposta>(`/api/v1/municipios?${params}`);
 }
-export function buscarInsights(territorio: string, ano: number): Promise<InsightsResposta> {
-  const params = new URLSearchParams({ territorio, ano: String(ano), ref: "grupo" });
+export function buscarSerie(
+  territorio: string,
+  indicador: Esquemas["IndicadorSerie"],
+): Promise<SerieIndicadorResposta> {
+  const params = new URLSearchParams({ territorio, indicador });
+  return pedir<SerieIndicadorResposta>(`/api/v1/indicadores/serie?${params}`);
+}
+export function buscarRanking(
+  nivel: Esquemas["Nivel"],
+  indicador: Esquemas["IndicadorRanking"],
+  ano: number,
+  uf?: string,
+): Promise<RankingResposta> {
+  const params = new URLSearchParams({
+    nivel,
+    indicador,
+    ano: String(ano),
+    limite: "100",
+  });
+  if (uf !== undefined) params.set("uf", uf);
+  return pedir<RankingResposta>(`/api/v1/indicadores/ranking?${params}`);
+}
+export function buscarTerritorios(
+  nivel: Esquemas["Nivel"],
+  uf?: string,
+): Promise<TerritoriosResposta> {
+  const params = new URLSearchParams({ nivel });
+  if (uf !== undefined) params.set("uf", uf);
+  return pedir<TerritoriosResposta>(`/api/v1/territorios?${params}`);
+}
+export function buscarInsights(
+  territorio: string,
+  ano: number,
+  ref: string = "grupo",
+): Promise<InsightsResposta> {
+  const params = new URLSearchParams({ territorio, ano: String(ano), ref });
   return pedir<InsightsResposta>(`/api/v1/insights?${params}`);
 }

@@ -30,6 +30,7 @@ class MunicipiosControlador(ControladorBase):
         ano: Annotated[int | None, Query(ge=1900, le=2100)] = None,
         ordenar: Annotated[OrdenarMunicipios, Query()] = OrdenarMunicipios.NOME,
         ordem: Annotated[Ordem, Query()] = Ordem.ASC,
+        micro: Annotated[str | None, Query(pattern=r"^\d{5}$")] = None,
     ) -> MunicipiosResposta:
-        resultado = self._consultar.executar(uf, ano, ordenar, ordem)
+        resultado = self._consultar.executar(uf, ano, ordenar, ordem, micro)
         return MunicipiosResposta.model_validate(resultado, from_attributes=True)

@@ -2,6 +2,7 @@ import { expect, test, type Page } from "@playwright/test";
 
 async function resumo(page: Page) {
   await expect(page.locator("[data-kpi]").first()).toBeVisible();
+  await expect(page.locator(".leitura").first()).toBeVisible();
   return {
     kpis: await page.locator("[data-kpi]").allInnerTexts(),
     titulo: await page.locator("h1").innerText(),
@@ -65,12 +66,12 @@ test("navegar Panorama, UF e microrregião e voltar restaura os filtros", async 
   expect(parametros(page.url()).get("ref")).toBe("participacao");
   const ufKpis = await kpis(page);
 
-  await page.getByRole("link", { name: /^Microrregião de/ }).click();
+  await page.getByRole("link", { name: "Microrregião de Sapé" }).click();
   await expect(page).toHaveURL(/\/microrregiao\/25021\?/);
   expect(parametros(page.url()).get("ano")).toBe("2021");
   expect(parametros(page.url()).get("ref")).toBe("participacao");
   const microKpis = await kpis(page);
-  expect(microKpis.join(" ")).toContain("57,1");
+  expect(microKpis.join(" ")).toContain("57,06");
 
   await page.goBack();
   await expect(page).toHaveURL(/\/uf\/PB\?/);

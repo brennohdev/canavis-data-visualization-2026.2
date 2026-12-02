@@ -159,14 +159,16 @@ describe("/mercado", () => {
     await screen.findByRole("alert");
     cleanup();
     renderizar("/uf/PB?ano=2021");
-    expect(await screen.findByText("55,7 t/ha")).toBeInTheDocument();
+    expect(
+      await screen.findByRole("heading", { level: 1, name: /Paraíba em 2021/ }),
+    ).toBeInTheDocument();
     expect(screen.queryByRole("alert")).toBeNull();
   });
   it("PAM não consulta nenhum endpoint de mercado", async () => {
     const chamadas = vi.fn(respostaDeApi);
     vi.stubGlobal("fetch", chamadas);
     renderizar("/uf/PB");
-    await screen.findByText("55,7 t/ha");
+    await screen.findByRole("heading", { level: 1, name: /Paraíba em 2023/ });
     expect(chamadas.mock.calls.some(([url]) => String(url).includes("/mercado/"))).toBe(false);
   });
   it("sem países com dado mostra o aviso da seção", async () => {

@@ -242,6 +242,7 @@ class ItemMunicipioResposta(BaseModel):
     produtividade_t_ha: float | None
     participacao_area_pb: float | None
     situacao: str
+    microrregiao: str | None = None
 
 
 class MunicipiosResposta(BaseModel):

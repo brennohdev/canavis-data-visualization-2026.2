@@ -31,30 +31,14 @@ describe("acessibilidade com axe-core", () => {
   it("/ não tem violações", async () => {
     vi.stubGlobal("fetch", vi.fn(respostaDeApi));
     const { container } = renderizar("/");
-    await screen.findByText("64,7 t/ha");
+    await screen.findByRole("heading", { level: 2, name: /Quais UFs produzem/ });
     expect(await violacoes(container)).toEqual([]);
   });
 
   it("/uf/PB?ano=2021 não tem violações", async () => {
-    vi.stubGlobal(
-      "fetch",
-      vi.fn().mockResolvedValue(
-        new Response(
-          JSON.stringify({
-            sigla: "PB",
-            territorio_id: "uf:25",
-            nome: "Paraíba",
-            ano: 2021,
-            produtividade_t_ha: 55.653875,
-            quantidade_produzida_t: 5630113,
-            area_colhida_ha: 101163,
-          }),
-          { status: 200, headers: { "Content-Type": "application/json" } },
-        ),
-      ),
-    );
+    vi.stubGlobal("fetch", vi.fn(respostaDeApi));
     const { container } = renderizar("/uf/PB?ano=2021");
-    await screen.findByText("55,7 t/ha");
+    await screen.findByRole("heading", { level: 2, name: /microrregiões da Paraíba têm a maior/ });
     expect(await violacoes(container)).toEqual([]);
   });
   it("/mercado com os gráficos carregados não tem violações", async () => {
