@@ -21,6 +21,8 @@ import { TabelaMunicipios } from "@/components/dados/tabela-municipios";
 import { Carregando, ErroCarga } from "@/components/dados/estado-consulta";
 import { Kpi } from "@/components/dados/kpi";
 import { ItemLegenda, Legenda } from "@/components/dados/legenda";
+import { CartaoCenario } from "@/components/dados/cartao-cenario";
+import { CartaoPrioridade } from "@/components/dados/cartao-prioridade";
 import { PainelLeitura } from "@/components/dados/painel-leitura";
 import {
   SeloFonte,
@@ -1032,5 +1034,80 @@ describe("TabelaMunicipios com produtividade informativa", () => {
     expect(screen.getByRole("row", { name: /Oculto/ })).toHaveTextContent("Dado suprimido");
     expect(container.querySelectorAll(".hachura-ausente")).toHaveLength(1);
     expect(screen.getByRole("columnheader", { name: /informativa/ })).toBeInTheDocument();
+  });
+});
+
+const LEITURA = {
+  regra_id: "R17",
+  funcao: "destacar",
+  texto: "Com a meta de 70,00 t/ha, faltaram 5,31 t/ha.",
+  limitacoes: ["A meta foi atingida em 0 de 11 anos."],
+  evidencias: { meta_t_ha: 70, ano: 2023 },
+};
+describe("PainelLeitura completo", () => {
+  it("é região aria-live polite com texto, limitações e Por que vejo isto?", () => {
+    const { container } = render(<PainelLeitura variante="completo" itens={[LEITURA]} />);
+    expect(container.querySelector("[aria-live='polite']")).not.toBeNull();
+    expect(container.querySelector(".leitura")).toHaveTextContent(
+      "Com a meta de 70,00 t/ha, faltaram 5,31 t/ha. A meta foi atingida em 0 de 11 anos.",
+    );
+    expect(screen.getByText("Por que vejo isto?")).toBeInTheDocument();
+    expect(screen.getByText(/Regra R17/)).toBeInTheDocument();
+    expect(screen.getByText(/Evidências: Meta: 70 t\/ha; Ano: 2023\./)).toBeInTheDocument();
+  });
+  it("mostra só os itens visíveis no texto e todos no Por que vejo isto?", () => {
+    const outro = { ...LEITURA, regra_id: "R18", texto: "Segundo texto.", limitacoes: [] };
+    const terceiro = { ...LEITURA, regra_id: "R19", texto: "Terceiro texto.", limitacoes: [] };
+    const { container } = render(
+      <PainelLeitura variante="completo" itens={[LEITURA, outro, terceiro]} visiveis={1} />,
+    );
+    expect(container.querySelectorAll(".leitura p")).toHaveLength(1);
+    expect(screen.getByText(/Terceiro texto\./)).toBeInTheDocument();
+  });
+  it("não renderiza nada sem itens", () => {
+    const { container } = render(<PainelLeitura variante="completo" itens={[]} />);
+    expect(container).toBeEmptyDOMElement();
+  });
+  it("a variante de texto também é aria-live polite", () => {
+    render(<PainelLeitura>texto</PainelLeitura>);
+    expect(screen.getByText("texto")).toHaveAttribute("aria-live", "polite");
+  });
+});
+describe("CartaoCenario", () => {
+  it("destaca o cenário ativo com borda, sem trocar a cor do dado", () => {
+    const { container } = render(
+      <CartaoCenario
+        etiqueta="Seu cenário"
+        rotulo="meta informada"
+        valor="70,00 t/ha"
+        ativo
+        detalhes={[{ rotulo: "Distância", valor: "-5,31 t/ha" }]}
+        leitura={LEITURA}
+      />,
+    );
+    expect(container.querySelector("[data-cartao='ativo']")).toHaveClass("border-marca", "ring-2");
+    expect(screen.getByRole("heading", { level: 2, name: "Seu cenário · meta informada" })).toBeInTheDocument();
+    expect(screen.getByText("70,00 t/ha")).toHaveAttribute("data-valor");
+    expect(screen.getByText(/Distância:/)).toBeInTheDocument();
+    expect(screen.getByText("A meta foi atingida em 0 de 11 anos.")).toBeInTheDocument();
+  });
+  it("o cenário comparado não tem realce", () => {
+    const { container } = render(
+      <CartaoCenario etiqueta="Base" rotulo="grupo" valor="62,56 t/ha" detalhes={[]} leitura={LEITURA} />,
+    );
+    expect(container.querySelector("[data-cartao='comparado']")).not.toHaveClass("ring-2");
+  });
+});
+describe("CartaoPrioridade", () => {
+  it("mostra posição, texto, limitações, ação e Por que vejo isto?", () => {
+    render(
+      <CartaoPrioridade posicao={2} titulo="Meta" leitura={LEITURA}>
+        <a href="/cenarios">Simular outras metas</a>
+      </CartaoPrioridade>,
+    );
+    expect(screen.getByRole("heading", { level: 2, name: "Caso 2 · Meta" })).toBeInTheDocument();
+    expect(screen.getByText(/Ação sugerida:/)).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Simular outras metas" })).toBeInTheDocument();
+    expect(screen.getByText("Por que vejo isto?")).toBeInTheDocument();
   });
 });

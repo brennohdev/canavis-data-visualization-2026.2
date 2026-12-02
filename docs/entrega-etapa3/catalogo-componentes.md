@@ -31,7 +31,10 @@ Primitivos genéricos em `components/ui/`; componentes do domínio em `component
 | `LinkTexto` | `ui/link-texto.tsx` | `variante` texto, navegacao (aba com estado `aria-current`), marca (envolve a logo), contorno (pílula, usada em "Metodologia" no rodapé); `tamanho` base, pequeno | Link interno. Usa `createLink` do TanStack Router e mantém o tipo de `to`, `params` e `search` |
 | `Card` | `ui/card.tsx` | `espaco` padrao (24 px), compacto (20 px) | Painel branco com borda suave, raio `rounded-painel` e sombra `shadow-painel` |
 | `Kpi` | `dados/kpi.tsx` | direção da `variacao`: alta (▲, marca), queda (▼, abaixo-texto), estável (■, neutro) | Rótulo, valor em 36 px (`data-kpi`, tabular), `unidade` opcional, `variacao` opcional (sinal, seta e texto "Alta de" para leitor de tela, além da cor) e detalhe com `.num` |
-| `PainelLeitura` | `dados/painel-leitura.tsx` | nenhuma | Texto dinâmico. Usa a classe global `.leitura` (Source Serif 4) |
+| `PainelLeitura` | `dados/painel-leitura.tsx` | `variante` texto (parágrafo `.leitura`) e completo (`itens`: texto e limitações visíveis, `visiveis` padrão 2) | Texto dinâmico em Source Serif 4. As duas variantes são `aria-live="polite"`, a região fica no componente. O completo traz o "Por que vejo isto?" |
+| `PorQueVejoIsto` | `dados/painel-leitura.tsx` | nenhuma | `details` com regra, função, texto, evidências (rótulos de `lib/leitura.ts`) e limitações de cada item |
+| `CartaoCenario` | `dados/cartao-cenario.tsx` | `ativo` (borda e anel da marca, não cor de dado) | Cenário comparado: etiqueta (Base, Alternativo, Seu cenário), valor em 36 px (`data-valor`), detalhes, texto da regra e limitações |
+| `CartaoPrioridade` | `dados/cartao-prioridade.tsx` | nenhuma | Caso de `/prioridades`: posição, texto da regra, limitações, "Ação sugerida" com o link e "Por que vejo isto?" |
 | `Legenda` e `ItemLegenda` | `dados/legenda.tsx` | `padrao` etanol, ausente, marca | Legenda com amostra (`aria-hidden`) e rótulo. Etanol e ausente usam hachura |
 | `Carregando` | `dados/estado-consulta.tsx` | `altura` linha, grafico (reserva 16 rem) | `role="status"`, `aria-busy="true"`, "Carregando dados…" |
 | `ErroCarga` | `dados/estado-consulta.tsx` | nenhuma | `role="alert"`, tom de erro. Mostra a mensagem da API ou "Não foi possível carregar estes dados." |
@@ -52,11 +55,11 @@ Primitivos genéricos em `components/ui/`; componentes do domínio em `component
 | `GraficoBarras` | `ui/grafico-barras.tsx` | `destaque` por barra | Barras horizontais com valor em texto em cada barra e tabela equivalente |
 | `TabelaEquivalente` | `ui/tabela-equivalente.tsx` | nenhuma | Tabela com legenda, cabeçalho de coluna e de linha. Serve de alternativa a qualquer gráfico. Células aceitam elementos (botão que abre o território) |
 | `GraficoRanking` | `ui/grafico-ranking.tsx` | `cor` neutra, marca ou sinal; `divergente`; `destaque` por item | Barras horizontais ordenadas de uma medida só. Com `divergente` o zero fica no centro, o sinal vai no texto e os rótulos "abaixo/acima" nomeiam a direção. `ausente` desenha hachura e "sem informação"; zero registrado é barra de largura zero com texto próprio. `aoSelecionar` torna a linha clicável e põe um botão por linha na tabela |
-| `GraficoSerieAnual` | `ui/grafico-serie-anual.tsx` | `baseZero`; opcionais `fases`, `marco`, `destaque`, `referencia` | Linha anual com segmentos retos (sem suavização), média por fase, marco exploratório, ano em destaque e série de referência tracejada. Ano sem informação fica hachurado e a linha quebra |
+| `GraficoSerieAnual` | `ui/grafico-serie-anual.tsx` | `baseZero`; opcionais `fases`, `marco`, `destaque`, `referencia`, `metas` (linhas horizontais com rótulo; a ativa é contínua e as demais tracejadas) | Linha anual com segmentos retos (sem suavização), média por fase, marco exploratório, ano em destaque e série de referência tracejada. Ano sem informação fica hachurado e a linha quebra |
 | `GraficoInclinacao` | `ui/grafico-inclinacao.tsx` | `oco` por linha | Inclinação com intervalo de 95% e zero marcado. A classe (sobe, estável, cai) vai em texto e símbolo |
 | `Secao` | `ui/secao.tsx` | nenhuma | Região rotulada (Evidência, Detalhe) que ordena a narrativa da tela |
 | `Fila`, `ListaFila` | `ui/fila.tsx` | nenhuma | Linha de ações e lista de links que quebra linha |
-| `PainelInsights` | `dados/painel-insights.tsx` | nenhuma | Textos das regras da `/insights` no painel de leitura, com "Por que vejo isto?" (regra, função e limitações) |
+| `PainelInsights` | `dados/painel-insights.tsx` | nenhuma | Carrega a `/insights` no `PainelLeitura` completo |
 | `TabelaPares` | `dados/tabela-pares.tsx` | nenhuma | UFs do mesmo grupo de escala com o valor ao lado, linha em foco com `aria-current` |
 
 | `Logo` e `SimboloCanaVis` | `marca/logo.tsx` | `variante` completa, simbolo; `tamanho` pequeno, medio, grande | Marca do produto. O símbolo sozinho tem `role="img"` e nome "CanaVis"; na logo completa ele é `aria-hidden` e o texto "Cana" (verde) + "Vis" (laranja) dá o nome |
@@ -65,7 +68,7 @@ Primitivos genéricos em `components/ui/`; componentes do domínio em `component
 | `Casca` | `ui/casca.tsx` | nenhuma | Layout raiz: link "Ir para o conteúdo", cabeçalho, conteúdo e rodapé em coluna de altura mínima da tela |
 | `Faixa` | `ui/faixa.tsx` | nenhuma | Linha na largura do conteúdo para avisos e selo de cenário |
 | `CabecalhoPagina` | `ui/cabecalho-pagina.tsx` | nenhuma | Sobretítulo com filete de marca, h1 que afirma o achado e subtítulo com o recorte |
-| `Grade` | `ui/grade.tsx` | `colunas` indicadores (2 → 4 a partir de 1024 px), pares (1 → 2 a partir de 1280 px) | Grade de cartões com espaço de 20 px |
+| `Grade` | `ui/grade.tsx` | `colunas` indicadores (2 → 4 a partir de 1024 px), pares (1 → 2 a partir de 1280 px), cenarios (colunas de pelo menos 17 rem, quebram sozinhas) | Grade de cartões com espaço de 20 px |
 | `ControleSegmentado` | `ui/controle-segmentado.tsx` | nenhuma | `radiogroup` rotulado com `input[type=radio]` nativo; setas do teclado trocam a opção. Usado no período |
 | `RodapeFonte` | `dados/selo-fonte.tsx` | nenhuma | Lista curta de fontes sob cada gráfico: marca (●, ◆, ▲), nome, estado e data do dado |
 As classes globais `.leitura`, `.num`, `.hachura-ausente` e `.hachura-etanol` vêm de
@@ -77,7 +80,6 @@ Nada abaixo existe hoje. Cada item nasce junto com a tela que o usa.
 |---|---|
 | Componentes base de gráfico: `Grafico`, `GraficoSerie`, `GraficoBarras` e `TabelaEquivalente` nasceram na #36. Barras divergentes, ranking, série anual por fase e inclinação com intervalo nasceram na #33 (Task 9), sobre eles | #33 |
 | Coroplético, slope e múltiplos pequenos, sobre os componentes base | #38 |
-| Painel de leitura completo (descrever, destacar, sugerir) e selo de cenário | #35 |
 | Estados vazio, esqueleto e botão após 8 s | #37 |
 ## Identidade visual (marca)
 Os tokens novos moram em `src/styles/marca.css`, importado depois de `tokens.css`; a lista e o

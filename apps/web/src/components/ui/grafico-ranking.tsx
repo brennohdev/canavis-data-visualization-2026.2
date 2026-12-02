@@ -80,7 +80,7 @@ export function GraficoRanking({
       height: 70 + itens.length * altura,
       marginTop: eixo === undefined && referencia === undefined ? 14 : 36,
       marginBottom: 30,
-      marginLeft: Math.min(200, Math.round(maiorRotulo * 6.8 + 14)),
+      marginLeft: Math.min(200, Math.round(maiorRotulo * 7.6 + 14)),
       marginRight: 28,
       style: { fontFamily: "var(--font-sans)", fontSize: "13px", background: "transparent" },
       x: {
