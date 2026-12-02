@@ -62,7 +62,8 @@ DuckDB no navegador (perde a API própria e reescreve o ADR 0013) ou usar o Rend
    workflow, por meio do Deploy Hook do Render, cuja URL é o segredo `RENDER_DEPLOY_HOOK_URL`
    do GitHub.
 2. **Dois gatilhos.** (a) Job `deploy` em `ci.yml`, em push na `main`, com `needs` em
-   `py`, `web`, `secrets` e `docker`. (b) Passo final de `atualizar-dados.yml`, quando houve
+   `py`, `web`, `secrets`, `docker` e `e2e` (este desde a Task 8, para um link copiado quebrado
+   nunca chegar ao Render). (b) Passo final de `atualizar-dados.yml`, quando houve
    commit de dados. Não há deploy duplicado: o push feito com o `GITHUB_TOKEN` não dispara o CI
    (regra do GitHub Actions), então o commit do bot só gera o deploy do próprio workflow diário.
    O grupo `concurrency: render-deploy` serializa os deploys do CI.

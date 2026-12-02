@@ -3,13 +3,22 @@ import { Carregando, ErroCarga } from "@/components/dados/estado-consulta";
 import { Kpi } from "@/components/dados/kpi";
 import { ItemLegenda, Legenda } from "@/components/dados/legenda";
 import { PainelLeitura } from "@/components/dados/painel-leitura";
-import { LinkTexto } from "@/components/ui/link-texto";
+import { EstadoDaVisao } from "@/components/dados/estado-da-visao";
+import { LinkRota } from "@/components/dados/link-rota";
 import { Pagina } from "@/components/ui/pagina";
 import { Titulo } from "@/components/ui/titulo";
 import { buscarInsights, buscarProducaoUF, ErroApi } from "@/lib/api";
-import { formatarInteiro, formatarToneladasPorHa } from "@/lib/formato";
+import {
+  formatarDiferencaToneladasPorHa,
+  formatarInteiro,
+  formatarToneladasPorHa,
+} from "@/lib/formato";
+import { useBuscaAtual } from "@/lib/navegacao";
 
-export function TelaUF({ sigla, ano }: { sigla: string; ano: number }) {
+const MICRORREGIAO_EXEMPLO = { cod: "25021", nome: "Sapé" };
+
+export function TelaUF({ sigla, ano, meta }: { sigla: string; ano: number; meta?: number }) {
+  const busca = useBuscaAtual();
   const consulta = useQuery({
     queryKey: ["producao-uf", sigla, ano],
     queryFn: () => buscarProducaoUF(sigla, ano),
@@ -29,9 +38,9 @@ export function TelaUF({ sigla, ano }: { sigla: string; ano: number }) {
 
   return (
     <Pagina>
-      <LinkTexto to="/" tamanho="pequeno">
+      <LinkRota destino="panorama" tamanho="pequeno">
         Início
-      </LinkTexto>
+      </LinkRota>
       <Titulo nivel={1}>
         Produção de cana: {sigla} em {ano}
       </Titulo>
@@ -51,6 +60,16 @@ export function TelaUF({ sigla, ano }: { sigla: string; ano: number }) {
               valor: `${formatarInteiro(consulta.data.quantidade_produzida_t)} t`,
             }}
           />
+          {meta !== undefined && (
+            <Kpi
+              rotulo="Diferença para a meta"
+              valor={formatarDiferencaToneladasPorHa(
+                consulta.data.produtividade_t_ha === null
+                  ? null
+                  : consulta.data.produtividade_t_ha - meta,
+              )}
+            />
+          )}
           {insights.isPending && <Carregando />}
           {insights.isError && (
             <ErroCarga mensagem="Não foi possível carregar o painel de leitura." />
@@ -62,6 +81,11 @@ export function TelaUF({ sigla, ano }: { sigla: string; ano: number }) {
           ))}
         </>
       )}
+      <LinkRota destino="microrregiao" cod={MICRORREGIAO_EXEMPLO.cod}>
+        Microrregião de {MICRORREGIAO_EXEMPLO.nome}
+      </LinkRota>
+      <LinkRota destino="municipios">Ver os municípios</LinkRota>
+      <EstadoDaVisao rota="uf" busca={busca} />
       <Legenda titulo="Legenda de exemplo">
         <ItemLegenda padrao="etanol">Etanol</ItemLegenda>
         <ItemLegenda padrao="ausente">Dado ausente</ItemLegenda>

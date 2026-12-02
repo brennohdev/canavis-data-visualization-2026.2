@@ -34,7 +34,18 @@ Primitivos genéricos em `components/ui/`; componentes do domínio em `component
 | `PainelLeitura` | `dados/painel-leitura.tsx` | nenhuma | Texto dinâmico. Usa a classe global `.leitura` (Source Serif 4) |
 | `Legenda` e `ItemLegenda` | `dados/legenda.tsx` | `padrao` etanol, ausente, marca | Legenda com amostra (`aria-hidden`) e rótulo. Etanol e ausente usam hachura |
 | `Carregando` | `dados/estado-consulta.tsx` | nenhuma | `role="status"`, `aria-busy="true"`, "Carregando dados…" |
-| `ErroCarga` | `dados/estado-consulta.tsx` | nenhuma | `role="alert"`, tom de erro. Mostra a mensagem da API ou "Não foi possível carregar estes dados." |
+| `ErroCarga` | `dados/estado-consulta.tsx` | nenhuma | `role="alert"`, tom de erro. Mostra a mensagem da API ou "Não foi possível carregar estes dados." || `Botao` | `ui/botao.tsx` | `variante` primario, secundario, discreto | Ação que não navega. `type="button"` por padrão |
+| `Seletor` | `ui/seletor.tsx` | nenhuma | `select` nativo com `label` associado. Props `rotulo`, `opcoes`, `valor`, `onChange(valor)` |
+| `CampoNumero` | `ui/campo-numero.tsx` | nenhuma | `input` numérico com `label`. Só chama `onChange` com valor dentro de `min` e `max`, ou `undefined` ao esvaziar |
+| `ChipFiltro` | `dados/chip-filtro.tsx` | nenhuma | Item de lista "Nome: valor" com botão "Remover filtro Nome" |
+| `BarraFiltros` | `dados/barra-filtros.tsx` | nenhuma | Grupo "Filtros" com os controles visíveis da rota, chips, Limpar e Copiar link. Toda mudança vira entrada no histórico |
+| `AvisoAjuste` | `dados/aviso-ajuste.tsx` | nenhuma | `role="status"` com "Ajustamos o parâmetro X para o padrão (Y)." por parâmetro inválido da URL |
+| `SeloCenario` | `dados/selo-cenario.tsx` | nenhuma | Selo "Cenário: meta 65 t/ha" com `data-cenario="ativo"` e botão "voltar ao realizado" |
+| `NavegacaoPrincipal` | `dados/navegacao-principal.tsx` | nenhuma | `nav` com Panorama, Cenários, Mercado, Prioridades e Metodologia |
+| `LinkRota` | `dados/link-rota.tsx` | `tamanho` base, pequeno | Link interno que leva só os parâmetros que persistem para o destino (`herdarBusca`) |
+| `EstadoDaVisao` | `dados/estado-da-visao.tsx` | nenhuma | `dl` com os parâmetros da rota em português |
+| `TabelaMunicipios` | `dados/tabela-municipios.tsx` | nenhuma | Tabela com legenda: município, área colhida, participação e situação. Ausente aparece como "dado ausente" |
+
 As classes globais `.leitura`, `.num`, `.hachura-ausente` e `.hachura-etanol` vêm de
 `src/styles/tokens.css`. O teste `src/design-system/componentes.test.tsx` renderiza cada variante
 e confere as classes de token.
@@ -44,7 +55,6 @@ Nada abaixo existe hoje. Cada item nasce junto com a tela que o usa.
 |---|---|
 | Componentes base de gráfico (Observable Plot: barras divergentes, série, ranking) e tabela equivalente | #33 |
 | Coroplético, slope e múltiplos pequenos, sobre os componentes base | #38 |
-| Filtros e controles ligados à URL | #32 |
 | Painel de leitura completo (descrever, destacar, sugerir) e selo de cenário | #35 |
 | Estados vazio, esqueleto e botão após 8 s | #37 |
 ## Como criar um componente novo

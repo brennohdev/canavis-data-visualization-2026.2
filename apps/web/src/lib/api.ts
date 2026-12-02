@@ -25,18 +25,7 @@ export class ErroApi extends Error {
   }
 }
 
-export async function buscarProducaoUF(sigla: string, ano: number): Promise<ProducaoUF> {
-  return consultarApi<ProducaoUF>(
-    `/api/v1/uf/${encodeURIComponent(sigla)}/producao?ano=${encodeURIComponent(String(ano))}`,
-  );
-}
-
-export async function buscarInsights(territorio: string, ano: number): Promise<InsightsResposta> {
-  const params = new URLSearchParams({ territorio, ano: String(ano), ref: "grupo" });
-  return consultarApi<InsightsResposta>(`/api/v1/insights?${params}`);
-}
-
-async function consultarApi<T>(url: string): Promise<T> {
+async function pedir<T>(url: string): Promise<T> {
   const resposta = await fetch(url);
   if (!resposta.ok) {
     const corpo = (await resposta.json().catch(() => null)) as Partial<ErroResposta> | null;
@@ -45,4 +34,27 @@ async function consultarApi<T>(url: string): Promise<T> {
     throw new ErroApi(resposta.status, mensagem);
   }
   return (await resposta.json()) as T;
+}
+export function buscarProducaoUF(sigla: string, ano: number): Promise<ProducaoUF> {
+  return pedir<ProducaoUF>(
+    `/api/v1/uf/${encodeURIComponent(sigla)}/producao?ano=${encodeURIComponent(String(ano))}`,
+  );
+}
+export function buscarPanorama(territorio: string, ano: number): Promise<PanoramaResposta> {
+  return pedir<PanoramaResposta>(
+    `/api/v1/indicadores/panorama?territorio=${encodeURIComponent(territorio)}&ano=${encodeURIComponent(String(ano))}`,
+  );
+}
+export function buscarMunicipios(
+  ano: number,
+  ordenar: Esquemas["OrdenarMunicipios"],
+  ordem: Esquemas["Ordem"],
+): Promise<MunicipiosResposta> {
+  return pedir<MunicipiosResposta>(
+    `/api/v1/municipios?ano=${encodeURIComponent(String(ano))}&ordenar=${encodeURIComponent(ordenar)}&ordem=${encodeURIComponent(ordem)}`,
+  );
+}
+export function buscarInsights(territorio: string, ano: number): Promise<InsightsResposta> {
+  const params = new URLSearchParams({ territorio, ano: String(ano), ref: "grupo" });
+  return pedir<InsightsResposta>(`/api/v1/insights?${params}`);
 }

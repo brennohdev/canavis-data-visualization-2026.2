@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { components } from "./api-tipos";
 import type { ProducaoUF } from "./api";
-import { buscaUfSchema } from "./busca";
+import { validarBusca } from "./busca";
 import { formatarInteiro, formatarToneladasPorHa } from "./formato";
 
 const pb2021: components["schemas"]["ProducaoUFResposta"] = {
@@ -34,16 +34,15 @@ describe("tipos da API", () => {
   });
 });
 
-describe("buscaUfSchema (ano na URL)", () => {
+describe("validarBusca (ano na URL)", () => {
   it("aceita ano válido", () => {
-    expect(buscaUfSchema.parse({ ano: "2015" })).toEqual({ ano: 2015 });
-    expect(buscaUfSchema.parse({ ano: 2003 })).toEqual({ ano: 2003 });
+    expect(validarBusca("microrregiao", { ano: "2015" }).ano).toBe(2015);
+    expect(validarBusca("microrregiao", { ano: 2003 }).ano).toBe(2003);
   });
-
-  it("cai no padrão 2021 quando ausente ou inválido", () => {
-    expect(buscaUfSchema.parse({})).toEqual({ ano: 2021 });
-    expect(buscaUfSchema.parse({ ano: "abc" })).toEqual({ ano: 2021 });
-    expect(buscaUfSchema.parse({ ano: 1999 })).toEqual({ ano: 2021 });
-    expect(buscaUfSchema.parse({ ano: 2024 })).toEqual({ ano: 2021 });
+  it("cai no padrão 2023 quando ausente ou inválido", () => {
+    expect(validarBusca("microrregiao", {}).ano).toBe(2023);
+    expect(validarBusca("microrregiao", { ano: "abc" }).ano).toBe(2023);
+    expect(validarBusca("microrregiao", { ano: 1999 }).ano).toBe(2023);
+    expect(validarBusca("microrregiao", { ano: 2024 }).ano).toBe(2023);
   });
 });
