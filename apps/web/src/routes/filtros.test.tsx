@@ -165,33 +165,38 @@ describe("persistência pela interface", () => {
 });
 
 describe("números vindos da API", () => {
-  it("/ muda o KPI de desvio conforme a referência", async () => {
+  it("/ muda o título e a barra conforme a referência", async () => {
     renderizar("/");
-    expect(await screen.findByText("64,7 t/ha")).toBeInTheDocument();
-    expect(screen.getByText("3,41 %")).toBeInTheDocument();
+    expect(
+      await screen.findByRole("heading", { level: 1, name: /produtividade 3,4% acima da média do seu grupo/ }),
+    ).toBeInTheDocument();
+    expect(screen.getByText("3,41 %", { exact: false, selector: "[data-kpi]" })).toBeInTheDocument();
     fireEvent.change(screen.getByLabelText("Referência"), { target: { value: "selecao" } });
-    expect(await screen.findByText("-16,96 %")).toBeInTheDocument();
+    expect(
+      await screen.findByRole("heading", { level: 1, name: /produtividade 17,0% abaixo da média das UFs/ }),
+    ).toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText("Referência"), { target: { value: "participacao" } });
+    expect(
+      await screen.findByRole("heading", { level: 1, name: /0,9% da produção das UFs com dados/ }),
+    ).toBeInTheDocument();
   });
-
   it("/uf/PB mostra a diferença para a meta", async () => {
     renderizar("/uf/PB?meta=65");
     expect(await screen.findByText("Diferença para a meta")).toBeInTheDocument();
-    expect(screen.getByText("-9,3 t/ha")).toBeInTheDocument();
+    expect(screen.getByText("-0,30 t/ha")).toBeInTheDocument();
   });
-
   it("/microrregiao mostra o panorama do território", async () => {
     renderizar("/microrregiao/25021");
-    expect(await screen.findByText("64,7 t/ha")).toBeInTheDocument();
+    expect(await screen.findByText("Produtividade da microrregião")).toBeInTheDocument();
     expect(vi.mocked(fetch)).toHaveBeenCalledWith(
       "/api/v1/indicadores/panorama?territorio=microrregiao%3A25021&ano=2023",
     );
   });
-
   it("/municipios pagina de 20 em 20 e aplica a área mínima no cliente", async () => {
     const router = renderizar("/municipios");
-    expect(await screen.findByText("Município 1")).toBeInTheDocument();
+    expect(await screen.findAllByText("Município 1")).not.toHaveLength(0);
     expect(screen.getByText(/Página 1 de 2, 25 municípios/)).toBeInTheDocument();
-    expect(screen.getAllByRole("row")).toHaveLength(21);
+    expect(within(screen.getByRole("table", { name: /Municípios da Paraíba em 2023/ })).getAllByRole("row")).toHaveLength(21);
     fireEvent.click(screen.getByRole("button", { name: "Próxima página" }));
     await waitFor(() => expect(router.history.location.search).toBe("?pagina=2"));
     expect(await screen.findByText(/Página 2 de 2/)).toBeInTheDocument();

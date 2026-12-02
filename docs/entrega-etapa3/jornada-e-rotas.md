@@ -273,11 +273,11 @@ Decisão para o app:
 | Controle | Efeito nesta entrega | Fica para a #33 |
 |---|---|---|
 | `ano` | Consulta a API e muda KPIs e leitura | |
-| `ref` | Escolhe o indicador do KPI de desvio (`desvio_vs_selecao`, `desvio_vs_grupo`, `participacao_regional`) | Efeito nos gráficos |
+| `ref` | Escolhe a medida do gráfico de barras, o título e os textos do painel (`desvio_vs_selecao`, `desvio_vs_grupo`, `participacao_regional`) | |
 | `meta` | Selo "Cenário: meta N t/ha" e KPI de diferença para a meta na UF | Cenários completos |
 | `area_min`, `ordem`, `pagina` | Filtram, ordenam e paginam a lista de `/municipios` no cliente | |
-| `tier`, `ind`, `janela` | Mudam só a URL, o chip e o "Estado da visão" | Efeito em gráficos e inclinação |
-| `micro` | Só na URL; `ItemMunicipioResposta` não traz a microrregião | Filtro da lista |
+| `tier`, `ind`, `janela` | Task 9: `tier` filtra as UFs do gráfico e da tabela de pares do `/` (a Paraíba permanece); `ind` escolhe a coluna da tabela de pares (`mix` aponta para a UF); `janela` escolhe a inclinação em `/uf` e `/microrregiao` e o ano-base do ganho/perda por microrregião | |
+| `micro` | Task 9: filtra `/municipios` (API devolve `microrregiao` por item) | |
 | `cambio`, `ice`, `uf` | Só na URL (`uf` sem controle visual) | Telas de mercado e prioridades |
 
 ### 8.3 Padrão de ano e interpretações
