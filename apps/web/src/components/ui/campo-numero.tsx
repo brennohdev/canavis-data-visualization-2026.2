@@ -43,13 +43,13 @@ export function CampoNumero({
   }
   return (
     <div className="flex flex-col gap-1">
-      <label htmlFor={identificador} className="text-sm text-texto-secundario">
+      <label htmlFor={identificador} className="text-sm font-medium text-texto-secundario">
         {rotulo}
       </label>
       <input
         id={identificador}
         type="number"
-        className="w-28 rounded-(--radius-card) border border-eixo bg-superficie p-2 text-texto"
+        className="h-10 w-28 rounded-controle border border-eixo bg-superficie px-3 text-sm text-texto transition-colors hover:border-marca"
         min={min}
         max={max}
         value={texto}

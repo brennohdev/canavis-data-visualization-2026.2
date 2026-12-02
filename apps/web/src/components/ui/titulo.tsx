@@ -4,8 +4,8 @@ import type { ComponentProps } from "react";
 const titulo = cva("font-semibold", {
   variants: {
     nivel: {
-      1: "text-(length:--text-xl)",
-      2: "text-sm text-texto-secundario",
+      1: "text-titulo leading-tight font-bold tracking-tight text-balance text-texto",
+      2: "text-sm leading-snug text-texto-secundario",
     },
   },
   defaultVariants: { nivel: 1 },

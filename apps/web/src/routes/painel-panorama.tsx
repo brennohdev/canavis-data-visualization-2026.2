@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { Carregando, ErroCarga } from "@/components/dados/estado-consulta";
 import { Kpi } from "@/components/dados/kpi";
+import { Grade } from "@/components/ui/grade";
 import { buscarPanorama, ErroApi, type PanoramaResposta } from "@/lib/api";
 import type { Ref } from "@/lib/busca";
 import { formatarInteiro, formatarPercentual, formatarToneladasPorHa } from "@/lib/formato";
@@ -38,7 +39,7 @@ export function PainelPanorama({
   const dados = consulta.data;
   const desvio = INDICADOR_DA_REF[ref];
   return (
-    <>
+    <Grade colunas="pares">
       <Kpi
         rotulo="Produtividade"
         valor={formatarToneladasPorHa(valorDo(dados, "produtividade_ponderada"))}
@@ -51,6 +52,6 @@ export function PainelPanorama({
         }}
       />
       <Kpi rotulo={desvio.rotulo} valor={formatarPercentual(valorDo(dados, desvio.id))} />
-    </>
+    </Grade>
   );
 }

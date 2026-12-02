@@ -50,6 +50,14 @@ describe("cada controle muda a URL", () => {
     await waitFor(() => expect(router.history.location.search).toBe(busca));
   });
 
+  it("/mercado: o período é um controle segmentado que muda a URL", async () => {
+    const router = renderizar("/mercado");
+    const grupo = await screen.findByRole("radiogroup", { name: "Período" });
+    expect(within(grupo).getByRole("radio", { name: "12 meses" })).toBeChecked();
+    fireEvent.click(within(grupo).getByRole("radio", { name: "5 anos" }));
+    await waitFor(() => expect(router.history.location.search).toBe("?periodo=5a"));
+    expect(within(grupo).getByRole("radio", { name: "5 anos" })).toBeChecked();
+  });
   it("não envia meta fora da faixa", async () => {
     const router = renderizar("/uf/PB");
     fireEvent.change(await screen.findByLabelText("Meta (t/ha)"), { target: { value: "0" } });
@@ -64,14 +72,15 @@ describe("barra de filtros por rota", () => {
     ["/microrregiao/25021", ["Ano", "Janela"]],
     ["/municipio/2507507", ["Ano"]],
     ["/municipios", ["Ano", "Área mínima (ha)", "Ordem"]],
-    ["/mercado", ["Câmbio (R$/US$)", "ICE (c/lb)"]],
+    ["/mercado", ["Período", "Câmbio (R$/US$)", "ICE (c/lb)"]],
   ])("%s mostra só os controles visíveis", async (caminho, rotulos) => {
     renderizar(caminho);
     const barra = await screen.findByRole("group", { name: "Filtros" });
     for (const rotulo of rotulos) expect(within(barra).getByLabelText(rotulo)).toBeInTheDocument();
     const controles =
       within(barra).queryAllByRole("combobox").length +
-      within(barra).queryAllByRole("spinbutton").length;
+      within(barra).queryAllByRole("spinbutton").length +
+      within(barra).queryAllByRole("radiogroup").length;
     expect(controles).toBe(rotulos.length);
   });
 

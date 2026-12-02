@@ -36,6 +36,7 @@ const REGRAS: Record<ChaveBusca, Regra> = {
   area_min: (origem, destino) => origem === destino,
   ordem: (origem, destino) => origem === destino,
   pagina: (origem, destino) => origem === destino,
+  periodo: (origem, destino) => origem === destino,
   uf: (origem, destino) => ORIGENS_DE_UF.includes(origem) && ALVOS_DE_UF.includes(destino),
 };
 export function persiste(chave: ChaveBusca, origem: Rota, destino: Rota): boolean {

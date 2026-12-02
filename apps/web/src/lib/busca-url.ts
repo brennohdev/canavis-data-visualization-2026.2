@@ -14,6 +14,7 @@ const ROTULOS: Record<ChaveBusca, string> = {
   ordem: "ordem",
   pagina: "página",
   uf: "UF",
+  periodo: "período",
 };
 export function parseBusca(texto: string): Record<string, string> {
   const params = new URLSearchParams(texto.startsWith("?") ? texto.slice(1) : texto);

@@ -1,5 +1,16 @@
-import { RouterProvider, createMemoryHistory, createRootRoute, createRouter } from "@tanstack/react-router";
-import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
+import {
+  RouterProvider,
+  createMemoryHistory,
+  createRootRoute,
+  createRouter,
+} from "@tanstack/react-router";
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  within,
+} from "@testing-library/react";
 import type { ComponentProps } from "react";
 import { afterEach, describe, expect, expectTypeOf, it, vi } from "vitest";
 import { AvisoAjuste } from "@/components/dados/aviso-ajuste";
@@ -11,6 +22,22 @@ import { Carregando, ErroCarga } from "@/components/dados/estado-consulta";
 import { Kpi } from "@/components/dados/kpi";
 import { ItemLegenda, Legenda } from "@/components/dados/legenda";
 import { PainelLeitura } from "@/components/dados/painel-leitura";
+import {
+  SeloFonte,
+  ListaFontes,
+  RodapeFonte,
+} from "@/components/dados/selo-fonte";
+import { Logo, SimboloCanaVis } from "@/components/marca/logo";
+import { CabecalhoPagina } from "@/components/ui/cabecalho-pagina";
+import { Casca } from "@/components/ui/casca";
+import { ControleSegmentado } from "@/components/ui/controle-segmentado";
+import { Faixa } from "@/components/ui/faixa";
+import { Grade } from "@/components/ui/grade";
+import { Grafico } from "@/components/ui/grafico";
+import { GraficoBarras } from "@/components/ui/grafico-barras";
+import { GraficoSerie } from "@/components/ui/grafico-serie";
+import { TabelaEquivalente } from "@/components/ui/tabela-equivalente";
+import type { FonteMercado } from "@/lib/api-mercado";
 import { Botao } from "@/components/ui/botao";
 import { CampoNumero } from "@/components/ui/campo-numero";
 import { Seletor } from "@/components/ui/seletor";
@@ -23,16 +50,20 @@ import { Titulo } from "@/components/ui/titulo";
 afterEach(cleanup);
 
 describe("Titulo", () => {
-  it("nível 1 é h1 em 28 px", () => {
+  it("nível 1 é h1 no tamanho de título da marca", () => {
     render(<Titulo nivel={1}>Título</Titulo>);
     const titulo = screen.getByRole("heading", { level: 1 });
-    expect(titulo).toHaveClass("text-(length:--text-xl)", "font-semibold");
+    expect(titulo).toHaveClass("text-titulo", "font-bold", "text-balance");
   });
 
   it("nível 2 é h2 secundário", () => {
     render(<Titulo nivel={2}>Subtítulo</Titulo>);
     const titulo = screen.getByRole("heading", { level: 2 });
-    expect(titulo).toHaveClass("text-sm", "text-texto-secundario", "font-semibold");
+    expect(titulo).toHaveClass(
+      "text-sm",
+      "text-texto-secundario",
+      "font-semibold",
+    );
   });
 });
 
@@ -77,7 +108,9 @@ describe("LinkTexto", () => {
 
   it("tamanho pequeno acrescenta text-sm", async () => {
     renderizar("pequeno");
-    expect(await screen.findByRole("link", { name: "voltar" })).toHaveClass("text-sm");
+    expect(await screen.findByRole("link", { name: "voltar" })).toHaveClass(
+      "text-sm",
+    );
   });
 });
 
@@ -104,7 +137,9 @@ describe("ItemLegenda e Legenda", () => {
         <ItemLegenda padrao="marca">Paraíba</ItemLegenda>
       </Legenda>,
     );
-    expect(screen.getByRole("heading", { level: 2, name: "Legenda de teste" })).toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", { level: 2, name: "Legenda de teste" }),
+    ).toBeInTheDocument();
     expect(screen.getByRole("list")).toBeInTheDocument();
   });
 });
@@ -118,9 +153,13 @@ describe("Kpi", () => {
         detalhe={{ rotulo: "Quantidade produzida", valor: "5.630.113 t" }}
       />,
     );
-    expect(container.querySelector("[data-kpi]")).toHaveTextContent("55,7 t/ha");
+    expect(container.querySelector("[data-kpi]")).toHaveTextContent(
+      "55,7 t/ha",
+    );
     expect(container.querySelector(".num")).toHaveTextContent("5.630.113 t");
-    expect(screen.getByText("Produtividade")).toHaveClass("text-texto-secundario");
+    expect(screen.getByText("Produtividade")).toHaveClass(
+      "text-texto-secundario",
+    );
   });
 
   it("dispensa o detalhe", () => {
@@ -139,14 +178,16 @@ describe("PainelLeitura, Card e Pagina", () => {
     render(<Card data-testid="card">x</Card>);
     expect(screen.getByTestId("card")).toHaveClass(
       "bg-superficie",
-      "rounded-(--radius-card)",
-      "shadow-(--shadow-card)",
+      "rounded-painel",
+      "border-borda-suave",
+      "shadow-painel",
     );
   });
 
   it("Pagina é o landmark main", () => {
     render(<Pagina>x</Pagina>);
-    expect(screen.getByRole("main")).toHaveClass("max-w-3xl");
+    expect(screen.getByRole("main")).toHaveClass("max-w-conteudo");
+    expect(screen.getByRole("main")).toHaveAttribute("id", "conteudo");
   });
 
   it("Card não aceita className nem style", () => {
@@ -172,7 +213,9 @@ describe("estados de consulta", () => {
 
   it("ErroCarga cai na microcopy padrão sem mensagem", () => {
     render(<ErroCarga />);
-    expect(screen.getByRole("alert")).toHaveTextContent("Não foi possível carregar estes dados.");
+    expect(screen.getByRole("alert")).toHaveTextContent(
+      "Não foi possível carregar estes dados.",
+    );
   });
 });
 
@@ -188,7 +231,9 @@ describe("Botao", () => {
     expect(botao).toHaveAttribute("type", "button");
   });
   it("não aceita className nem style", () => {
-    expectTypeOf<ComponentProps<typeof Botao>>().not.toHaveProperty("className");
+    expectTypeOf<ComponentProps<typeof Botao>>().not.toHaveProperty(
+      "className",
+    );
     expectTypeOf<ComponentProps<typeof Botao>>().not.toHaveProperty("style");
   });
 });
@@ -215,7 +260,15 @@ describe("Seletor", () => {
 describe("CampoNumero", () => {
   it("associa o rótulo ao campo e respeita min e max", () => {
     const aoMudar = vi.fn();
-    render(<CampoNumero rotulo="Meta" valor={undefined} min={1} max={200} onChange={aoMudar} />);
+    render(
+      <CampoNumero
+        rotulo="Meta"
+        valor={undefined}
+        min={1}
+        max={200}
+        onChange={aoMudar}
+      />,
+    );
     const campo = screen.getByLabelText("Meta");
     expect(campo).toHaveAttribute("type", "number");
     expect(campo).toHaveAttribute("min", "1");
@@ -252,8 +305,12 @@ describe("AvisoAjuste", () => {
       />,
     );
     const aviso = screen.getByRole("status");
-    expect(aviso).toHaveTextContent("Ajustamos o parâmetro ano para o padrão (2023).");
-    expect(aviso).toHaveTextContent("Ajustamos o parâmetro meta para o padrão (sem filtro).");
+    expect(aviso).toHaveTextContent(
+      "Ajustamos o parâmetro ano para o padrão (2023).",
+    );
+    expect(aviso).toHaveTextContent(
+      "Ajustamos o parâmetro meta para o padrão (sem filtro).",
+    );
   });
   it("não renderiza nada sem avisos", () => {
     render(<AvisoAjuste avisos={[]} />);
@@ -266,18 +323,33 @@ describe("SeloCenario", () => {
     const { container } = render(<SeloCenario meta={65} onVoltar={voltar} />);
     expect(screen.getByText("Cenário: meta 65 t/ha")).toBeInTheDocument();
     expect(container.querySelector("[data-cenario='ativo']")).not.toBeNull();
-    fireEvent.click(screen.getByRole("button", { name: "voltar ao realizado" }));
+    fireEvent.click(
+      screen.getByRole("button", { name: "voltar ao realizado" }),
+    );
     expect(voltar).toHaveBeenCalledTimes(1);
   });
 });
 describe("EstadoDaVisao", () => {
   it("lista os parâmetros da rota em português", () => {
-    render(<EstadoDaVisao rota="uf" busca={{ ano: 2021, ref: "selecao", janela: 10, meta: 65 }} />);
+    render(
+      <EstadoDaVisao
+        rota="uf"
+        busca={{ ano: 2021, ref: "selecao", janela: 10, meta: 65 }}
+      />,
+    );
     expect(screen.getByText("Estado da visão")).toBeInTheDocument();
-    expect(screen.getByText("Referência").nextElementSibling).toHaveTextContent("Seleção");
-    expect(screen.getByText("Ano").nextElementSibling).toHaveTextContent("2021");
-    expect(screen.getByText("Meta").nextElementSibling).toHaveTextContent("65 t/ha");
-    expect(screen.getByText("Tier").nextElementSibling).toHaveTextContent("sem filtro");
+    expect(screen.getByText("Referência").nextElementSibling).toHaveTextContent(
+      "Seleção",
+    );
+    expect(screen.getByText("Ano").nextElementSibling).toHaveTextContent(
+      "2021",
+    );
+    expect(screen.getByText("Meta").nextElementSibling).toHaveTextContent(
+      "65 t/ha",
+    );
+    expect(screen.getByText("Tier").nextElementSibling).toHaveTextContent(
+      "sem filtro",
+    );
   });
   it("informa quando a rota não tem filtros", () => {
     render(<EstadoDaVisao rota="metodologia" busca={{}} />);
@@ -312,17 +384,398 @@ describe("TabelaMunicipios", () => {
       />,
     );
     const tabela = screen.getByRole("table", { name: "Municípios" });
-    expect(within(tabela).getAllByRole("columnheader").map((c) => c.textContent)).toEqual([
-      "Município",
-      "Área colhida (ha)",
-      "Participação",
-      "Situação",
-    ]);
+    expect(
+      within(tabela)
+        .getAllByRole("columnheader")
+        .map((c) => c.textContent),
+    ).toEqual(["Município", "Área colhida (ha)", "Participação", "Situação"]);
     const alfa = screen.getByRole("row", { name: /Alfa/ });
     expect(alfa).toHaveTextContent("1.500");
     expect(alfa).toHaveTextContent("1,50 %");
     const beta = screen.getByRole("row", { name: /Beta/ });
     expect(beta).toHaveTextContent("dado ausente");
     expect(beta).toHaveTextContent("Dado suprimido");
+  });
+});
+
+function fonteDeTeste(extra: Partial<FonteMercado> = {}): FonteMercado {
+  return {
+    fonte_id: "bcb_sgs",
+    nome: "Banco Central, PTAX",
+    status: "ok",
+    origem: "snapshot",
+    coletado_em: "2026-11-30T19:19:59Z",
+    defasagem_dias: 0,
+    licenca: "livre",
+    atribuicao: "BCB",
+    url: "https://exemplo.invalido",
+    nao_oficial: false,
+    erro: null,
+    dado_ate: "2026-11-30",
+    ...extra,
+  };
+}
+describe("SeloFonte", () => {
+  it.each([
+    [
+      "snapshot",
+      { origem: "snapshot" },
+      "Snapshot",
+      ["border-eixo", "text-neutro-dado-texto"],
+    ],
+    [
+      "ao_vivo",
+      { origem: "ao_vivo" },
+      "Ao vivo",
+      ["border-marca", "text-marca"],
+    ],
+    [
+      "fora",
+      { status: "falha" },
+      "Fora do ar",
+      ["border-abaixo-texto", "border-dashed", "text-abaixo-texto"],
+    ],
+  ] as const)(
+    "estado %s mostra rótulo em texto e classes de token",
+    (estado, extra, rotulo, classes) => {
+      const { container } = render(
+        <ul>
+          <SeloFonte fonte={fonteDeTeste(extra)} />
+        </ul>,
+      );
+      expect(
+        container.querySelector(`[data-estado='${estado}']`),
+      ).not.toBeNull();
+      const selo = screen.getByText(rotulo);
+      for (const classe of classes) expect(selo).toHaveClass(classe);
+    },
+  );
+  it("mostra data do dado, defasagem e a data da coleta", () => {
+    render(
+      <ul>
+        <SeloFonte
+          fonte={fonteDeTeste({ defasagem_dias: 1, dado_ate: "2026-11-29" })}
+        />
+      </ul>,
+    );
+    expect(
+      screen.getByText(
+        "dado até 29/11/2026, defasagem de 1 dia. Coletado em 30/11/2026",
+      ),
+    ).toBeInTheDocument();
+  });
+  it("fonte fora do ar avisa em role status e diz que a tela segue", () => {
+    render(
+      <ul>
+        <SeloFonte
+          fonte={fonteDeTeste({ status: "falha", dado_ate: "2026-11-20" })}
+        />
+      </ul>,
+    );
+    expect(screen.getByRole("status")).toHaveTextContent(
+      "Fonte fora do ar. O restante da tela segue com as demais fontes. Último dado de 20/11/2026.",
+    );
+  });
+  it("fonte não oficial leva o aviso em texto", () => {
+    render(
+      <ListaFontes
+        titulo="Fontes"
+        fontes={[fonteDeTeste({ nao_oficial: true })]}
+      />,
+    );
+    expect(screen.getByRole("list", { name: "Fontes" })).toBeInTheDocument();
+    expect(screen.getByText("Fonte não oficial")).toBeInTheDocument();
+  });
+});
+describe("TabelaEquivalente", () => {
+  it("tem legenda, cabeçalhos de coluna e de linha", () => {
+    render(
+      <TabelaEquivalente
+        legenda="Legenda"
+        colunas={["Data", "Valor"]}
+        linhas={[["01/01/2026", "1,00"]]}
+      />,
+    );
+    const tabela = screen.getByRole("table", { name: "Legenda" });
+    expect(within(tabela).getAllByRole("columnheader")).toHaveLength(2);
+    expect(within(tabela).getByRole("rowheader")).toHaveTextContent(
+      "01/01/2026",
+    );
+    expect(within(tabela).getByRole("cell")).toHaveTextContent("1,00");
+  });
+});
+describe("Grafico", () => {
+  it("tem texto alternativo, svg oculto da leitura e tabela atrás de Ver como tabela", () => {
+    const { container } = render(
+      <Grafico
+        titulo="Título"
+        alt="Resumo do gráfico"
+        opcoes={{ marks: [] }}
+        tabela={<p>conteúdo da tabela</p>}
+      />,
+    );
+    const imagem = screen.getByRole("img", { name: "Resumo do gráfico" });
+    expect(imagem.querySelector("svg")).toHaveAttribute("aria-hidden", "true");
+    expect(container.querySelector("details summary")).toHaveTextContent(
+      "Ver como tabela",
+    );
+    expect(
+      screen.getByRole("heading", { level: 2, name: "Título" }),
+    ).toBeInTheDocument();
+  });
+});
+describe("GraficoSerie", () => {
+  const serie = (
+    id: string,
+    rotulo: string,
+    traco: "continuo" | "tracejado",
+  ) => ({
+    id,
+    rotulo,
+    cor: "marca" as const,
+    traco,
+    pontos: [
+      { data: "2026-01-01", valor: 1 },
+      { data: "2026-02-01", valor: 2 },
+    ],
+  });
+  it("desenha uma linha por série, tracejada quando pedido, e rótulo no fim da linha", () => {
+    const { container } = render(
+      <GraficoSerie
+        titulo="Séries"
+        alt="Duas linhas"
+        unidade="un"
+        series={[
+          serie("a", "Primeira", "continuo"),
+          serie("b", "Segunda", "tracejado"),
+        ]}
+        formatarValor={(v) => `${v} un`}
+        formatarData={(d) => d}
+      />,
+    );
+    expect(
+      container.querySelectorAll("svg [stroke-dasharray]").length,
+    ).toBeGreaterThanOrEqual(1);
+    expect(container.querySelector("svg")).toHaveTextContent("Primeira");
+    expect(container.querySelector("svg")).toHaveTextContent("Segunda");
+  });
+  it("a tabela equivalente traz uma coluna por série e marca ausente sem zerar", () => {
+    render(
+      <GraficoSerie
+        titulo="Séries"
+        alt="Duas linhas"
+        unidade="un"
+        series={[
+          serie("a", "Primeira", "continuo"),
+          {
+            ...serie("b", "Segunda", "tracejado"),
+            pontos: [{ data: "2026-01-01", valor: 5 }],
+          },
+        ]}
+        formatarValor={(v) => `${v} un`}
+        formatarData={(d) => d}
+      />,
+    );
+    const tabela = screen.getByRole("table", { name: "Séries (un)" });
+    expect(
+      within(tabela)
+        .getAllByRole("columnheader")
+        .map((c) => c.textContent),
+    ).toEqual(["Data", "Primeira", "Segunda"]);
+    expect(screen.getByRole("row", { name: /2026-02-01/ })).toHaveTextContent(
+      "dado ausente",
+    );
+  });
+});
+describe("GraficoBarras", () => {
+  it("mostra o valor de cada barra no gráfico e na tabela", () => {
+    const { container } = render(
+      <GraficoBarras
+        titulo="Países"
+        alt="Barras"
+        unidade="mil t"
+        barras={[
+          { rotulo: "Brasil", valor: 40, destaque: true },
+          { rotulo: "Índia", valor: 30, destaque: false },
+        ]}
+        formatarValor={(v) => `${v} mil`}
+      />,
+    );
+    expect(container.querySelector("svg")).toHaveTextContent("Brasil");
+    expect(container.querySelector("svg")).toHaveTextContent("40 mil");
+    expect(screen.getByRole("row", { name: /Índia/ })).toHaveTextContent(
+      "30 mil",
+    );
+  });
+});
+describe("Logo", () => {
+  it("símbolo sozinho tem nome acessível e usa só tokens", () => {
+    const { container } = render(<Logo variante="simbolo" />);
+    const simbolo = screen.getByRole("img", { name: "CanaVis" });
+    expect(simbolo).toBe(container.querySelector("svg"));
+    const preenchimentos = [...container.querySelectorAll("path")].map((p) =>
+      p.getAttribute("fill"),
+    );
+    expect(new Set(preenchimentos)).toEqual(
+      new Set(["var(--color-marca)", "var(--color-laranja-marca)"]),
+    );
+  });
+  it("logo completa esconde o símbolo e escreve Cana em verde e Vis em laranja", () => {
+    const { container } = render(<Logo />);
+    expect(container.querySelector("svg")).toHaveAttribute(
+      "aria-hidden",
+      "true",
+    );
+    expect(screen.getByText("Cana")).toHaveClass("text-marca");
+    expect(screen.getByText("Vis")).toHaveClass("text-laranja-marca");
+    expect(container).toHaveTextContent("CanaVis");
+  });
+  it.each([
+    ["pequeno", "size-6"],
+    ["medio", "size-9"],
+    ["grande", "size-14"],
+  ] as const)("tamanho %s do símbolo", (tamanho, classe) => {
+    const { container } = render(<SimboloCanaVis tamanho={tamanho} />);
+    expect(container.querySelector("svg")).toHaveClass(classe);
+  });
+});
+describe("ControleSegmentado", () => {
+  const opcoes = [
+    { valor: "3m", rotulo: "3 meses" },
+    { valor: "12m", rotulo: "12 meses" },
+  ];
+  it("é um radiogroup rotulado, marca o valor e avisa a escolha", () => {
+    const aoMudar = vi.fn();
+    render(
+      <ControleSegmentado
+        rotulo="Período"
+        opcoes={opcoes}
+        valor="12m"
+        onChange={aoMudar}
+      />,
+    );
+    const grupo = screen.getByRole("radiogroup", { name: "Período" });
+    expect(
+      within(grupo).getByRole("radio", { name: "12 meses" }),
+    ).toBeChecked();
+    expect(
+      within(grupo).getByRole("radio", { name: "3 meses" }),
+    ).not.toBeChecked();
+    fireEvent.click(within(grupo).getByRole("radio", { name: "3 meses" }));
+    expect(aoMudar).toHaveBeenCalledWith("3m");
+  });
+  it("não aceita className nem style", () => {
+    expectTypeOf<
+      ComponentProps<typeof ControleSegmentado>
+    >().not.toHaveProperty("className");
+    expectTypeOf<
+      ComponentProps<typeof ControleSegmentado>
+    >().not.toHaveProperty("style");
+  });
+});
+describe("Kpi com variação", () => {
+  it.each([
+    ["alta", 3.8, "+3,8 %", "▲", "text-marca", "Alta de"],
+    ["queda", -2.1, "-2,1 %", "▼", "text-abaixo-texto", "Queda de"],
+    ["estavel", 0, "0,0 %", "■", "text-neutro-dado-texto", "Estável,"],
+  ] as const)(
+    "direção %s traz seta, sinal e texto além da cor",
+    (sentido, valor, texto, seta, cor, palavra) => {
+      const { container } = render(
+        <Kpi
+          rotulo="Dólar"
+          valor="R$ 5,55"
+          unidade="por dólar"
+          variacao={{ valor, texto, contexto: " em 12 meses" }}
+        />,
+      );
+      const direcao = container.querySelector(`[data-direcao='${sentido}']`);
+      expect(direcao).toHaveClass(cor);
+      expect(direcao).toHaveTextContent(seta);
+      expect(direcao).toHaveTextContent(texto);
+      expect(direcao).toHaveTextContent(palavra);
+      expect(direcao).toHaveTextContent("em 12 meses");
+      expect(container.querySelector("[aria-hidden='true']")).toHaveTextContent(
+        seta,
+      );
+      expect(screen.getByText("por dólar")).toBeInTheDocument();
+      expect(container.querySelector("[data-kpi]")).toHaveTextContent(
+        "R$ 5,55",
+      );
+    },
+  );
+});
+describe("Grade, CabecalhoPagina e Faixa", () => {
+  it.each([
+    ["indicadores", "lg:grid-cols-4"],
+    ["pares", "xl:grid-cols-2"],
+  ] as const)("Grade %s", (colunas, classe) => {
+    render(<Grade colunas={colunas} data-testid="grade" />);
+    expect(screen.getByTestId("grade")).toHaveClass("grid", classe);
+  });
+  it("CabecalhoPagina junta sobretítulo, título h1 e subtítulo", () => {
+    render(
+      <CabecalhoPagina
+        sobretitulo="Mercado internacional"
+        titulo="O açúcar subiu"
+      >
+        <p>Recorte de 12 meses.</p>
+      </CabecalhoPagina>,
+    );
+    expect(
+      screen.getByRole("heading", { level: 1, name: "O açúcar subiu" }),
+    ).toBeInTheDocument();
+    expect(screen.getByText("Mercado internacional")).toBeInTheDocument();
+    expect(screen.getByText("Recorte de 12 meses.")).toBeInTheDocument();
+  });
+  it("CabecalhoPagina dispensa sobretítulo e subtítulo", () => {
+    render(<CabecalhoPagina titulo="Só título" />);
+    expect(
+      screen.getByRole("heading", { level: 1, name: "Só título" }),
+    ).toBeInTheDocument();
+  });
+  it("Faixa limita a largura ao conteúdo", () => {
+    render(<Faixa data-testid="faixa" />);
+    expect(screen.getByTestId("faixa")).toHaveClass("max-w-conteudo");
+  });
+});
+describe("Casca", () => {
+  it("monta cabeçalho, conteúdo e rodapé com link para pular ao conteúdo", () => {
+    render(
+      <Casca cabecalho={<header>topo</header>} rodape={<footer>fim</footer>}>
+        <main id="conteudo">corpo</main>
+      </Casca>,
+    );
+    expect(
+      screen.getByRole("link", { name: "Ir para o conteúdo" }),
+    ).toHaveAttribute("href", "#conteudo");
+    expect(screen.getByRole("banner")).toHaveTextContent("topo");
+    expect(screen.getByRole("contentinfo")).toHaveTextContent("fim");
+  });
+});
+describe("RodapeFonte e estados de carregamento", () => {
+  it("lista cada fonte com estado e data do dado", () => {
+    render(
+      <RodapeFonte
+        fontes={[
+          fonteDeTeste({ dado_ate: "2026-11-29" }),
+          fonteDeTeste({ fonte_id: "y", nome: "Yahoo", origem: "ao_vivo" }),
+        ]}
+      />,
+    );
+    const lista = screen.getByRole("list", { name: "Fontes deste gráfico" });
+    expect(within(lista).getAllByRole("listitem")).toHaveLength(2);
+    expect(lista).toHaveTextContent(
+      "Banco Central, PTAX · snapshot, dado até 29/11/2026",
+    );
+    expect(lista).toHaveTextContent("Yahoo · ao vivo");
+  });
+  it("não renderiza nada sem fontes", () => {
+    const { container } = render(<RodapeFonte fontes={[]} />);
+    expect(container).toBeEmptyDOMElement();
+  });
+  it("Carregando reserva a altura de um gráfico", () => {
+    render(<Carregando altura="grafico" />);
+    expect(screen.getByRole("status")).toHaveClass("min-h-64");
   });
 });
