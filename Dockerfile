@@ -23,7 +23,7 @@ RUN uv sync --frozen --no-dev --no-editable --extra api
 COPY data/processed ./data/processed
 RUN test -f data/processed/fato_producao_uf.parquet && test -f data/processed/dim_territorio.parquet
 COPY data/external ./data/external
-COPY config/sources.yaml config/indicadores.yaml ./config/
+COPY config/sources.yaml config/indicadores.yaml config/regras.yaml ./config/
 
 COPY --from=web /app/apps/web/dist ./static
 

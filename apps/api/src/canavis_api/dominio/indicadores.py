@@ -1,5 +1,6 @@
 from dataclasses import dataclass
 from enum import StrEnum
+from typing import Literal
 
 
 class Nivel(StrEnum):
@@ -220,6 +221,7 @@ class Ranking:
     indicador: IndicadorRanking
     ano: int
     itens: tuple[ItemRanking, ...]
+    status: Literal["ok", "base_insuficiente"] = "ok"
 
 
 @dataclass(frozen=True)

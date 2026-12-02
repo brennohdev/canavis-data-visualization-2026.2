@@ -2,6 +2,8 @@ import type { components } from "./api-tipos";
 
 type Esquemas = components["schemas"];
 
+export type InsightsResposta = Esquemas["InsightsResposta"];
+
 export type ProducaoUF = Esquemas["ProducaoUFResposta"];
 export type ErroResposta = Esquemas["ErroResposta"];
 export type Saude = Esquemas["SaudeResposta"];
@@ -51,4 +53,8 @@ export function buscarMunicipios(
   return pedir<MunicipiosResposta>(
     `/api/v1/municipios?ano=${encodeURIComponent(String(ano))}&ordenar=${encodeURIComponent(ordenar)}&ordem=${encodeURIComponent(ordem)}`,
   );
+}
+export function buscarInsights(territorio: string, ano: number): Promise<InsightsResposta> {
+  const params = new URLSearchParams({ territorio, ano: String(ano), ref: "grupo" });
+  return pedir<InsightsResposta>(`/api/v1/insights?${params}`);
 }

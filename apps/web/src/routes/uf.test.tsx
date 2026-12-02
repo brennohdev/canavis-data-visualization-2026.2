@@ -31,7 +31,7 @@ afterEach(() => {
 
 describe("rota /uf/PB?ano=2021", () => {
   it("mostra o KPI e o texto dinâmico vindos da API", async () => {
-    const fetchMock = responder(200, {
+    const producao = responder(200, {
       sigla: "PB",
       territorio_id: "uf:25",
       nome: "Paraíba",
@@ -40,14 +40,26 @@ describe("rota /uf/PB?ano=2021", () => {
       quantidade_produzida_t: 5630113,
       area_colhida_ha: 101163,
     });
+    const insights = responder(200, {
+      itens: [{
+        regra_id: "R01",
+        texto: "Recorte: Paraíba, 2021. Produtividade de 55,65 t/ha (IBGE PAM, 2021).",
+        funcao: "descrever",
+        severidade: "info",
+        evidencias: { ano: 2021 },
+        limitacoes: [],
+      }],
+    });
+    const fetchMock = vi.fn((url: string) => url.includes("/insights?") ? insights() : producao());
     vi.stubGlobal("fetch", fetchMock);
 
     const { container } = renderizar("/uf/PB?ano=2021");
 
     expect(await screen.findByText("55,7 t/ha")).toBeInTheDocument();
     expect(container.querySelector("[data-kpi]")).toHaveTextContent("55,7 t/ha");
-    expect(screen.getByText(/produziu 5,6 milhões de toneladas/)).toBeInTheDocument();
+    expect(await screen.findByText(/Recorte: Paraíba, 2021/)).toBeInTheDocument();
     expect(fetchMock).toHaveBeenCalledWith("/api/v1/uf/PB/producao?ano=2021");
+    expect(fetchMock).toHaveBeenCalledWith("/api/v1/insights?territorio=uf%3A25&ano=2021&ref=grupo");
   });
 
   it("mostra a mensagem em português quando a API responde 503", async () => {

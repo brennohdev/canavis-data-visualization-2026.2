@@ -4,6 +4,40 @@
  */
 
 export interface paths {
+    "/api/v1/insights": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Insights */
+        get: operations["insights_api_v1_insights_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/prioridades": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Prioridades */
+        get: operations["prioridades_api_v1_prioridades_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/saude": {
         parameters: {
             query?: never;
@@ -392,6 +426,34 @@ export interface components {
             /** Situacao Levantamento */
             situacao_levantamento: string | null;
         };
+        /** InsightResposta */
+        InsightResposta: {
+            /** Regra Id */
+            regra_id: string;
+            /**
+             * Funcao
+             * @enum {string}
+             */
+            funcao: "descrever" | "destacar" | "sugerir";
+            /** Texto */
+            texto: string;
+            /**
+             * Severidade
+             * @enum {string}
+             */
+            severidade: "info" | "atencao" | "recusa";
+            /** Evidencias */
+            evidencias: {
+                [key: string]: string | number;
+            };
+            /** Limitacoes */
+            limitacoes: string[];
+        };
+        /** InsightsResposta */
+        InsightsResposta: {
+            /** Itens */
+            itens: components["schemas"]["InsightResposta"][];
+        };
         /** ItemMunicipioResposta */
         ItemMunicipioResposta: {
             /** Territorio Id */
@@ -566,6 +628,11 @@ export interface components {
             ano: number;
             /** Itens */
             itens: components["schemas"]["ItemRankingResposta"][];
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "ok" | "base_insuficiente";
         };
         /** SaudeResposta */
         SaudeResposta: {
@@ -655,6 +722,111 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    insights_api_v1_insights_get: {
+        parameters: {
+            query?: {
+                territorio?: string;
+                ano?: number | null;
+                ref?: "selecao" | "grupo";
+                meta?: number | null;
+                mercado?: boolean;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InsightsResposta"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroResposta"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroResposta"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroResposta"];
+                };
+            };
+        };
+    };
+    prioridades_api_v1_prioridades_get: {
+        parameters: {
+            query?: {
+                uf?: string;
+                ano?: number | null;
+                n?: number;
+                mercado?: boolean;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InsightsResposta"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroResposta"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroResposta"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroResposta"];
+                };
+            };
+        };
+    };
     saude_api_v1_saude_get: {
         parameters: {
             query?: never;

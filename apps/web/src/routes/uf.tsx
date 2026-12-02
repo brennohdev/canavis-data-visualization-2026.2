@@ -7,14 +7,13 @@ import { EstadoDaVisao } from "@/components/dados/estado-da-visao";
 import { LinkRota } from "@/components/dados/link-rota";
 import { Pagina } from "@/components/ui/pagina";
 import { Titulo } from "@/components/ui/titulo";
-import { buscarProducaoUF, ErroApi } from "@/lib/api";
+import { buscarInsights, buscarProducaoUF, ErroApi } from "@/lib/api";
 import {
   formatarDiferencaToneladasPorHa,
   formatarInteiro,
   formatarToneladasPorHa,
 } from "@/lib/formato";
 import { useBuscaAtual } from "@/lib/navegacao";
-import { textoProducao } from "@/lib/texto";
 
 const MICRORREGIAO_EXEMPLO = { cod: "25021", nome: "Sapé" };
 
@@ -23,6 +22,17 @@ export function TelaUF({ sigla, ano, meta }: { sigla: string; ano: number; meta?
   const consulta = useQuery({
     queryKey: ["producao-uf", sigla, ano],
     queryFn: () => buscarProducaoUF(sigla, ano),
+    retry: false,
+  });
+
+  const territorio = consulta.data?.territorio_id;
+  const insights = useQuery({
+    queryKey: ["insights", territorio, ano],
+    queryFn: () => {
+      if (territorio === undefined) throw new Error("Território indisponível.");
+      return buscarInsights(territorio, ano);
+    },
+    enabled: territorio !== undefined,
     retry: false,
   });
 
@@ -60,7 +70,15 @@ export function TelaUF({ sigla, ano, meta }: { sigla: string; ano: number; meta?
               )}
             />
           )}
-          <PainelLeitura>{textoProducao(consulta.data)}</PainelLeitura>
+          {insights.isPending && <Carregando />}
+          {insights.isError && (
+            <ErroCarga mensagem="Não foi possível carregar o painel de leitura." />
+          )}
+          {insights.data?.itens.map((item) => (
+            <PainelLeitura key={item.texto}>
+              {[item.texto, ...item.limitacoes].join(" ")}
+            </PainelLeitura>
+          ))}
         </>
       )}
       <LinkRota destino="microrregiao" cod={MICRORREGIAO_EXEMPLO.cod}>

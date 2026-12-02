@@ -138,8 +138,33 @@ class IndicadoresDuckDB:
         linhas = self._gold.executar(_SQL_SERIE[(nivel, indicador)], [territorio_id])
         return tuple(PontoIndicador(int(linha[0]), _numero(linha[1]), linha[2]) for linha in linhas)
 
+    def quebra(self, territorio_id: str, nivel: Nivel, ano: int) -> tuple[int, bool] | None:
+        if nivel not in _COM_SUAVIZACAO:
+            return None
+        sql = (
+            "SELECT ponto_candidato_quebra, quebra_confirmada "
+            f"FROM {_VIEW_FATO[nivel]} WHERE territorio_id = ? AND ano_referencia = ?"
+        )
+        linhas = self._gold.executar(sql, [territorio_id, ano])
+        if not linhas or linhas[0][0] is None:
+            return None
+        candidato, confirmada = linhas[0]
+        return (int(candidato), bool(confirmada)) if candidato < ano else None
+
+    def industria_no_ano(self, ano: int) -> tuple[LinhaIndustria, ...]:
+        sql = (
+            "SELECT ano_alinhamento, safra, situacao_levantamento, producao_acucar_mil_t, "
+            "producao_etanol_anidro_mil_l, producao_etanol_hidratado_mil_l "
+            "FROM v_industria WHERE ano_alinhamento = ? AND starts_with(territorio_id, 'uf:') "
+            "ORDER BY territorio_id"
+        )
+        return self._linhas_industria(sql, [ano])
+
     def industria(self, territorio_id: str) -> tuple[LinhaIndustria, ...]:
-        linhas = self._gold.executar(_SQL_INDUSTRIA, [territorio_id])
+        return self._linhas_industria(_SQL_INDUSTRIA, [territorio_id])
+
+    def _linhas_industria(self, sql: str, parametros: list) -> tuple[LinhaIndustria, ...]:
+        linhas = self._gold.executar(sql, parametros)
         return tuple(
             LinhaIndustria(
                 int(linha[0]),
