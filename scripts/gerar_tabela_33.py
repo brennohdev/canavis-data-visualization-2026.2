@@ -11,8 +11,8 @@ DESTINO = RAIZ / "docs" / "entrega-etapa3" / "tabela-3.3-regras.md"
 def gerar() -> str:
     dados = yaml.safe_load(CATALOGO.read_text(encoding="utf-8"))
     regras = dados["regras"]
-    if list(regras) != [f"R{i:02d}" for i in range(1, 17)]:
-        raise ValueError("O catálogo deve listar R01 a R16 em ordem.")
+    if list(regras) != [f"R{i:02d}" for i in range(1, 19)]:
+        raise ValueError("O catálogo deve listar R01 a R18 em ordem.")
     linhas = [
         "# Tabela 3.3 — Regras de texto dinâmico",
         "",

@@ -69,6 +69,7 @@ class Limiares:
     atraso_dias_uteis: int
     variacao_paises: float
     area_min_ha: float
+    dominancia_pct: float
 
     def __post_init__(self) -> None:
         for campo in fields(self):
