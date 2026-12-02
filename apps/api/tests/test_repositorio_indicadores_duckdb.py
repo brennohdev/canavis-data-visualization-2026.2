@@ -38,3 +38,9 @@ def test_fontes_e_anos():
 def test_situacao_ultimo_levantamento():
     assert repositorio.situacao_ultimo_levantamento("conab_cana") == "PREVISAO"
     assert repositorio.situacao_ultimo_levantamento("ibge_pam_1612") is None
+
+
+def test_quebra_devolve_o_ano_candidato_e_nao_o_sinalizador():
+    assert repositorio.quebra("uf:25", Nivel.UF, 2023) == (2013, False)
+    assert repositorio.quebra("uf:25", Nivel.UF, 2013) is None
+    assert repositorio.quebra("uf:25", Nivel.UF, 2005) is None
