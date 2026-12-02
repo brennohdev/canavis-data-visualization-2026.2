@@ -255,7 +255,7 @@ export function TelaMercado() {
           }
         />
       </Grade>
-      {textoLeitura !== "" && <PainelLeitura aria-live="polite">{textoLeitura}</PainelLeitura>}
+      {textoLeitura !== "" && <PainelLeitura>{textoLeitura}</PainelLeitura>}
       <Grade>
         <Card>
           {cambio.isPending && <Carregando altura="grafico" />}
