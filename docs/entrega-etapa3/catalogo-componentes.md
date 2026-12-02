@@ -25,38 +25,58 @@ Também por teste: `src/test/sem-comentarios.test.ts` (zero comentários em `src
 Primitivos genéricos em `components/ui/`; componentes do domínio em `components/dados/`.
 | Componente | Arquivo | Variantes | Quando usar |
 |---|---|---|---|
-| `Pagina` | `ui/pagina.tsx` | nenhuma | Raiz de toda rota. Renderiza `<main>` com largura máxima e espaçamento |
-| `Titulo` | `ui/titulo.tsx` | `nivel` 1 (h1, 28 px) ou 2 (h2, 14 px, secundário) | Título da tela e de seções |
+| `Pagina` | `ui/pagina.tsx` | nenhuma | Raiz de toda rota. `<main id="conteudo">` em grade de uma coluna, largura máxima `max-w-conteudo` (75 rem) e espaçamento de 32 px entre blocos |
+| `Titulo` | `ui/titulo.tsx` | `nivel` 1 (h1, 32 px, negrito, `text-balance`) ou 2 (h2, 14 px, secundário) | Título da tela e de seções |
 | `Texto` | `ui/texto.tsx` | `tom` padrao, secundario, erro; `tamanho` base, pequeno | Parágrafo comum. `erro` usa `text-abaixo-texto` |
-| `LinkTexto` | `ui/link-texto.tsx` | `tamanho` base, pequeno | Link interno. Usa `createLink` do TanStack Router e mantém o tipo de `to`, `params` e `search` |
-| `Card` | `ui/card.tsx` | nenhuma | Superfície branca com raio e sombra dos tokens |
-| `Kpi` | `dados/kpi.tsx` | nenhuma | Um número em destaque com rótulo e detalhe opcional. O valor leva `data-kpi` (tabular) e o detalhe usa `.num` |
+| `LinkTexto` | `ui/link-texto.tsx` | `variante` texto, navegacao (aba com estado `aria-current`), marca (envolve a logo), contorno (pílula, usada em "Metodologia" no rodapé); `tamanho` base, pequeno | Link interno. Usa `createLink` do TanStack Router e mantém o tipo de `to`, `params` e `search` |
+| `Card` | `ui/card.tsx` | `espaco` padrao (24 px), compacto (20 px) | Painel branco com borda suave, raio `rounded-painel` e sombra `shadow-painel` |
+| `Kpi` | `dados/kpi.tsx` | direção da `variacao`: alta (▲, marca), queda (▼, abaixo-texto), estável (■, neutro) | Rótulo, valor em 36 px (`data-kpi`, tabular), `unidade` opcional, `variacao` opcional (sinal, seta e texto "Alta de" para leitor de tela, além da cor) e detalhe com `.num` |
 | `PainelLeitura` | `dados/painel-leitura.tsx` | nenhuma | Texto dinâmico. Usa a classe global `.leitura` (Source Serif 4) |
 | `Legenda` e `ItemLegenda` | `dados/legenda.tsx` | `padrao` etanol, ausente, marca | Legenda com amostra (`aria-hidden`) e rótulo. Etanol e ausente usam hachura |
-| `Carregando` | `dados/estado-consulta.tsx` | nenhuma | `role="status"`, `aria-busy="true"`, "Carregando dados…" |
-| `ErroCarga` | `dados/estado-consulta.tsx` | nenhuma | `role="alert"`, tom de erro. Mostra a mensagem da API ou "Não foi possível carregar estes dados." || `Botao` | `ui/botao.tsx` | `variante` primario, secundario, discreto | Ação que não navega. `type="button"` por padrão |
+| `Carregando` | `dados/estado-consulta.tsx` | `altura` linha, grafico (reserva 16 rem) | `role="status"`, `aria-busy="true"`, "Carregando dados…" |
+| `ErroCarga` | `dados/estado-consulta.tsx` | nenhuma | `role="alert"`, tom de erro. Mostra a mensagem da API ou "Não foi possível carregar estes dados." |
+| `Botao` | `ui/botao.tsx` | `variante` primario, secundario, discreto (altura de 40 px, raio `rounded-controle`) | Ação que não navega. `type="button"` por padrão |
 | `Seletor` | `ui/seletor.tsx` | nenhuma | `select` nativo com `label` associado. Props `rotulo`, `opcoes`, `valor`, `onChange(valor)` |
 | `CampoNumero` | `ui/campo-numero.tsx` | nenhuma | `input` numérico com `label`. Só chama `onChange` com valor dentro de `min` e `max`, ou `undefined` ao esvaziar |
 | `ChipFiltro` | `dados/chip-filtro.tsx` | nenhuma | Item de lista "Nome: valor" com botão "Remover filtro Nome" |
-| `BarraFiltros` | `dados/barra-filtros.tsx` | nenhuma | Grupo "Filtros" com os controles visíveis da rota, chips, Limpar e Copiar link. Toda mudança vira entrada no histórico |
+| `BarraFiltros` | `dados/barra-filtros.tsx` | nenhuma | Faixa "Filtros" colada ao cabeçalho, com o período em `ControleSegmentado`, os demais controles visíveis da rota, chips, Limpar e Copiar link. Toda mudança vira entrada no histórico |
 | `AvisoAjuste` | `dados/aviso-ajuste.tsx` | nenhuma | `role="status"` com "Ajustamos o parâmetro X para o padrão (Y)." por parâmetro inválido da URL |
 | `SeloCenario` | `dados/selo-cenario.tsx` | nenhuma | Selo "Cenário: meta 65 t/ha" com `data-cenario="ativo"` e botão "voltar ao realizado" |
-| `NavegacaoPrincipal` | `dados/navegacao-principal.tsx` | nenhuma | `nav` com Panorama, Cenários, Mercado, Prioridades e Metodologia |
-| `LinkRota` | `dados/link-rota.tsx` | `tamanho` base, pequeno | Link interno que leva só os parâmetros que persistem para o destino (`herdarBusca`) |
-| `EstadoDaVisao` | `dados/estado-da-visao.tsx` | nenhuma | `dl` com os parâmetros da rota em português |
+| `NavegacaoPrincipal` | `dados/navegacao-principal.tsx` | nenhuma | `nav` com Panorama, Cenários, Mercado, Prioridades e Metodologia. A aba da seção atual leva `aria-current="page"`, fundo claro, texto da marca e barra inferior. Uf, microrregião, município e municípios contam como Panorama |
+| `LinkRota` | `dados/link-rota.tsx` | `tamanho` base, pequeno; `variante` e `atual` repassadas ao `LinkTexto` | Link interno que leva só os parâmetros que persistem para o destino (`herdarBusca`) |
+| `EstadoDaVisao` | `dados/estado-da-visao.tsx` | nenhuma | `details` recolhido com um `dl` dos parâmetros da rota em português |
 | `TabelaMunicipios` | `dados/tabela-municipios.tsx` | nenhuma | Tabela com legenda: município, área colhida, participação e situação. Ausente aparece como "dado ausente" |
+| `SeloFonte` e `ListaFontes` | `dados/selo-fonte.tsx` | `estado` ao vivo (●, borda da marca), snapshot (◆, borda do eixo), fora do ar (▲, borda tracejada) | Item de lista por fonte com rótulo em texto, nome, "Fonte não oficial" quando couber, data do dado, defasagem e data da coleta. Fora do ar acrescenta aviso em `role="status"` |
+| `Grafico` | `ui/grafico.tsx` | nenhuma | Base dos gráficos (Observable Plot). Largura segue o cartão (`ResizeObserver`). `figure` com título (h2), unidade, SVG oculto da leitura, `RodapeFonte`, `role="img"` com texto alternativo e "Ver como tabela" |
+| `GraficoSerie` | `ui/grafico-serie.tsx` | por série: `cor` marca, acucar, etanol, neutro e `traco` continuo ou tracejado | Uma ou mais linhas no tempo, com rótulo direto no fim de cada linha e tabela equivalente com uma coluna por série |
+| `GraficoBarras` | `ui/grafico-barras.tsx` | `destaque` por barra | Barras horizontais com valor em texto em cada barra e tabela equivalente |
+| `TabelaEquivalente` | `ui/tabela-equivalente.tsx` | nenhuma | Tabela com legenda, cabeçalho de coluna e de linha. Serve de alternativa a qualquer gráfico |
 
+| `Logo` e `SimboloCanaVis` | `marca/logo.tsx` | `variante` completa, simbolo; `tamanho` pequeno, medio, grande | Marca do produto. O símbolo sozinho tem `role="img"` e nome "CanaVis"; na logo completa ele é `aria-hidden` e o texto "Cana" (verde) + "Vis" (laranja) dá o nome |
+| `CabecalhoSite` | `dados/cabecalho-site.tsx` | nenhuma | `<header>` com faixa de gradiente da marca, logo (link ao Panorama), frase de posicionamento (a partir de 1280 px), navegação e, abaixo, a barra de filtros |
+| `RodapeSite` | `dados/rodape-site.tsx` | nenhuma | Fontes de dados, data do dado da PAM (`ANO_MAX`), nota sobre as datas de mercado e botão "Metodologia" |
+| `Casca` | `ui/casca.tsx` | nenhuma | Layout raiz: link "Ir para o conteúdo", cabeçalho, conteúdo e rodapé em coluna de altura mínima da tela |
+| `Faixa` | `ui/faixa.tsx` | nenhuma | Linha na largura do conteúdo para avisos e selo de cenário |
+| `CabecalhoPagina` | `ui/cabecalho-pagina.tsx` | nenhuma | Sobretítulo com filete de marca, h1 que afirma o achado e subtítulo com o recorte |
+| `Grade` | `ui/grade.tsx` | `colunas` indicadores (2 → 4 a partir de 1024 px), pares (1 → 2 a partir de 1280 px) | Grade de cartões com espaço de 20 px |
+| `ControleSegmentado` | `ui/controle-segmentado.tsx` | nenhuma | `radiogroup` rotulado com `input[type=radio]` nativo; setas do teclado trocam a opção. Usado no período |
+| `RodapeFonte` | `dados/selo-fonte.tsx` | nenhuma | Lista curta de fontes sob cada gráfico: marca (●, ◆, ▲), nome, estado e data do dado |
 As classes globais `.leitura`, `.num`, `.hachura-ausente` e `.hachura-etanol` vêm de
-`src/styles/tokens.css`. O teste `src/design-system/componentes.test.tsx` renderiza cada variante
+`src/styles/tokens.css` (e `.faixa-marca` e `.cabecalho-sombra` de `src/styles/marca.css`). O teste `src/design-system/componentes.test.tsx` renderiza cada variante
 e confere as classes de token.
 ## O que entra depois, e em qual issue
 Nada abaixo existe hoje. Cada item nasce junto com a tela que o usa.
 | Componente | Issue |
 |---|---|
-| Componentes base de gráfico (Observable Plot: barras divergentes, série, ranking) e tabela equivalente | #33 |
+| Componentes base de gráfico: série, barras e tabela equivalente nasceram na #36 (`Grafico`, `GraficoSerie`, `GraficoBarras`, `TabelaEquivalente`). Barras divergentes e ranking ficam para a #33, sobre estes | #33 |
 | Coroplético, slope e múltiplos pequenos, sobre os componentes base | #38 |
 | Painel de leitura completo (descrever, destacar, sugerir) e selo de cenário | #35 |
 | Estados vazio, esqueleto e botão após 8 s | #37 |
+## Identidade visual (marca)
+Os tokens novos moram em `src/styles/marca.css`, importado depois de `tokens.css`; a lista e o
+motivo de cada um estão na seção 11 de `design-system.md`. Contraste dos pares novos:
+`src/design-system/contraste-marca.test.ts`. A logo usa só `var(--color-marca)` e
+`var(--color-laranja-marca)`, sem hex no código. O favicon é `public/favicon.svg`.
 ## Como criar um componente novo
 1. Crie o arquivo em `components/ui/` (genérico) ou `components/dados/` (domínio).
 2. Tipe os props com `Omit<ComponentProps<"tag">, "className" | "style">` e exponha só

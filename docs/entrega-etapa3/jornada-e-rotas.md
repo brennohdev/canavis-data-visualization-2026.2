@@ -62,6 +62,7 @@ A coluna "Panorama → UF → micro → município" descreve a navegação por d
 | `ind` | Persiste | Reinicia (cenário tem indicador próprio) | Reinicia | Âncora | Evita indicador "preso" |
 | `meta`, `cambio`, `ice` | Persistem na URL em `/uf` e `/cenarios`; reiniciam em `/` | Origem | `cambio` e `ice` persistem | Reinicia | Hipótese não pode vazar para a leitura do realizado sem rótulo |
 | `micro`, `area_min`, `ordem`, `pagina` | Reiniciam ao trocar de nível ou de ano (paginação volta à 1) | Reinicia | Reinicia | Reinicia | Filtros locais valem só para a lista |
+| `periodo` | Reinicia | Reinicia | Origem (só vale em `/mercado`) | Reinicia | Janela de tempo das séries de mercado; não tem sentido nas telas de PAM |
 | Seleção de entidade (`:sigla`, `:cod`) | Muda por clique | Entra como `uf` | Reinicia | Reinicia | O caminho é parte do estado |
 
 Toda tela com parâmetro de cenário ativo mostra o selo "Cenário: meta 65 t/ha" e o botão
@@ -265,7 +266,7 @@ Decisão para o app:
 | `/municipios` | ano janela micro area_min ordem pagina ref tier ind | ano area_min ordem | janela micro pagina ref tier ind |
 | `/cenarios` | uf ano ref tier janela meta cambio ice | ano ref janela meta cambio ice | uf tier |
 | `/prioridades` | uf ano | ano | uf |
-| `/mercado` | cambio ice | cambio ice | nenhum |
+| `/mercado` | periodo cambio ice | periodo cambio ice | nenhum |
 | `/metodologia` | nenhum | nenhum | nenhum (`ind` vira âncora `#ind`) |
 
 ### 8.2 O que cada controle faz hoje
@@ -300,3 +301,26 @@ Estas faixas não vêm dos dados nem das tabelas 3.1 e 4; são suposições:
 | `ice` | 1 a 100 c/lb |
 | `janela` | 5, 10 ou 21 |
 Os tiers aceitos na URL (`grande`, `media`, `pequena`) são conferidos por pytest contra `dim_territorio.parquet`.
+
+## 9. Implementação da Task 12 (`/mercado`)
+### 9.1 Parâmetro `periodo`
+| Item | Valor |
+|---|---|
+| Valores | `3m`, `12m`, `5a` |
+| Padrão | `12m` (omitido da URL e do link copiado) |
+| Inválido | cai em `12m` e a tela avisa "Ajustamos o parâmetro período" |
+| Escopo e controle visível | só `/mercado` |
+| Persistência | `/mercado` para `/mercado` persiste. Para qualquer outra rota reinicia, e de qualquer outra rota para `/mercado` também (tabela da seção 4: o período é local da tela) |
+O período vira `desde` calculado no cliente (hoje menos 3 meses, 12 meses ou 5 anos, com o dia
+ajustado ao fim do mês curto). Em `5a` a API recebe `agregacao=mensal` (média mensal, cerca de
+60 pontos por série); nos outros períodos recebe `bruta`. O balanço por país é anual e ignora o
+período, o que a tela informa.
+### 9.2 Decisões
+| Ponto | Decisão | Motivo |
+|---|---|---|
+| ICE em R$/t | R$/t = ICE (US¢/lb) × 22,0462 × PTAX | Fórmula do planejamento (P2), auditável |
+| Câmbio usado | PTAX do mesmo dia; sem cotação no dia, a última anterior. Em `5a` os dois lados são médias do mesmo mês | A média do período suavizaria o preço e esconderia a variação que o texto descreve |
+| Países e atributos | Brasil, Índia, Tailândia e China; produção e exportações, último ano comercial de cada país | Persona acompanha Índia, Tailândia e China; os dois atributos respondem "quanto produzem e quanto vendem". UE e EUA e os demais atributos existem na API e ficam fora por padrão |
+| Yahoo | Série diária do ICE; título do gráfico e selo dizem "fonte não oficial". Com o Yahoo fora do ar, a tela usa a série mensal do FMI via FRED e avisa | Mantém a tela útil sem esconder a natureza da fonte |
+| Hipótese | `ice` e `cambio` da URL alimentam o KPI "Açúcar em reais no cenário"; o que faltar vem do último dado observado | O selo de cenário já aparece na raiz |
+| Painel de leitura | Texto descritivo gerado no front, com data e fonte e sem verbo causal | Regras R11 e R15 dependem do PR #55 |
