@@ -57,6 +57,13 @@ describe("acessibilidade com axe-core", () => {
     await screen.findByText("55,7 t/ha");
     expect(await violacoes(container)).toEqual([]);
   });
+  it("/mercado com os gráficos carregados não tem violações", async () => {
+    vi.stubGlobal("fetch", vi.fn(respostaDeApi));
+    const { container } = renderizar("/mercado?periodo=5a&cambio=5.5&ice=20");
+    await screen.findByText("Câmbio: dólar PTAX (venda)");
+    expect((await screen.findAllByText("Ver como tabela")).length).toBeGreaterThanOrEqual(4);
+    expect(await violacoes(container)).toEqual([]);
+  });
   it.each(["/municipios?ano=2021&ordem=nome", "/uf/PB?meta=65&ano=abc", "/mercado", "/metodologia"])(
     "%s não tem violações",
     async (url) => {

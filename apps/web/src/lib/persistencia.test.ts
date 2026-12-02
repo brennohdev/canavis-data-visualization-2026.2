@@ -15,6 +15,7 @@ const VALOR: Record<ChaveBusca, Busca[ChaveBusca]> = {
   ordem: "nome",
   pagina: 3,
   uf: "PB",
+  periodo: "5a",
 };
 type Linha = [ChaveBusca, Rota, Rota, "persiste" | "reinicia"];
 const MATRIZ: Linha[] = [
@@ -99,6 +100,11 @@ const MATRIZ: Linha[] = [
   ["pagina", "municipios", "cenarios", "reinicia"],
   ["pagina", "municipios", "mercado", "reinicia"],
   ["pagina", "municipios", "metodologia", "reinicia"],
+  ["periodo", "mercado", "mercado", "persiste"],
+  ["periodo", "mercado", "cenarios", "reinicia"],
+  ["periodo", "mercado", "uf", "reinicia"],
+  ["periodo", "mercado", "metodologia", "reinicia"],
+  ["periodo", "uf", "mercado", "reinicia"],
   ["uf", "uf", "cenarios", "persiste"],
   ["uf", "uf", "prioridades", "persiste"],
   ["uf", "cenarios", "prioridades", "persiste"],

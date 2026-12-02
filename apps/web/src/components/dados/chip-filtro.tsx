@@ -8,7 +8,7 @@ export interface ChipFiltroProps {
 
 export function ChipFiltro({ nome, valor, onRemover }: ChipFiltroProps) {
   return (
-    <li className="flex items-center gap-1 rounded-(--radius-card) border border-eixo bg-superficie px-2 text-sm">
+    <li className="flex items-center gap-1 rounded-full border border-borda-suave bg-marca-clara py-0.5 pr-1.5 pl-3 text-sm text-texto">
       <span>
         {nome}: {valor}
       </span>

@@ -11,11 +11,13 @@ export const TIERS = {
 export const INDS = ["produtividade", "participacao", "mix"] as const;
 export const JANELAS = [5, 10, 21] as const;
 export const ORDENS = ["area", "participacao", "nome"] as const;
+export const PERIODOS = ["3m", "12m", "5a"] as const;
 export type Ref = (typeof REFS)[number];
 export type TierSlug = keyof typeof TIERS;
 export type Ind = (typeof INDS)[number];
 export type Janela = (typeof JANELAS)[number];
 export type Ordem = (typeof ORDENS)[number];
+export type Periodo = (typeof PERIODOS)[number];
 export type Busca = {
   ano: number;
   ref: Ref;
@@ -30,6 +32,7 @@ export type Busca = {
   ordem: Ordem;
   pagina: number;
   uf?: string;
+  periodo: Periodo;
 };
 export type ChaveBusca = keyof Busca;
 export const CHAVES: readonly ChaveBusca[] = [
@@ -46,6 +49,7 @@ export const CHAVES: readonly ChaveBusca[] = [
   "ordem",
   "pagina",
   "uf",
+  "periodo",
 ];
 export const PADROES: Partial<Busca> = {
   ano: ANO_PADRAO,
@@ -55,6 +59,7 @@ export const PADROES: Partial<Busca> = {
   area_min: 0,
   ordem: "area",
   pagina: 1,
+  periodo: "12m",
 };
 function daLista<T extends string | number>(valores: readonly T[]) {
   return z.custom<T>((v) => (valores as readonly unknown[]).includes(v));
@@ -82,6 +87,7 @@ export const VALIDADORES: { [K in ChaveBusca]-?: z.ZodType<NonNullable<Busca[K]>
   ordem: daLista(ORDENS),
   pagina: inteiro(1),
   uf: z.string().regex(/^[A-Z]{2}$/),
+  periodo: daLista(PERIODOS),
 };
 export const ESQUEMAS = {
   ano: VALIDADORES.ano.catch(ANO_PADRAO),
@@ -97,6 +103,7 @@ export const ESQUEMAS = {
   ordem: VALIDADORES.ordem.catch("area"),
   pagina: VALIDADORES.pagina.catch(1),
   uf: VALIDADORES.uf.optional().catch(undefined),
+  periodo: VALIDADORES.periodo.catch("12m"),
 };
 export const ROTAS = [
   "panorama",
@@ -117,7 +124,7 @@ export const ESCOPO = {
   municipio: ["ano", "ref", "tier", "ind", "janela"],
   municipios: ["ano", "ref", "tier", "ind", "janela", "micro", "area_min", "ordem", "pagina"],
   cenarios: ["uf", "ano", "ref", "tier", "janela", "meta", "cambio", "ice"],
-  mercado: ["cambio", "ice"],
+  mercado: ["periodo", "cambio", "ice"],
   prioridades: ["uf", "ano"],
   metodologia: [],
 } as const satisfies Record<Rota, readonly ChaveBusca[]>;
@@ -128,7 +135,7 @@ export const VISIVEIS = {
   municipio: ["ano"],
   municipios: ["ano", "area_min", "ordem"],
   cenarios: ["uf", "ano", "ref", "janela", "meta", "cambio", "ice"],
-  mercado: ["cambio", "ice"],
+  mercado: ["periodo", "cambio", "ice"],
   prioridades: ["ano", "uf"],
   metodologia: [],
 } as const satisfies Record<Rota, readonly ChaveBusca[]>;

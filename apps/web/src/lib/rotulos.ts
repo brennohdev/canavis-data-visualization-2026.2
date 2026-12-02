@@ -15,6 +15,7 @@ export const ROTULO_FILTRO: Record<ChaveBusca, string> = {
   ordem: "Ordem",
   pagina: "Página",
   uf: "UF",
+  periodo: "Período",
 };
 
 export const TEXTO_REF: Record<string, string> = {
@@ -35,6 +36,11 @@ export const TEXTO_ORDEM: Record<string, string> = {
   nome: "Nome",
 };
 
+export const TEXTO_PERIODO: Record<string, string> = {
+  "3m": "3 meses",
+  "12m": "12 meses",
+  "5a": "5 anos",
+};
 export const TEXTO_TIER: Record<string, string> = TIERS;
 
 export function textoDoFiltro(chave: ChaveBusca, valor: string | number): string {
@@ -48,6 +54,8 @@ export function textoDoFiltro(chave: ChaveBusca, valor: string | number): string
       return TEXTO_IND[texto] ?? texto;
     case "ordem":
       return TEXTO_ORDEM[texto] ?? texto;
+    case "periodo":
+      return TEXTO_PERIODO[texto] ?? texto;
     case "janela":
       return `${texto} anos`;
     case "meta":

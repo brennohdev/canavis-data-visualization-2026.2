@@ -14,7 +14,12 @@ export type LinkRotaProps = (
   | { destino: "mercado" }
   | { destino: "prioridades" }
   | { destino: "metodologia" }
-) & { tamanho?: "base" | "pequeno"; children: ReactNode };
+) & {
+  tamanho?: "base" | "pequeno";
+  variante?: "texto" | "navegacao" | "marca" | "contorno";
+  atual?: boolean;
+  children: ReactNode;
+};
 
 function caminhoDe(props: LinkRotaProps): string {
   switch (props.destino) {
@@ -41,6 +46,9 @@ export function LinkRota(props: LinkRotaProps) {
       search={herdada}
       hash={ancora}
       tamanho={props.tamanho}
+      variante={props.variante}
+      atual={props.atual}
+      activeOptions={{ exact: true, includeSearch: false }}
     >
       {props.children}
     </LinkTexto>

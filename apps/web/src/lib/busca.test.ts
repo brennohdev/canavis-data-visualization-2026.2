@@ -26,6 +26,7 @@ const NAO_PADRAO: Record<ChaveBusca, string> = {
   ordem: "nome",
   pagina: "3",
   uf: "PB",
+  periodo: "5a",
 };
 const INVALIDO: Record<ChaveBusca, string> = {
   ano: "abc",
@@ -41,6 +42,7 @@ const INVALIDO: Record<ChaveBusca, string> = {
   ordem: "q",
   pagina: "0",
   uf: "pb",
+  periodo: "9x",
 };
 const CAMINHOS: Record<Rota, string> = {
   panorama: "/",
@@ -60,10 +62,10 @@ function ultimaBusca(router: ReturnType<typeof criarRouter>) {
   return router.state.matches[router.state.matches.length - 1]?.search;
 }
 describe("ida e volta da busca", () => {
-  it("cobre os 13 parâmetros em alguma rota", () => {
+  it("cobre os 14 parâmetros em alguma rota", () => {
     const cobertos = new Set(ROTAS.flatMap((rota) => ESCOPO[rota] as readonly ChaveBusca[]));
     expect([...cobertos].sort()).toEqual([...CHAVES].sort());
-    expect(CHAVES).toHaveLength(13);
+    expect(CHAVES).toHaveLength(14);
   });
   it.each(ROTAS)("parse, serialize, parse devolve o mesmo objeto em %s", (rota) => {
     const original = validarBusca(rota, escopoComValor(rota, NAO_PADRAO));

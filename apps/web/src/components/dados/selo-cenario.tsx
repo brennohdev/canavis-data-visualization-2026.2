@@ -1,4 +1,5 @@
 import { Botao } from "@/components/ui/botao";
+import { Faixa } from "@/components/ui/faixa";
 import { textoDoFiltro } from "@/lib/rotulos";
 
 export interface SeloCenarioProps {
@@ -15,14 +16,16 @@ export function SeloCenario({ meta, cambio, ice, onVoltar }: SeloCenarioProps) {
     ice === undefined ? null : `ICE ${textoDoFiltro("ice", ice)}`,
   ].filter((parte) => parte !== null);
   return (
-    <div
-      data-cenario="ativo"
-      className="mx-auto flex max-w-3xl items-center gap-3 rounded-(--radius-card) bg-superficie p-3 text-sm"
-    >
-      <span className="font-semibold">Cenário: {partes.join(", ")}</span>
-      <Botao variante="discreto" onClick={onVoltar}>
-        voltar ao realizado
-      </Botao>
-    </div>
+    <Faixa>
+      <div
+        data-cenario="ativo"
+        className="flex w-fit items-center gap-3 rounded-controle bg-superficie px-4 py-2 text-sm"
+      >
+        <span className="font-semibold">Cenário: {partes.join(", ")}</span>
+        <Botao variante="discreto" onClick={onVoltar}>
+          voltar ao realizado
+        </Botao>
+      </div>
+    </Faixa>
   );
 }

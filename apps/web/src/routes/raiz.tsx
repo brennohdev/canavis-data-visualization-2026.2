@@ -1,7 +1,9 @@
 import { Outlet, useRouterState } from "@tanstack/react-router";
 import { AvisoAjuste } from "@/components/dados/aviso-ajuste";
 import { BarraFiltros } from "@/components/dados/barra-filtros";
-import { NavegacaoPrincipal } from "@/components/dados/navegacao-principal";
+import { CabecalhoSite } from "@/components/dados/cabecalho-site";
+import { RodapeSite } from "@/components/dados/rodape-site";
+import { Casca } from "@/components/ui/casca";
 import { SeloCenario } from "@/components/dados/selo-cenario";
 import { avisosDeBusca } from "@/lib/busca-url";
 import { useAtualizarBusca, useBuscaAtual, useRotaAtual } from "@/lib/navegacao";
@@ -14,12 +16,8 @@ export function Raiz() {
   const emCenario =
     busca.meta !== undefined || busca.cambio !== undefined || busca.ice !== undefined;
   return (
-    <>
-      <header>
-        <NavegacaoPrincipal />
-      </header>
+    <Casca cabecalho={<CabecalhoSite><BarraFiltros /></CabecalhoSite>} rodape={<RodapeSite />}>
       <AvisoAjuste avisos={avisosDeBusca(bruto, rota)} />
-      <BarraFiltros />
       {emCenario && (
         <SeloCenario
           meta={busca.meta}
@@ -36,6 +34,6 @@ export function Raiz() {
         />
       )}
       <Outlet />
-    </>
+    </Casca>
   );
 }
