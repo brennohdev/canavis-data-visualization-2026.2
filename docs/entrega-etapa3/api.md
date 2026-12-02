@@ -15,6 +15,7 @@ O contrato está em `apps/api/openapi.json`; a documentação interativa fica em
 | `/municipios` | `uf?`, `ano?`, `ordenar?`, `ordem?`, `micro?` | municípios, cobertura por situação. `micro` (código de 5 dígitos) filtra por microrregião, recalcula a cobertura e cada item traz `microrregiao`; microrregião desconhecida devolve 404 |
 | `/insights` | `territorio?`, `ano?`, `ref?`, `meta?`, `mercado?` | textos, evidências e limitações por regra |
 | `/prioridades` | `uf?`, `ano?`, `n?`, `mercado?` | até três achados do recorte ou recusa por cobertura |
+| `/cenarios/simular` | `uf?`, `ano?`, `ref?`, `meta?`, `cambio?`, `ice?` | base e dois alternativos para a meta (P1) e para o açúcar em reais (P2), cenário ativo, série da janela e leitura com evidências e limitações |
 | `/metodologia` | nenhum | parâmetros e indicadores do catálogo, com limitações |
 | `/uf/{sigla}/producao` | `ano?` | produção da UF (rota da #28) |
 
@@ -41,6 +42,40 @@ Paraíba. Os limiares e os casos-limite estão na [Tabela 3.3](tabela-3.3-regras
 curl 'http://localhost:7860/api/v1/insights?territorio=uf:25&ano=2023&ref=grupo&meta=75'
 curl 'http://localhost:7860/api/v1/prioridades?uf=PB&ano=2023&n=3'
 ```
+
+## Cenários
+`GET /api/v1/cenarios/simular` não projeta produtividade (ADR 0020). Os parâmetros são hipóteses.
+Sem `meta`, `cambio` e `ice`, devolve só a base e os dois alternativos.
+
+| Parâmetro | Faixa | Observação |
+|---|---|---|
+| `uf` | sigla, padrão `PB` | 404 se desconhecida; 422 se a UF não tem grupo de escala |
+| `ano` | 1900 a 2100, padrão o último da PAM | 404 se a UF não tem produção no ano |
+| `ref` | `grupo` (padrão) ou `selecao` | define a referência da meta base. O alternativo 1 é a outra referência |
+| `meta` | 40 a 100 t/ha | cria o cenário `ativo` de P1 |
+| `cambio` | 2 a 10 R$/US$ | cria o cenário `ativo` de P2. Sem `ice`, usa o ICE da base |
+| `ice` | 5 a 60 US¢/lb | cria o cenário `ativo` de P2. Sem `cambio`, usa a PTAX da base |
+
+Fora da faixa, a API responde 422 com «informe de X a Y». Os limites moram em
+`dominio/cenarios.py` e são validados no caso de uso `SimularCenarios`. O front repete os mesmos
+valores em `lib/busca.ts` (`LIMITES_META`, `LIMITES_CAMBIO`, `LIMITES_ICE`) e um teste compara os dois.
+
+Cenários de P1: **base** (média ponderada do grupo de escala), **alt1** (média ponderada das UFs
+com dados, com aviso quando uma UF passa de 50% da produção), **alt2** (máximo da própria série
+nos 11 anos até `ano`) e **ativo** (meta informada). Cada um traz distância à produtividade,
+anos da janela em que a meta foi atingida e a leitura da regra R17.
+
+Cenários de P2: **base** (último dia com ICE e PTAX em comum, variação em cerca de 90 dias),
+**alt1** (câmbio +10%), **alt2** (ICE −15%) e **ativo**. R$/t = ICE (US¢/lb) × 22,0462 × câmbio.
+Todo texto vem da regra R18 e inclui "não é previsão". Sem dados de mercado, `precos` vem vazio e
+`data_preco` nulo; as metas continuam.
+
+`leitura` reúne os textos do cenário em foco (o ativo, se houver; senão a base).
+
+```bash
+curl 'http://localhost:7860/api/v1/cenarios/simular?uf=PB&ano=2023&meta=70&cambio=6.2&ice=15'
+```
+A Tabela 3.2 é gerada por `python scripts/gerar_tabela_32.py` (ver [tabela-3.2-cenarios.md](tabela-3.2-cenarios.md)).
 
 ## Regenerar o contrato
 

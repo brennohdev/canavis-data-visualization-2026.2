@@ -146,7 +146,7 @@ Parâmetros propostos (3, dois obrigatórios para a demo):
 - **P3 Referência de comparação** (já existente da Etapa 2: seleção, grupo, participação) — mantém a continuidade da trajetória e mostra que a leitura muda sem mexer no dado.
 - Janela de leitura da tendência (5, 10, 21 anos) é filtro, não cenário, mas aparece no teste da inversão de regime.
 
-**Tabela 3.2 (rascunho; valores marcados "a calcular" serão gerados por Task 11):**
+**Tabela 3.2 (rascunho; os valores "a calcular" foram gerados pela Task 11 em [`tabela-3.2-cenarios.md`](tabela-3.2-cenarios.md), com `python scripts/gerar_tabela_32.py`):**
 
 | Cenário | Valor do parâmetro | O que muda | Leitura e implicação para a persona |
 |---|---|---|---|
