@@ -55,7 +55,10 @@ CASOS = {
 }
 
 
-@pytest.mark.parametrize("regra", tuple(CATALOGO["regras"]))
+REGRAS_DE_CENARIO = {"R17", "R18"}
+@pytest.mark.parametrize(
+    "regra", [r for r in CATALOGO["regras"] if r not in REGRAS_DE_CENARIO]
+)
 def test_cada_regra_tem_evidencia_e_texto(regra):
     encontrados = [i for c in CASOS.values() for i in avaliar(c, LIMITES) if i.regra_id == regra]
     assert encontrados

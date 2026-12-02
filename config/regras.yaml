@@ -16,6 +16,7 @@ limiares:
   atraso_dias_uteis: 5
   variacao_paises: 10
   area_min_ha: 100
+  dominancia_pct: 50
 regras:
   R01:
     funcao: Descrever
@@ -108,3 +109,18 @@ regras:
     modelo: A série até {ano} tem um ponto candidato a mudança de regime em {candidato}.
     caso_limite: Evidência exploratória, sem confirmação estatística. Não projeta a análise do arquivo
       para recortes históricos.
+  R17:
+    funcao: Destacar
+    condicao: Meta de cenário (P1) informada ou derivada de uma referência
+    modelo: Com a meta de {m} t/ha ({referência}), faltaram {d} t/ha ({p}% da meta) para {território} em {ano}.
+    caso_limite: 'Informa em quantos anos da janela a meta foi atingida. Meta acima de qualquer valor
+      observado cita o máximo e o ano; meta igual ao pico avisa que é um ano isolado; meta abaixo do
+      realizado é piso de manutenção; referência dominada por uma UF (50% ou mais da produção) avisa.'
+  R18:
+    funcao: Destacar
+    condicao: Preço do açúcar em reais (P2) a partir de ICE e câmbio
+    modelo: ICE de {i} US¢/lb e câmbio de R$ {c} por dólar equivalem a R$ {r}/t, {v}% frente à base. É uma
+      conversão aritmética, não é previsão.
+    caso_limite: 'A ressalva "não é previsão" está sempre no texto. Variação de 10% ou mais em relação
+      à base acrescenta que serve de pergunta para o comercial, nunca de recomendação de mix. Sem base,
+      mostra a variação de cerca de 90 dias quando existe.'
