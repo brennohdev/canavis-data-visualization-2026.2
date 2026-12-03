@@ -1,6 +1,7 @@
-import { keepPreviousData, useQuery, useQueryClient, type Query } from "@tanstack/react-query";
+import { keepPreviousData, useQueries, useQuery, useQueryClient, type Query } from "@tanstack/react-query";
 import {
   buscarInsights,
+  buscarMalha,
   buscarMetodologia,
   buscarSugestaoMunicipios,
   buscarSugestaoPanorama,
@@ -36,11 +37,13 @@ export function useRanking(
   indicador: Esquemas["IndicadorRanking"],
   ano: number,
   uf?: string,
+  habilitado = true,
 ) {
   return useQuery<RankingResposta>({
     queryKey: ["ranking", nivel, indicador, ano, uf],
     queryFn: () => buscarRanking(nivel, indicador, ano, uf),
     retry: false,
+    enabled: habilitado,
   });
 }
 export function useTerritorios(nivel: Esquemas["Nivel"], uf?: string) {
@@ -49,6 +52,28 @@ export function useTerritorios(nivel: Esquemas["Nivel"], uf?: string) {
     queryFn: () => buscarTerritorios(nivel, uf),
     retry: false,
     staleTime: Infinity,
+  });
+}
+export function useMalha(nivel: Esquemas["Nivel"], uf?: string) {
+  return useQuery({
+    queryKey: ["malha", nivel, uf],
+    queryFn: () => buscarMalha(nivel, uf),
+    retry: false,
+    staleTime: Infinity,
+  });
+}
+export function useSeries(
+  territorios: readonly string[],
+  indicador: Esquemas["IndicadorSerie"],
+  habilitado = true,
+) {
+  return useQueries({
+    queries: territorios.map((territorio) => ({
+      queryKey: ["serie", territorio, indicador],
+      queryFn: () => buscarSerie(territorio, indicador),
+      retry: false,
+      enabled: habilitado,
+    })),
   });
 }
 export function useInsights(territorio: string, ano: number, ref: string) {
