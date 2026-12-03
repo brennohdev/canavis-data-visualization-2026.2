@@ -18,6 +18,10 @@ export type PanoramaResposta = Esquemas["PanoramaResposta"];
 export type SerieIndicadorResposta = Esquemas["SerieIndicadorResposta"];
 export type RankingResposta = Esquemas["RankingResposta"];
 export type MixResposta = Esquemas["MixResposta"];
+export type TendenciasResposta = Esquemas["TendenciasResposta"];
+export type TendenciaTerritorio = Esquemas["TendenciaTerritorioResposta"];
+export type SensibilidadeMixResposta = Esquemas["SensibilidadeMixResposta"];
+export type LeituraSensibilidade = Esquemas["LeituraSensibilidadeResposta"];
 export type MunicipiosResposta = Esquemas["MunicipiosResposta"];
 export type SugestaoResposta = Esquemas["SugestaoResposta"];
 export type SugestaoFiltro = NonNullable<SugestaoResposta["sugestao"]>;
@@ -67,6 +71,18 @@ export function buscarSerie(
 ): Promise<SerieIndicadorResposta> {
   const params = new URLSearchParams({ territorio, indicador });
   return pedir<SerieIndicadorResposta>(`/api/v1/indicadores/serie?${params}`);
+}
+export function buscarTendencias(
+  nivel: Esquemas["Nivel"],
+  uf: string,
+  janela: number,
+): Promise<TendenciasResposta> {
+  const params = new URLSearchParams({ nivel, uf, janela: String(janela) });
+  return pedir<TendenciasResposta>(`/api/v1/indicadores/tendencias?${params}`);
+}
+export function buscarSensibilidadeMix(uf: string): Promise<SensibilidadeMixResposta> {
+  const params = new URLSearchParams({ uf });
+  return pedir<SensibilidadeMixResposta>(`/api/v1/indicadores/sensibilidade-mix?${params}`);
 }
 export function buscarRanking(
   nivel: Esquemas["Nivel"],

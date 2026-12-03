@@ -102,7 +102,9 @@ describe("Mapa, inclinação e quadros na Paraíba", () => {
     const quadros = await grafico(/ganham ou perdem de forma consistente/);
     await waitFor(() => expect(quadros.getByRole("row", { name: /Sapé/ })).toBeInTheDocument());
     expect(quadros.getByRole("columnheader", { name: "Tendência dos últimos 5 anos" })).toBeInTheDocument();
-    expect(quadros.getByRole("row", { name: /Sapé/ })).toHaveTextContent("■ estável");
+    expect(quadros.getByRole("row", { name: /Sapé/ })).toHaveTextContent("▲ sobe");
+    expect(quadros.getByRole("row", { name: /Curimataú/ })).toHaveTextContent("■ estável");
+    expect(quadros.getByRole("row", { name: /Esperança/ })).toHaveTextContent("sem estimativa");
     fireEvent.click(quadros.getByRole("button", { name: "Abrir Sapé" }));
     await waitFor(() => expect(router.history.location.pathname).toBe("/microrregiao/25021"));
   });

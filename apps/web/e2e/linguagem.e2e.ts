@@ -6,6 +6,9 @@ const { padroes } = JSON.parse(
   readFileSync(path.resolve(import.meta.dirname, "../../../config/termos-proibidos.json"), "utf-8"),
 ) as { padroes: { id: string; padrao: string; ignorar_caixa: boolean }[] };
 
+const ROTA_COM_NOME_TECNICO = "/metodologia";
+const SELETOR_NOME_TECNICO = "[data-nome-tecnico]";
+
 const TELAS = [
   "/",
   "/?tier=pequena",
@@ -31,18 +34,24 @@ for (const caminho of TELAS) {
     await page.goto(caminho);
     await expect(page.locator("h1")).toBeVisible();
     await page.waitForLoadState("networkidle");
-    const textos = await page.evaluate(() => {
+    const isentar = caminho === ROTA_COM_NOME_TECNICO;
+    const nomesTecnicos = await page.locator(SELETOR_NOME_TECNICO).count();
+    if (isentar) expect(nomesTecnicos).toBeGreaterThan(0);
+    else expect(nomesTecnicos).toBe(0);
+    const textos = await page.evaluate(({ isentar, seletor }) => {
       for (const detalhe of Array.from(document.querySelectorAll("details"))) detalhe.open = true;
       const atributos = ["aria-label", "title", "alt", "placeholder"];
-      const achados = [document.body.textContent ?? ""];
-      for (const elemento of Array.from(document.body.querySelectorAll("*"))) {
+      const corpo = document.body.cloneNode(true) as HTMLElement;
+      if (isentar) for (const nome of Array.from(corpo.querySelectorAll(seletor))) nome.remove();
+      const achados = [corpo.textContent ?? ""];
+      for (const elemento of Array.from(corpo.querySelectorAll("*"))) {
         for (const atributo of atributos) {
           const valor = elemento.getAttribute(atributo);
           if (valor !== null) achados.push(valor);
         }
       }
       return achados;
-    });
+    }, { isentar, seletor: SELETOR_NOME_TECNICO });
     const achados = padroes.flatMap(({ id, padrao, ignorar_caixa }) => {
       const regex = new RegExp(padrao, ignorar_caixa ? "i" : "");
       return textos.flatMap((texto) => {

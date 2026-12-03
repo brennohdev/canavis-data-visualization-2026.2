@@ -3,6 +3,7 @@ import { Card } from "@/components/ui/card";
 import { ListaFila } from "@/components/ui/fila";
 import { ListaDescricao } from "@/components/ui/lista-descricao";
 import { LinkTexto } from "@/components/ui/link-texto";
+import { NomeTecnico } from "@/components/ui/nome-tecnico";
 import { Texto } from "@/components/ui/texto";
 import { Titulo } from "@/components/ui/titulo";
 import type { MetodologiaResposta } from "@/lib/api";
@@ -211,6 +212,7 @@ export function CartaoLimitacao({ limitacao }: { limitacao: Limitacao }) {
     <Card id={limitacao.id} espaco="compacto" data-limitacao={limitacao.id}>
       <Titulo nivel={3}>{limitacao.titulo}</Titulo>
       <Texto>{limitacao.texto}</Texto>
+      {limitacao.nome_tecnico != null && <NomeTecnico nome={limitacao.nome_tecnico} />}
     </Card>
   );
 }
@@ -223,6 +225,7 @@ export function FichaIndicador({ indicador, nomeDaFonte }: FichaIndicadorProps) 
     <Card id={indicador.id} espaco="compacto" data-indicador={indicador.id}>
       <Titulo nivel={3}>{indicador.nome}</Titulo>
       <Texto>{indicador.definicao}</Texto>
+      {indicador.nome_tecnico != null && <NomeTecnico nome={indicador.nome_tecnico} />}
       <ListaDescricao
         itens={[
           {

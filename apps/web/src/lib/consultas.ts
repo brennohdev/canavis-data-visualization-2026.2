@@ -12,7 +12,9 @@ import {
   buscarMunicipios,
   buscarPanorama,
   buscarRanking,
+  buscarSensibilidadeMix,
   buscarSerie,
+  buscarTendencias,
   buscarTerritorios,
   type RankingResposta,
 } from "@/lib/api";
@@ -30,6 +32,28 @@ export function useSerie(territorio: string, indicador: Esquemas["IndicadorSerie
     queryKey: ["serie", territorio, indicador],
     queryFn: () => buscarSerie(territorio, indicador),
     retry: false,
+  });
+}
+export function useTendencias(
+  nivel: Esquemas["Nivel"],
+  uf: string,
+  janela: number,
+  habilitado = true,
+) {
+  return useQuery({
+    queryKey: ["tendencias", nivel, uf, janela],
+    queryFn: () => buscarTendencias(nivel, uf, janela),
+    retry: false,
+    enabled: habilitado,
+  });
+}
+export function useSensibilidadeMix(uf: string, habilitado = true) {
+  return useQuery({
+    queryKey: ["sensibilidade-mix", uf],
+    queryFn: () => buscarSensibilidadeMix(uf),
+    retry: false,
+    enabled: habilitado,
+    staleTime: Infinity,
   });
 }
 export function useRanking(
