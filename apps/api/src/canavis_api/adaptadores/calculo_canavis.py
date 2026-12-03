@@ -1,7 +1,14 @@
-import pandas as pd
+from datetime import date
 
-from canavis.domain import cobertura, indicators, tendencia
-from canavis_api.dominio.indicadores import Tendencia
+import pandas as pd
+from canavis.domain import cobertura, indicators, sensibilidade, tendencia
+
+from canavis_api.dominio.indicadores import (
+    CalculoSensibilidade,
+    LeituraSensibilidade,
+    PontoDaFaixa,
+    Tendencia,
+)
 
 
 def _numero(valor) -> float | None:
@@ -13,6 +20,38 @@ def _numero(valor) -> float | None:
 def _inteiro(valor) -> int | None:
     numero = _numero(valor)
     return None if numero is None else int(numero)
+
+
+def _serie_diaria(pontos: list[tuple[date, float]]) -> pd.Series:
+    return pd.Series(
+        [valor for _, valor in pontos], index=pd.DatetimeIndex([dia for dia, _ in pontos])
+    )
+
+
+def _leitura(item: dict) -> LeituraSensibilidade:
+    if item["status"] != "ok":
+        return LeituraSensibilidade(
+            base=item["base"],
+            janela_preco=item["janela_preco"],
+            status=item["status"],
+            n=int(item["n"]),
+        )
+    return LeituraSensibilidade(
+        base=item["base"],
+        janela_preco=item["janela_preco"],
+        status="ok",
+        n=int(item["n"]),
+        rho=float(item["rho"]),
+        rho_ic95_inferior=float(item["rho_ic95"][0]),
+        rho_ic95_superior=float(item["rho_ic95"][1]),
+        inclinacao=float(item["inclinacao"]),
+        inclinacao_ic95_inferior=float(item["inclinacao_ic95"][0]),
+        inclinacao_ic95_superior=float(item["inclinacao_ic95"][1]),
+        passo_do_preco=float(item["passo_do_preco"]),
+        p_permutacao=float(item["p_permutacao"]),
+        p_ajustado=float(item["p_ajustado"]),
+        leitura=item["leitura"],
+    )
 
 
 class CalculoCanavis:
@@ -86,6 +125,29 @@ class CalculoCanavis:
                 ano_final=_inteiro(item["ano_final"]),
                 classe=item["classe"],
                 status=item["status"],
+                inclinacao_robusta_t_ha_ano=_numero(item["inclinacao_robusta_t_ha_ano"]),
+                robusta_concorda=item["robusta_concorda"],
             )
             for (janela, sem_ultimo), item in resultado.items()
+        )
+
+    def sensibilidade_share_preco(
+        self,
+        shares: dict[int, float],
+        preco_usd_kg: list[tuple[date, float]],
+        cambio_brl_usd: list[tuple[date, float]],
+    ) -> CalculoSensibilidade:
+        resultado = sensibilidade.sensibilidade_share_preco(
+            shares, _serie_diaria(preco_usd_kg), _serie_diaria(cambio_brl_usd)
+        )
+        safras = tuple(
+            (int(linha.ano), float(linha.share), float(linha.preco))
+            for linha in resultado["safras"].itertuples()
+        )
+        faixa = tuple(
+            PontoDaFaixa(item["x"], item["central"], item["inferior"], item["superior"])
+            for item in resultado["faixa"]
+        )
+        return CalculoSensibilidade(
+            safras, tuple(_leitura(item) for item in resultado["leituras"]), faixa
         )

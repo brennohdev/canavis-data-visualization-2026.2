@@ -18,7 +18,9 @@ from canavis_api.aplicacao.consultar_municipios import ConsultarMunicipios
 from canavis_api.aplicacao.consultar_paises import ConsultarPaises
 from canavis_api.aplicacao.consultar_panorama import ConsultarPanorama
 from canavis_api.aplicacao.consultar_ranking import ConsultarRanking
+from canavis_api.aplicacao.consultar_sensibilidade_mix import ConsultarSensibilidadeMix
 from canavis_api.aplicacao.consultar_serie import ConsultarSerie
+from canavis_api.aplicacao.consultar_tendencias import ConsultarTendencias
 from canavis_api.aplicacao.consultar_territorios import ConsultarTerritorios
 from canavis_api.aplicacao.producao_uf import ConsultarProducaoUF
 from canavis_api.aplicacao.sugerir_afrouxamento import SugerirAfrouxamento
@@ -87,6 +89,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             ConsultarSerie(indicadores, calculo),
             ConsultarRanking(indicadores, calculo, regras.minimo_produtores),
             ConsultarMix(indicadores, calculo),
+            ConsultarTendencias(indicadores, calculo),
+            ConsultarSensibilidadeMix(indicadores, calculo, mercado),
         ),
         MunicipiosControlador(municipios),
         FiltrosControlador(SugerirAfrouxamento(municipios, indicadores, insights)),

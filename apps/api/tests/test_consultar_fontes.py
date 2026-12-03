@@ -81,7 +81,7 @@ def test_fontes_gold_com_defasagem_e_rotulo():
         3,
     )
     assert fontes["pam"].rotulo_ultimo is None
-    assert fontes["conab"].rotulo_ultimo == "previsão" and fontes["conab"].defasagem_anos == 0
+    assert fontes["conab"].rotulo_ultimo == "estimativa" and fontes["conab"].defasagem_anos == 0
     assert fontes["vazia"].ultimo_ano is None and fontes["vazia"].defasagem_anos is None
     assert fontes["vazia"].status == "ausente"
 

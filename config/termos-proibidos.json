@@ -5,6 +5,7 @@
     {"id": "codigo-de-regra", "padrao": "\\bR\\d{2}\\b", "ignorar_caixa": false},
     {"id": "camadas-de-dados", "padrao": "\\b(snapshot|gold|silver|bronze)\\b", "ignorar_caixa": true},
     {"id": "estatistica-interna", "padrao": "\\b(FDR|supF|OLS|iid|Chow)\\b|p_adj|p ajustado|p nominal|p-valor", "ignorar_caixa": false},
+    {"id": "intervalo-de-confianca", "padrao": "intervalo de confian[cç]a|confian[cç]a de 9[05] ?%|intervalo de 9[05] ?%|\\bIC ?9[05]", "ignorar_caixa": true},
     {"id": "sigla-de-intervalo", "padrao": "\\bIC\\b", "ignorar_caixa": false},
     {"id": "termo-de-engenharia", "padrao": "\\b(gate|Task|tier|API|JSON|backend|frontend|deploy|fallback|insights?)\\b", "ignorar_caixa": false},
     {"id": "rotulo-de-grupo-sem-acento", "padrao": "media escala|grande escala industrial|pequena/marginal|grupo de escala", "ignorar_caixa": true},
@@ -15,6 +16,7 @@
     {"id": "etapa-do-projeto", "padrao": "\\bEtapa \\d", "ignorar_caixa": false},
     {"id": "revisao-pendente", "padrao": "precisa de revis[aã]o|revis[aã]o do time|a confirmar pelo time", "ignorar_caixa": true},
     {"id": "afirmacao-de-quebra", "padrao": "quebra estrutural|mudan[cç]a de regime|ponto candidato|quebra confirmada", "ignorar_caixa": true},
+    {"id": "metodo-estatistico", "padrao": "Theil|Spearman|bootstrap|reamostragem|permuta[cç][aã]o|\\bHolm\\b|correla[cç][aã]o de postos", "ignorar_caixa": true},
     {"id": "anglicismo", "padrao": "\\b(KPI|dashboard|benchmark\\w*|tooltip|share|Pink Sheet|Commitments of Traders|Commodity Markets)\\b", "ignorar_caixa": false}
   ]
 }

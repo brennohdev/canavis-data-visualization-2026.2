@@ -27,7 +27,7 @@ def test_fontes(cliente):
     assert fontes["ibge_pam_1612"]["ultimo_ano"] == 2023
     assert fontes["anp_vendas_etanol"]["ultimo_ano"] == 2024
     assert fontes["conab_cana"]["ultimo_ano"] == 2026
-    assert fontes["conab_cana"]["rotulo_ultimo"] == "previsão"
+    assert fontes["conab_cana"]["rotulo_ultimo"] == "estimativa"
     assert fontes["ibge_pam_1612"]["rotulo_ultimo"] is None
     assert isinstance(fontes["ibge_pam_1612"]["defasagem_anos"], int)
     assert fontes["ibge_pam_1612"]["tipo"] == "gold"
@@ -101,7 +101,7 @@ def test_metodologia_traz_limitacoes_gerais_e_fontes(cliente):
         "140 municípios com zero registrado e 1 com dado não divulgado"
         in (limitacoes["zero-registrado-x-nao-divulgado"]["texto"])
     )
-    assert all(set(i) == {"id", "titulo", "texto"} for i in corpo["limitacoes"])
+    assert all(set(i) == {"id", "titulo", "texto", "nome_tecnico"} for i in corpo["limitacoes"])
     assert "divisão exploratória" in limitacoes["quebra-nao-confirmada"]["texto"]
     fontes = {f["fonte_id"]: f for f in corpo["fontes"]}
     assert fontes["cepea_esalq"]["em_uso"] is False

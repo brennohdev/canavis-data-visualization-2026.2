@@ -157,7 +157,7 @@ indicadores:
     limitacoes:
       - Os fatores do CONSECANA usados na conversão para ATR são premissa, não foram confirmados em fonte pública.
       - Só vale para UFs.
-      - No último ano, a Conab informa previsão da safra, não o realizado.
+      - Em todas as safras, o número da Conab é estimativa, e a fonte não informa quais já são o realizado.
       - Etanol anidro e hidratado entram separados, cada um com o seu fator.
     paridade:
       pb_safra_2023_24: 27.54
@@ -182,7 +182,7 @@ indicadores:
     limitacoes:
       - Os fatores do CONSECANA usados na conversão para ATR são premissa, não foram confirmados em fonte pública.
       - Só vale para UFs.
-      - No último ano, a Conab informa previsão da safra, não o realizado.
+      - Em todas as safras, o número da Conab é estimativa, e a fonte não informa quais já são o realizado.
     paridade:
       pb_safra_2023_24: 72.46
   - id: nivel_suavizado
@@ -226,12 +226,13 @@ indicadores:
       - Fica vazia em 2003 e 2023.
   - id: tendencia_inclinacao_5a
     nome: Tendência da produtividade em 5 anos
+    nome_tecnico: Mínimos quadrados com intervalo de 95%
     definicao: >-
       Quanto a produtividade aumentou ou diminuiu por ano, em média, nos últimos 5 anos. É a
-      inclinação de uma reta ajustada aos dados, com intervalo de confiança de 95%.
+      inclinação de uma reta ajustada aos dados, com a margem de incerteza.
     formula: >-
       Reta ajustada à produtividade de cada ano (mínimos quadrados). O app só diz que sobe ou
-      cai quando o intervalo de confiança de 95% não inclui zero.
+      cai quando a margem de incerteza não inclui zero.
     unidade: t/ha por ano
     sentido: maior_melhor
     periodicidade: anual
@@ -245,20 +246,21 @@ indicadores:
       Se faltar algum ano ou valor, a tendência não é calculada, sem interpolar. Com menos de
       4 pontos, também não é calculada.
     limitacoes:
-      - O intervalo de confiança é aproximado. Ele supõe que as oscilações de um ano para o outro são independentes e do mesmo tamanho.
-      - Janela curta dá intervalo largo. Com 5 anos, o intervalo da Paraíba inclui zero, e não dá para afirmar se sobe ou cai.
+      - A margem de incerteza é aproximada. Ele supõe que as oscilações de um ano para o outro são independentes e do mesmo tamanho.
+      - Janela curta dá margem de incerteza larga. Com 5 anos, a margem da Paraíba inclui zero, e não dá para afirmar se sobe ou cai.
       - O último ano pesa muito na inclinação.
     paridade:
       pb_inclinacao: 1.808
       pb_ic95: [-1.29, 4.91]
   - id: tendencia_inclinacao_10a
     nome: Tendência da produtividade em 10 anos
+    nome_tecnico: Mínimos quadrados com intervalo de 95%
     definicao: >-
       Quanto a produtividade aumentou ou diminuiu por ano, em média, nos últimos 10 anos. É a
-      inclinação de uma reta ajustada aos dados, com intervalo de confiança de 95%.
+      inclinação de uma reta ajustada aos dados, com a margem de incerteza.
     formula: >-
       Reta ajustada à produtividade de cada ano (mínimos quadrados). O app só diz que sobe ou
-      cai quando o intervalo de confiança de 95% não inclui zero.
+      cai quando a margem de incerteza não inclui zero.
     unidade: t/ha por ano
     sentido: maior_melhor
     periodicidade: anual
@@ -271,19 +273,20 @@ indicadores:
     tratamento_ausencia: >-
       Se faltar algum ano ou valor, a tendência não é calculada, sem interpolar.
     limitacoes:
-      - O intervalo de confiança é aproximado. Ele supõe que as oscilações de um ano para o outro são independentes e do mesmo tamanho.
+      - A margem de incerteza é aproximada. Ele supõe que as oscilações de um ano para o outro são independentes e do mesmo tamanho.
       - O último ano pesa na inclinação.
     paridade:
       pb_inclinacao: 0.490
       pb_ic95: [-0.24, 1.22]
   - id: tendencia_inclinacao_21a
     nome: Tendência da produtividade em 21 anos
+    nome_tecnico: Mínimos quadrados com intervalo de 95%
     definicao: >-
       Quanto a produtividade aumentou ou diminuiu por ano, em média, na série completa de 2003
-      a 2023. É a inclinação de uma reta ajustada aos dados, com intervalo de confiança de 95%.
+      a 2023. É a inclinação de uma reta ajustada aos dados, com a margem de incerteza.
     formula: >-
       Reta ajustada à produtividade de cada ano (mínimos quadrados). O app só diz que sobe ou
-      cai quando o intervalo de confiança de 95% não inclui zero.
+      cai quando a margem de incerteza não inclui zero.
     unidade: t/ha por ano
     sentido: maior_melhor
     periodicidade: anual
@@ -296,13 +299,14 @@ indicadores:
     tratamento_ausencia: >-
       Se faltar algum ano ou valor, a tendência não é calculada, sem interpolar.
     limitacoes:
-      - O intervalo de confiança é aproximado. Ele supõe que as oscilações de um ano para o outro são independentes e do mesmo tamanho.
+      - A margem de incerteza é aproximada. Ele supõe que as oscilações de um ano para o outro são independentes e do mesmo tamanho.
       - A série inteira mistura períodos diferentes e não considera uma possível mudança de patamar.
     paridade:
       pb_inclinacao: 0.396
       pb_ic95: [0.13, 0.66]
   - id: tendencia_inclinacao_sem_ultimo_ano
     nome: Tendência da produtividade sem o último ano
+    nome_tecnico: Mínimos quadrados com intervalo de 95%, na janela sem o último ano
     definicao: >-
       Mesma tendência das janelas de 5 e 10 anos, descartando o último ano da série. Mostra o
       quanto a conclusão depende do último ano.
@@ -319,11 +323,88 @@ indicadores:
     tratamento_ausencia: >-
       Se faltar algum ano ou valor, a tendência não é calculada, sem interpolar.
     limitacoes:
-      - O intervalo de confiança é aproximado. Ele supõe que as oscilações de um ano para o outro são independentes e do mesmo tamanho.
+      - A margem de incerteza é aproximada. Ele supõe que as oscilações de um ano para o outro são independentes e do mesmo tamanho.
       - Serve para medir a sensibilidade da inclinação ao último ano.
     paridade:
       pb_inclinacao_5a: 0.555
       pb_inclinacao_10a: 0.302
+  - id: tendencia_leitura_robusta
+    nome: Conferência da tendência com menos peso a anos atípicos
+    nome_tecnico: Theil-Sen (mediana das inclinações entre pares de anos)
+    definicao: >-
+      Refaz a tendência da produtividade de um jeito que dá menos peso a um ou dois anos muito
+      fora do padrão. Serve para conferir se o sentido de «sobe» ou «cai» se mantém.
+    formula: >-
+      Mediana das inclinações entre todos os pares de anos da janela. Se o sentido for o oposto
+      ao da tendência principal, o app avisa que a leitura depende de poucos anos.
+    unidade: t/ha por ano
+    sentido: maior_melhor
+    periodicidade: anual
+    calculo: motor
+    fonte:
+      fonte_id: ibge_pam_1612
+      ultimo_ano: 2023
+    niveis: [uf, microrregiao]
+    funcao: canavis.domain.tendencia.inclinacao_theil_sen
+    tratamento_ausencia: >-
+      Segue a mesma regra da tendência principal: com ano ou valor faltando, não é calculada.
+    limitacoes:
+      - É uma conferência, não substitui a tendência principal nem muda a palavra «sobe», «estável» ou «cai».
+      - A conferência só é feita quando a tendência principal diz «sobe» ou «cai».
+      - Com poucos anos, vários pares de anos dão inclinações parecidas, e a conferência perde poder de detectar problemas.
+  - id: preco_acucar_mundo_reais
+    nome: Açúcar do mundo em reais por tonelada, média da safra
+    definicao: >-
+      Preço mundial do açúcar em reais por tonelada, calculado mês a mês e resumido por safra.
+      A média usa os 12 meses anteriores ao início da safra (setembro a agosto), que é o preço
+      que a usina via ao planejar a safra. Como verificação, o app repete a conta com a média
+      dos sete meses da moagem (setembro a março).
+    formula: >-
+      Preço mensal do açúcar do Banco Mundial (US$/kg) × 1.000 × média mensal do dólar PTAX
+      (R$/US$). Safras ainda em andamento ficam de fora.
+    unidade: R$/t
+    sentido: neutro
+    periodicidade: por safra
+    calculo: motor
+    fonte:
+      fonte_id: worldbank
+    niveis: []
+    funcao: canavis.domain.sensibilidade.tabela_safras
+    tratamento_ausencia: >-
+      Se faltar algum mês da janela de preço, a safra fica fora da conta. Não interpola.
+    limitacoes:
+      - É o preço mundial do açúcar bruto, parecido com a bolsa ICE, mas não é o preço que a usina recebe.
+      - Está em reais de cada época, sem descontar a inflação.
+      - A licença do Banco Mundial permite o uso, e a bolsa ICE e o Yahoo não, por isso a bolsa não entra nesta conta.
+  - id: sensibilidade_mix_preco
+    nome: Relação entre o preço do açúcar e a fatia de açúcar
+    nome_tecnico: Correlação de Spearman e reta simples, com intervalos por reamostragem (bootstrap), probabilidade por permutação e ajuste de Holm
+    definicao: >-
+      Mede se, nas safras em que o açúcar valeu mais em reais, a usina destinou uma fatia maior
+      do ATR ao açúcar. A conta é exploratória: tem cerca de 20 safras e não separa o preço de
+      outros fatores.
+    formula: >-
+      Compara a ordem das safras pelo preço com a ordem pela fatia de açúcar e ajusta uma reta
+      simples. A margem de incerteza vem de 5.000 sorteios com reposição das safras, sempre
+      os mesmos, então o resultado se repete. O app repete a conta com a variação de um ano para o outro e com o
+      preço da moagem, e corrige a probabilidade pelas quatro leituras.
+    unidade: pontos percentuais por R$ 1.000/t
+    sentido: neutro
+    periodicidade: por safra
+    calculo: motor
+    fonte:
+      fonte_id: conab_cana
+    niveis: [uf]
+    funcao: canavis.domain.sensibilidade.sensibilidade_share_preco
+    tratamento_ausencia: >-
+      Safras sem fatia de açúcar ou sem os 12 meses de preço ficam fora. Com menos de 8 safras,
+      não calcula.
+    limitacoes:
+      - Mostra associação entre duas séries, nunca causa. Não diz que o preço faz a usina mudar o mix.
+      - Com cerca de 20 safras, a margem de incerteza é larga e só uma relação forte apareceria.
+      - Preço e fatia de açúcar podem andar juntos por motivos comuns, como câmbio, clima e contratos antigos.
+      - A fatia de açúcar de cada safra é a estimativa da Conab, e a fonte não informa quais já são o realizado.
+      - Resultado sem relação clara é um resultado, não falta de análise.
   - id: situacao_cobertura
     nome: Situação de cobertura do dado
     definicao: >-
@@ -481,7 +562,7 @@ fontes:
       fonte.
     termos_url: https://www.gov.br/conab/pt-br/acesso-a-informacao/dados-abertos
     confirmada: false
-    nota: O último levantamento da série é previsão da safra, não realizado.
+    nota: Todos os números da série são estimativa da Conab. A fonte não separa o realizado.
   - fonte_id: anp_vendas_etanol
     nome: ANP, vendas de etanol hidratado por município
     licenca: >-
@@ -567,10 +648,11 @@ limitacoes_gerais:
       mostradas na tela Mercado.
     referencias: [ADR 0008]
   - id: conab-estimativa
-    titulo: A Conab do último ano é estimativa
+    titulo: A Conab é estimativa em todas as safras
     texto: >-
-      O último levantamento da série da Conab é previsão da safra, não o realizado, e aparece com
-      o rótulo «previsão». A safra 2023/24 é associada ao ano 2023 por convenção do projeto. Isso
+      Todos os números da série da Conab vêm marcados pela própria Conab como estimativa, de 2005/06
+      a 2026/27. A fonte não informa quais safras já têm o número final, por isso o app trata todas
+      como «estimativa da Conab» e não marca nenhuma como realizada. A safra 2023/24 é associada ao ano 2023 por convenção do projeto. Isso
       não afirma que os períodos sejam iguais, nem distribui a produção por mês. Os fatores de
       conversão em ATR são premissas, não confirmadas em fonte pública.
     referencias: [ADR 0008]
@@ -578,11 +660,12 @@ limitacoes_gerais:
     titulo: A tendência depende do último ano
     texto: >-
       Sem 2023, a inclinação da Paraíba de 2013 a 2022 cai de +666 para +302 kg/ha por ano. Nas
-      janelas de 5 e 10 anos, o intervalo de confiança de 95% inclui zero. Por isso o app só diz
-      «sobe» ou «cai» quando esse intervalo exclui zero, e avisa quando a leitura depende do
+      janelas de 5 e 10 anos, a margem de incerteza inclui zero. Por isso o app só diz
+      «sobe» ou «cai» quando essa margem exclui zero, e avisa quando a leitura depende do
       último ano.
     referencias: [ADR 0004 (errata)]
   - id: quebra-nao-confirmada
+    nome_tecnico: Teste de Chow em 2013, busca supF sem ponto fixo e correção por FDR entre as UFs
     titulo: Mudança de patamar não confirmada
     texto: >-
       O app não afirma que houve uma mudança de patamar na produtividade. O ano de 2013 é uma

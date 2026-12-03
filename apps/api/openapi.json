@@ -990,6 +990,151 @@
         }
       }
     },
+    "/api/v1/indicadores/tendencias": {
+      "get": {
+        "summary": "Tendencias",
+        "operationId": "tendencias_api_v1_indicadores_tendencias_get",
+        "parameters": [
+          {
+            "name": "nivel",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/Nivel"
+            }
+          },
+          {
+            "name": "uf",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^[A-Za-z]{2}$"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Uf"
+            }
+          },
+          {
+            "name": "janela",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "default": 10,
+              "title": "Janela"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TendenciasResposta"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroResposta"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroResposta"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroResposta"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        }
+      }
+    },
+    "/api/v1/indicadores/sensibilidade-mix": {
+      "get": {
+        "summary": "Sensibilidade Mix",
+        "operationId": "sensibilidade_mix_api_v1_indicadores_sensibilidade_mix_get",
+        "parameters": [
+          {
+            "name": "uf",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z]{2}$",
+              "title": "Uf"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SensibilidadeMixResposta"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroResposta"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroResposta"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroResposta"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        }
+      }
+    },
     "/api/v1/municipios": {
       "get": {
         "summary": "Municipios",
@@ -2441,6 +2586,17 @@
             },
             "type": "array",
             "title": "Limitacoes"
+          },
+          "nome_tecnico": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Nome Tecnico"
           }
         },
         "type": "object",
@@ -2757,6 +2913,168 @@
         ],
         "title": "ItemRankingResposta"
       },
+      "LeituraSensibilidadeResposta": {
+        "properties": {
+          "base": {
+            "type": "string",
+            "enum": [
+              "niveis",
+              "variacoes"
+            ],
+            "title": "Base"
+          },
+          "janela_preco": {
+            "type": "string",
+            "enum": [
+              "antes",
+              "durante"
+            ],
+            "title": "Janela Preco"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "n": {
+            "type": "integer",
+            "title": "N"
+          },
+          "rho": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rho"
+          },
+          "rho_ic95_inferior": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rho Ic95 Inferior"
+          },
+          "rho_ic95_superior": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rho Ic95 Superior"
+          },
+          "inclinacao": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Inclinacao"
+          },
+          "inclinacao_ic95_inferior": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Inclinacao Ic95 Inferior"
+          },
+          "inclinacao_ic95_superior": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Inclinacao Ic95 Superior"
+          },
+          "passo_do_preco": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Passo Do Preco"
+          },
+          "p_permutacao": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "P Permutacao"
+          },
+          "p_ajustado": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "P Ajustado"
+          },
+          "leitura": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "positiva",
+                  "negativa",
+                  "sem_relacao_clara",
+                  "sinal_isolado"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Leitura"
+          }
+        },
+        "type": "object",
+        "required": [
+          "base",
+          "janela_preco",
+          "status",
+          "n",
+          "rho",
+          "rho_ic95_inferior",
+          "rho_ic95_superior",
+          "inclinacao",
+          "inclinacao_ic95_inferior",
+          "inclinacao_ic95_superior",
+          "passo_do_preco",
+          "p_permutacao",
+          "p_ajustado",
+          "leitura"
+        ],
+        "title": "LeituraSensibilidadeResposta"
+      },
       "LimitacaoGeralResposta": {
         "properties": {
           "id": {
@@ -2770,6 +3088,17 @@
           "texto": {
             "type": "string",
             "title": "Texto"
+          },
+          "nome_tecnico": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Nome Tecnico"
           }
         },
         "type": "object",
@@ -3081,6 +3410,34 @@
         ],
         "title": "PontoAnualResposta"
       },
+      "PontoDaFaixaResposta": {
+        "properties": {
+          "preco_reais_t": {
+            "type": "number",
+            "title": "Preco Reais T"
+          },
+          "central": {
+            "type": "number",
+            "title": "Central"
+          },
+          "inferior": {
+            "type": "number",
+            "title": "Inferior"
+          },
+          "superior": {
+            "type": "number",
+            "title": "Superior"
+          }
+        },
+        "type": "object",
+        "required": [
+          "preco_reais_t",
+          "central",
+          "inferior",
+          "superior"
+        ],
+        "title": "PontoDaFaixaResposta"
+      },
       "PontoIndicadorResposta": {
         "properties": {
           "ano": {
@@ -3346,6 +3703,34 @@
         ],
         "title": "RankingResposta"
       },
+      "SafraSensibilidadeResposta": {
+        "properties": {
+          "ano": {
+            "type": "integer",
+            "title": "Ano"
+          },
+          "safra": {
+            "type": "string",
+            "title": "Safra"
+          },
+          "share_atr_acucar": {
+            "type": "number",
+            "title": "Share Atr Acucar"
+          },
+          "preco_reais_t": {
+            "type": "number",
+            "title": "Preco Reais T"
+          }
+        },
+        "type": "object",
+        "required": [
+          "ano",
+          "safra",
+          "share_atr_acucar",
+          "preco_reais_t"
+        ],
+        "title": "SafraSensibilidadeResposta"
+      },
       "SaudeResposta": {
         "properties": {
           "status": {
@@ -3371,6 +3756,63 @@
           "dados"
         ],
         "title": "SaudeResposta"
+      },
+      "SensibilidadeMixResposta": {
+        "properties": {
+          "uf": {
+            "type": "string",
+            "title": "Uf"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "ok",
+              "dados_insuficientes",
+              "mercado_indisponivel"
+            ],
+            "title": "Status"
+          },
+          "fonte_preco": {
+            "type": "string",
+            "title": "Fonte Preco"
+          },
+          "fonte_cambio": {
+            "type": "string",
+            "title": "Fonte Cambio"
+          },
+          "safras": {
+            "items": {
+              "$ref": "#/components/schemas/SafraSensibilidadeResposta"
+            },
+            "type": "array",
+            "title": "Safras"
+          },
+          "leituras": {
+            "items": {
+              "$ref": "#/components/schemas/LeituraSensibilidadeResposta"
+            },
+            "type": "array",
+            "title": "Leituras"
+          },
+          "faixa": {
+            "items": {
+              "$ref": "#/components/schemas/PontoDaFaixaResposta"
+            },
+            "type": "array",
+            "title": "Faixa"
+          }
+        },
+        "type": "object",
+        "required": [
+          "uf",
+          "status",
+          "fonte_preco",
+          "fonte_cambio",
+          "safras",
+          "leituras",
+          "faixa"
+        ],
+        "title": "SensibilidadeMixResposta"
       },
       "SerieIndicadorResposta": {
         "properties": {
@@ -3686,6 +4128,28 @@
           "status": {
             "type": "string",
             "title": "Status"
+          },
+          "inclinacao_robusta_t_ha_ano": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Inclinacao Robusta T Ha Ano"
+          },
+          "robusta_concorda": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Robusta Concorda"
           }
         },
         "type": "object",
@@ -3700,9 +4164,171 @@
           "ano_inicial",
           "ano_final",
           "classe",
-          "status"
+          "status",
+          "inclinacao_robusta_t_ha_ano",
+          "robusta_concorda"
         ],
         "title": "TendenciaResposta"
+      },
+      "TendenciaTerritorioResposta": {
+        "properties": {
+          "territorio_id": {
+            "type": "string",
+            "title": "Territorio Id"
+          },
+          "nome": {
+            "type": "string",
+            "title": "Nome"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "classe": {
+            "type": "string",
+            "enum": [
+              "sobe",
+              "estavel",
+              "cai",
+              "indisponivel"
+            ],
+            "title": "Classe"
+          },
+          "classe_sem_ultimo_ano": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Classe Sem Ultimo Ano"
+          },
+          "inclinacao_t_ha_ano": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Inclinacao T Ha Ano"
+          },
+          "ic95_inferior": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ic95 Inferior"
+          },
+          "ic95_superior": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ic95 Superior"
+          },
+          "inclinacao_robusta_t_ha_ano": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Inclinacao Robusta T Ha Ano"
+          },
+          "robusta_concorda": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Robusta Concorda"
+          },
+          "n": {
+            "type": "integer",
+            "title": "N"
+          },
+          "ano_inicial": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ano Inicial"
+          },
+          "ano_final": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ano Final"
+          }
+        },
+        "type": "object",
+        "required": [
+          "territorio_id",
+          "nome",
+          "status",
+          "classe",
+          "classe_sem_ultimo_ano",
+          "inclinacao_t_ha_ano",
+          "ic95_inferior",
+          "ic95_superior",
+          "inclinacao_robusta_t_ha_ano",
+          "robusta_concorda",
+          "n",
+          "ano_inicial",
+          "ano_final"
+        ],
+        "title": "TendenciaTerritorioResposta"
+      },
+      "TendenciasResposta": {
+        "properties": {
+          "nivel": {
+            "$ref": "#/components/schemas/Nivel"
+          },
+          "janela": {
+            "type": "integer",
+            "title": "Janela"
+          },
+          "itens": {
+            "items": {
+              "$ref": "#/components/schemas/TendenciaTerritorioResposta"
+            },
+            "type": "array",
+            "title": "Itens"
+          }
+        },
+        "type": "object",
+        "required": [
+          "nivel",
+          "janela",
+          "itens"
+        ],
+        "title": "TendenciasResposta"
       },
       "TerritorioResposta": {
         "properties": {
