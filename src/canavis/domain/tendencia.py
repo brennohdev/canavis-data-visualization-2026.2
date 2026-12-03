@@ -31,9 +31,22 @@ def _resultado(status: str, n: int = 0, ano_inicial=None, ano_final=None) -> dic
         "ano_final": ano_final,
         "classe": "indisponivel",
         "status": status,
+        "inclinacao_robusta_t_ha_ano": nan,
+        "robusta_concorda": None,
     }
 
 
+def inclinacao_theil_sen(x, y) -> float:
+    x = np.asarray(x, dtype=float)
+    y = np.asarray(y, dtype=float)
+    i, j = np.triu_indices(len(x), k=1)
+    return float(np.median((y[j] - y[i]) / (x[j] - x[i])))
+def _concorda(classe: str, robusta: float) -> bool | None:
+    if classe == "sobe":
+        return robusta > 0
+    if classe == "cai":
+        return robusta < 0
+    return None
 def _classificar(inferior: float, superior: float) -> str:
     if inferior > 0:
         return "sobe"
@@ -66,6 +79,8 @@ def tendencia_janela(anos, valores, janela: int, sem_ultimo: bool = False) -> di
     erro_padrao = float(np.sqrt((residuo**2).sum() / (n - 2) / soma_x2))
     margem = quantil_t95(n - 2) * erro_padrao
     inferior, superior = inclinacao - margem, inclinacao + margem
+    classe = _classificar(inferior, superior)
+    robusta = inclinacao_theil_sen(x, y)
     return {
         "inclinacao_t_ha_ano": inclinacao,
         "erro_padrao": erro_padrao,
@@ -74,8 +89,10 @@ def tendencia_janela(anos, valores, janela: int, sem_ultimo: bool = False) -> di
         "n": n,
         "ano_inicial": ano_inicial,
         "ano_final": ano_final,
-        "classe": _classificar(inferior, superior),
+        "classe": classe,
         "status": "ok",
+        "inclinacao_robusta_t_ha_ano": robusta,
+        "robusta_concorda": _concorda(classe, robusta),
     }
 
 

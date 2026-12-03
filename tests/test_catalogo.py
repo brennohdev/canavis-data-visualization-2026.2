@@ -104,7 +104,7 @@ def test_limitacoes_obrigatorias_de_desvio_grupo_e_share_atr(catalogo):
     assert "UF" in " ".join(por_id["desvio_vs_grupo"]["limitacoes"])
     assert por_id["desvio_vs_grupo"]["niveis"] == ["uf"]
     texto_share = " ".join(por_id["share_atr_acucar"]["limitacoes"])
-    assert "premissa" in texto_share and "previsão" in texto_share
+    assert "premissa" in texto_share and "estimativa" in texto_share
 
 
 def _escrever(tmp_path, mutar):
