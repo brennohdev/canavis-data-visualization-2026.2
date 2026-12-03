@@ -1039,6 +1039,268 @@
         }
       }
     },
+    "/api/v1/filtros/municipios/sugestao": {
+      "get": {
+        "summary": "Municipios",
+        "operationId": "municipios_api_v1_filtros_municipios_sugestao_get",
+        "parameters": [
+          {
+            "name": "uf",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z]{2}$",
+              "default": "PB",
+              "title": "Uf"
+            }
+          },
+          {
+            "name": "ano",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "maximum": 2100,
+                  "minimum": 1900
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Ano"
+            }
+          },
+          {
+            "name": "micro",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^\\d{5}$"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Micro"
+            }
+          },
+          {
+            "name": "area_min",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "number",
+              "maximum": 1000000000.0,
+              "minimum": 0,
+              "default": 0,
+              "title": "Area Min"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SugestaoResposta"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroResposta"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroResposta"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroResposta"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        }
+      }
+    },
+    "/api/v1/filtros/panorama/sugestao": {
+      "get": {
+        "summary": "Panorama",
+        "operationId": "panorama_api_v1_filtros_panorama_sugestao_get",
+        "parameters": [
+          {
+            "name": "ano",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "maximum": 2100,
+              "minimum": 1900,
+              "title": "Ano"
+            }
+          },
+          {
+            "name": "tier",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "grande",
+                    "media",
+                    "pequena"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Tier"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SugestaoResposta"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroResposta"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroResposta"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroResposta"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        }
+      }
+    },
+    "/api/v1/filtros/prioridades/sugestao": {
+      "get": {
+        "summary": "Prioridades",
+        "operationId": "prioridades_api_v1_filtros_prioridades_sugestao_get",
+        "parameters": [
+          {
+            "name": "ano",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "maximum": 2100,
+              "minimum": 1900,
+              "title": "Ano"
+            }
+          },
+          {
+            "name": "uf",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z]{2}$",
+              "default": "PB",
+              "title": "Uf"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SugestaoResposta"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroResposta"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroResposta"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroResposta"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        }
+      }
+    },
     "/api/v1/uf/{sigla}/producao": {
       "get": {
         "summary": "Producao Uf",
@@ -1385,6 +1647,50 @@
   },
   "components": {
     "schemas": {
+      "AtualizacaoResposta": {
+        "properties": {
+          "periodo_de_referencia_ate": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Periodo De Referencia Ate"
+          },
+          "ultima_coleta": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ultima Coleta"
+          },
+          "processado_em": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Processado Em"
+          }
+        },
+        "type": "object",
+        "required": [
+          "periodo_de_referencia_ate",
+          "ultima_coleta",
+          "processado_em"
+        ],
+        "title": "AtualizacaoResposta"
+      },
       "CenarioMetaResposta": {
         "properties": {
           "id": {
@@ -1551,6 +1857,17 @@
         ],
         "title": "ErroResposta"
       },
+      "FiltroSugerido": {
+        "type": "string",
+        "enum": [
+          "area_min",
+          "micro",
+          "tier",
+          "ano",
+          "uf"
+        ],
+        "title": "FiltroSugerido"
+      },
       "FonteDadosResposta": {
         "properties": {
           "fonte_id": {
@@ -1695,6 +2012,121 @@
           "licenca"
         ],
         "title": "FonteDadosResposta"
+      },
+      "FonteMetodologiaResposta": {
+        "properties": {
+          "fonte_id": {
+            "type": "string",
+            "title": "Fonte Id"
+          },
+          "nome": {
+            "type": "string",
+            "title": "Nome"
+          },
+          "url": {
+            "type": "string",
+            "title": "Url"
+          },
+          "licenca": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Licenca"
+          },
+          "termos_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Termos Url"
+          },
+          "termos_confirmados": {
+            "type": "boolean",
+            "title": "Termos Confirmados"
+          },
+          "nao_oficial": {
+            "type": "boolean",
+            "title": "Nao Oficial"
+          },
+          "em_uso": {
+            "type": "boolean",
+            "title": "Em Uso"
+          },
+          "nota": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Nota"
+          },
+          "grupo_id": {
+            "type": "string",
+            "title": "Grupo Id"
+          },
+          "ultimo_ano": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ultimo Ano"
+          },
+          "dado_ate": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dado Ate"
+          },
+          "coletado_em": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Coletado Em"
+          }
+        },
+        "type": "object",
+        "required": [
+          "fonte_id",
+          "nome",
+          "url",
+          "licenca",
+          "termos_url",
+          "termos_confirmados",
+          "nao_oficial",
+          "em_uso",
+          "nota",
+          "grupo_id",
+          "ultimo_ano",
+          "dado_ate",
+          "coletado_em"
+        ],
+        "title": "FonteMetodologiaResposta"
       },
       "FonteResposta": {
         "properties": {
@@ -1845,6 +2277,24 @@
         ],
         "title": "FontesResposta"
       },
+      "GrupoDeFontesResposta": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "titulo": {
+            "type": "string",
+            "title": "Titulo"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "titulo"
+        ],
+        "title": "GrupoDeFontesResposta"
+      },
       "IndicadorCatalogoResposta": {
         "properties": {
           "id": {
@@ -1870,6 +2320,10 @@
           "sentido": {
             "type": "string",
             "title": "Sentido"
+          },
+          "periodicidade": {
+            "type": "string",
+            "title": "Periodicidade"
           },
           "fonte_id": {
             "type": "string",
@@ -1913,6 +2367,7 @@
           "formula",
           "unidade",
           "sentido",
+          "periodicidade",
           "fonte_id",
           "ultimo_ano",
           "niveis",
@@ -2218,6 +2673,29 @@
         ],
         "title": "ItemRankingResposta"
       },
+      "LimitacaoGeralResposta": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "titulo": {
+            "type": "string",
+            "title": "Titulo"
+          },
+          "texto": {
+            "type": "string",
+            "title": "Texto"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "titulo",
+          "texto"
+        ],
+        "title": "LimitacaoGeralResposta"
+      },
       "MercadoResposta": {
         "properties": {
           "fontes": {
@@ -2256,6 +2734,9 @@
             "type": "integer",
             "title": "Versao"
           },
+          "atualizacao": {
+            "$ref": "#/components/schemas/AtualizacaoResposta"
+          },
           "parametros": {
             "items": {
               "$ref": "#/components/schemas/ParametroResposta"
@@ -2269,13 +2750,38 @@
             },
             "type": "array",
             "title": "Indicadores"
+          },
+          "limitacoes": {
+            "items": {
+              "$ref": "#/components/schemas/LimitacaoGeralResposta"
+            },
+            "type": "array",
+            "title": "Limitacoes"
+          },
+          "grupos_de_fontes": {
+            "items": {
+              "$ref": "#/components/schemas/GrupoDeFontesResposta"
+            },
+            "type": "array",
+            "title": "Grupos De Fontes"
+          },
+          "fontes": {
+            "items": {
+              "$ref": "#/components/schemas/FonteMetodologiaResposta"
+            },
+            "type": "array",
+            "title": "Fontes"
           }
         },
         "type": "object",
         "required": [
           "versao",
+          "atualizacao",
           "parametros",
-          "indicadores"
+          "indicadores",
+          "limitacoes",
+          "grupos_de_fontes",
+          "fontes"
         ],
         "title": "MetodologiaResposta"
       },
@@ -2934,6 +3440,59 @@
           "leitura"
         ],
         "title": "SimulacaoResposta"
+      },
+      "SugestaoFiltroResposta": {
+        "properties": {
+          "filtro": {
+            "$ref": "#/components/schemas/FiltroSugerido"
+          },
+          "resultados": {
+            "type": "integer",
+            "title": "Resultados"
+          },
+          "valor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Valor"
+          }
+        },
+        "type": "object",
+        "required": [
+          "filtro",
+          "resultados",
+          "valor"
+        ],
+        "title": "SugestaoFiltroResposta"
+      },
+      "SugestaoResposta": {
+        "properties": {
+          "resultados": {
+            "type": "integer",
+            "title": "Resultados"
+          },
+          "sugestao": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SugestaoFiltroResposta"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "resultados",
+          "sugestao"
+        ],
+        "title": "SugestaoResposta"
       },
       "TendenciaResposta": {
         "properties": {

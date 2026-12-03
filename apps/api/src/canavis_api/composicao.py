@@ -20,9 +20,11 @@ from canavis_api.aplicacao.consultar_ranking import ConsultarRanking
 from canavis_api.aplicacao.consultar_serie import ConsultarSerie
 from canavis_api.aplicacao.consultar_territorios import ConsultarTerritorios
 from canavis_api.aplicacao.producao_uf import ConsultarProducaoUF
+from canavis_api.aplicacao.sugerir_afrouxamento import SugerirAfrouxamento
 from canavis_api.aplicacao.simular_cenarios import SimularCenarios
 from canavis_api.aplicacao.saude import ConsultarSaude, VerificarDados
 from canavis_api.apresentacao.controladores.cenarios import CenariosControlador
+from canavis_api.apresentacao.controladores.filtros import FiltrosControlador
 from canavis_api.apresentacao.controladores.fontes import FontesControlador
 from canavis_api.apresentacao.controladores.indicadores import IndicadoresControlador
 from canavis_api.apresentacao.controladores.insights import InsightsControlador
@@ -34,6 +36,7 @@ from canavis_api.apresentacao.controladores.saude import SaudeControlador
 from canavis_api.apresentacao.controladores.territorios import TerritoriosControlador
 from canavis_api.apresentacao.erros import registrar_erros
 from canavis_api.apresentacao.spa import montar_spa
+from canavis_api.repositorios.construcao_json import ConstrucaoJson
 from canavis_api.repositorios.gold_duckdb import GoldDuckDB
 from canavis_api.repositorios.indicadores_duckdb import IndicadoresDuckDB
 from canavis_api.repositorios.mercado_ao_vivo import MercadoAoVivo, criar_fontes_ao_vivo
@@ -52,7 +55,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         mercado = MercadoAoVivo(mercado, criar_fontes_ao_vivo(settings.sources_file))
     calculo = CalculoCanavis()
     catalogo = CatalogoYaml(settings.catalog_file)
-    fontes = ConsultarFontes(indicadores, calculo, mercado, date.today)
+    fontes = ConsultarFontes(indicadores, calculo, mercado, date.today, catalogo)
     panorama = ConsultarPanorama(indicadores, calculo, catalogo)
     municipios = ConsultarMunicipios(indicadores, calculo)
     regras = EngineRegras(settings.regras_file)
@@ -72,7 +75,9 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         SaudeControlador(ConsultarSaude(VerificarDados(repositorio), fontes)),
         FontesControlador(fontes),
         TerritoriosControlador(ConsultarTerritorios(indicadores)),
-        MetodologiaControlador(ConsultarMetodologia(catalogo)),
+        MetodologiaControlador(
+            ConsultarMetodologia(catalogo, fontes, ConstrucaoJson(settings.data_dir))
+        ),
         IndicadoresControlador(
             panorama,
             ConsultarSerie(indicadores, calculo),
@@ -80,6 +85,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             ConsultarMix(indicadores, calculo),
         ),
         MunicipiosControlador(municipios),
+        FiltrosControlador(SugerirAfrouxamento(municipios, indicadores, insights)),
         ProducaoUFControlador(ConsultarProducaoUF(repositorio)),
         MercadoControlador(
             ConsultarCambio(mercado),

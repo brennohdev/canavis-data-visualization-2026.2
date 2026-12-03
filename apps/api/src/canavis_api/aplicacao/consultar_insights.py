@@ -14,6 +14,7 @@ from canavis_api.dominio.erros import MercadoIndisponivel, TerritorioNaoEncontra
 from canavis_api.dominio.indicadores import IndicadorSerie, Nivel, Ordem, OrdenarMunicipios
 from canavis_api.dominio.insights import EngineInsights, Insight, Referencia
 from canavis_api.dominio.mercado import PontoSerie
+from canavis_api.dominio.territorio import rotulo_do_grupo
 
 _PAISES = {"in": "Índia", "th": "Tailândia", "cn": "China"}
 _ATRIBUTOS = {"estoque_final": "estoques finais", "exportacoes": "exportações"}
@@ -101,12 +102,12 @@ class ConsultarInsights:
             )
             contexto.update(
                 pares=pares,
-                referencia=f"referência do grupo {territorio.tier}",
+                referencia=f"média das UFs de porte parecido ({rotulo_do_grupo(territorio.tier)})",
                 desvio=valores.get("desvio_vs_grupo"),
             )
         else:
             contexto.update(
-                referencia="referência ponderada da seleção",
+                referencia="média ponderada da seleção",
                 desvio=valores.get("desvio_vs_selecao"),
             )
         if territorio.uf == "PB":

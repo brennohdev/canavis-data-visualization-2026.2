@@ -2,6 +2,7 @@ from datetime import date
 from typing import Protocol
 
 from canavis_api.dominio.indicadores import (
+    Construcao,
     FonteGold,
     IndicadorSerie,
     LinhaIndustria,
@@ -82,3 +83,7 @@ class CalculoIndicadores(Protocol):
 
 class CatalogoRepositorio(Protocol):
     def carregar(self) -> Metodologia: ...
+
+
+class ConstrucaoRepositorio(Protocol):
+    def carregar(self) -> Construcao | None: ...

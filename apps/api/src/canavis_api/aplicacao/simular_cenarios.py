@@ -32,9 +32,9 @@ from canavis_api.dominio.erros import (
 )
 from canavis_api.dominio.indicadores import IndicadorSerie, LinhaProducao, Nivel
 from canavis_api.dominio.insights import Referencia
-from canavis_api.dominio.territorio import uf_por_sigla
+from canavis_api.dominio.territorio import rotulo_do_grupo, uf_por_sigla
 
-_ROTULO_GRUPO = "média ponderada do grupo de escala"
+_ROTULO_GRUPO = "média ponderada das UFs de porte parecido"
 _ROTULO_SELECAO = "média ponderada das UFs com dados"
 
 
@@ -125,7 +125,7 @@ class SimularCenarios:
         if alvo is None or produtividade is None:
             raise ProducaoNaoEncontrada(sigla, ano)
         if alvo.tier is None:
-            raise ParametroInvalido("uf", "a UF não pertence a um grupo de escala")
+            raise ParametroInvalido("uf", "a UF não pertence a um grupo de porte")
         selecao = [
             linha
             for linha in linhas
@@ -151,7 +151,7 @@ class SimularCenarios:
             media_selecao=self._ponderada(selecao, sigla, ano),
             dominante=(maior.nome, 100 * (maior.quantidade_produzida_t or 0) / total),
         )
-        return recorte, alvo.tier
+        return recorte, rotulo_do_grupo(alvo.tier)
 
     def _ponderada(self, linhas: list[LinhaProducao], sigla: str, ano: int) -> float:
         valor = self._calculo.produtividade_ponderada(
