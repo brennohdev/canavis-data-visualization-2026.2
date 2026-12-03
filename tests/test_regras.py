@@ -17,7 +17,7 @@ BASE = Contexto(
     ano=2023,
     produtividade=60,
     area=2000,
-    referencia="referência ponderada da seleção",
+    referencia="média ponderada da seleção",
     desvio=-12,
     pares=6,
     fontes=(("IBGE PAM", 2023, "2023"), ("CONAB", 2026, "2026/27 (previsão)")),
@@ -115,8 +115,8 @@ def test_r07_depende_da_sensibilidade_ao_ultimo_ano(classe_sem_ultimo, espera_no
     t5 = replace(BASE.tendencias[5], classe_sem_ultimo=classe_sem_ultimo)
     contexto = replace(BASE, tendencias=BASE.tendencias | {5: t5})
     alerta = next(i for i in avaliar(contexto, LIMITES) if i.regra_id == "R07")
-    assert ("A leitura depende de 2023." in alerta.limitacoes) is espera_nota
-    assert "Sem evidência confirmada de quebra estrutural." in alerta.limitacoes
+    assert ("A leitura muda sem o dado de 2023." in alerta.limitacoes) is espera_nota
+    assert "Os testes não confirmam uma mudança de patamar na série." in alerta.limitacoes
 
 
 def test_selecao_vazia_sugere_afrouxar_e_recusa_acao():

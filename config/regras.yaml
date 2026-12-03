@@ -21,18 +21,18 @@ regras:
   R01:
     funcao: Descrever
     condicao: Produtividade disponível no recorte
-    modelo: 'Recorte: {território}, {ano}. Produtividade de {x} t/ha (IBGE PAM, {ano}).'
+    modelo: '{território}, {ano}: produtividade de {x} t/ha (IBGE, Produção Agrícola Municipal).'
     caso_limite: Sem produtividade, sugere escolher outro ano ou ampliar a janela.
   R02:
     funcao: Descrever
     condicao: Referência de grupo ativa
-    modelo: 'Referência em {ano}: grupo {tier}, com {k} UFs com dados.'
-    caso_limite: Com menos de 5 pares, sinaliza grupo pequeno e trata R05 como descrição.
+    modelo: 'Em {ano}, a referência é a {referência}, com {k} UFs com dados.'
+    caso_limite: Com menos de 5 UFs, avisa que o grupo é pequeno e trata a comparação com a referência como descrição.
   R03:
     funcao: Descrever
     condicao: Fontes com último período diferente ou indisponibilidade no mercado
     modelo: 'Último período por fonte: {fonte}: {período}.'
-    caso_limite: Diferença de pelo menos 2 anos recebe atenção. ICE/PTAX indisponíveis entram no mesmo aviso.
+    caso_limite: Diferença de pelo menos 2 anos recebe atenção. Preço do açúcar e dólar indisponíveis entram no mesmo aviso.
   R04:
     funcao: Descrever
     condicao: Base municipal da Paraíba
@@ -43,7 +43,7 @@ regras:
   R05:
     funcao: Destacar
     condicao: Desvio em relação à referência disponível
-    modelo: Em {ano}, a produtividade ficou {leitura} {referência}.
+    modelo: Em {ano}, a produtividade ficou {leitura} da {referência}.
     caso_limite: 'Menos de 2%: em linha. De 2% a menos de 5%: ligeiramente. A partir de 5%, destaca quando
       há suporte.'
   R06:
@@ -54,10 +54,10 @@ regras:
       "valor fora do padrão histórico"'
   R07:
     funcao: Destacar
-    condicao: Classes de 5 e 10 anos diferem e ambos os IC de 95% excluem zero
-    modelo: 'Até {ano}, as tendências diferem: {inclinações e intervalos}.'
-    caso_limite: Com menos de 8 pontos ou IC contendo zero, omite. Se a classe muda ao retirar o último
-      ano, informa que a leitura depende dele.
+    condicao: As tendências de 5 e 10 anos apontam sentidos diferentes e os dois intervalos de confiança de 95% excluem zero
+    modelo: 'Até {ano}, o ritmo de variação depende da janela: {inclinações e intervalos}.'
+    caso_limite: Com menos de 8 pontos ou intervalo contendo zero, omite. Se o sentido muda ao retirar o
+      último ano, informa que a leitura depende dele.
   R08:
     funcao: Destacar
     condicao: Meta ativa acima da produtividade observada
@@ -65,8 +65,8 @@ regras:
     caso_limite: Sem meta, omite. Se acima do histórico, avisa desde quando.
   R09:
     funcao: Destacar
-    condicao: Razão melhor/pior de no mínimo 1,3 nas microrregiões da PB
-    modelo: Em {ano}, a produtividade das microrregiões da PB variou de {mínimo} a {máximo}.
+    condicao: Razão melhor/pior de no mínimo 1,3 nas microrregiões da Paraíba
+    modelo: Em {ano}, a produtividade das microrregiões da Paraíba variou de {mínimo} a {máximo}.
     caso_limite: 'Menos de 3 microrregiões ou mínimo zero: omite. Diferença no topo abaixo de 0,5 t/ha:
       informa empate técnico.'
   R10:
@@ -76,8 +76,8 @@ regras:
     caso_limite: Rotula previsão e fatores como premissas. Sem dados comparáveis, informa ausência.
   R11:
     funcao: Destacar
-    condicao: Variação em módulo de pelo menos 10% no produto ICE × PTAX em cerca de 90 dias
-    modelo: Até {data}, o açúcar em reais {direção} {x}% em cerca de 90 dias.
+    condicao: Variação em módulo de pelo menos 10% no preço da ICE convertido pelo dólar PTAX em cerca de 90 dias
+    modelo: Até {data}, o açúcar em reais {subiu/caiu} {x}% em cerca de 90 dias (ICE e dólar PTAX).
     caso_limite: Usa datas comuns e informa atraso acima de 5 dias úteis aproximados. Sem par comparável,
       omite.
   R12:
@@ -95,32 +95,32 @@ regras:
     caso_limite: 'Área ausente ou abaixo de 100 ha: registra cautela e não propõe ação.'
   R14:
     funcao: Sugerir
-    condicao: R11 de alta recente e participação do açúcar abaixo da mediana em safra que não é previsão
+    condicao: Alta recente do açúcar em reais e participação do açúcar abaixo da mediana em safra que não é previsão
     modelo: Vale levar à reunião com o comercial uma pergunta sobre o mix da safra {safra}.
     caso_limite: Sem preço/câmbio, com base insuficiente ou com previsão, omite.
   R15:
     funcao: Destacar
-    condicao: 'Países-referência (PSD): variação de estoques finais ou exportações >= 10% vs safra anterior'
-    modelo: O USDA estima {indicador} da {país} {x}% {maior/menor} que na safra anterior.
+    condicao: 'Países de referência (USDA): variação de estoques finais ou exportações de pelo menos 10% frente à safra anterior'
+    modelo: 'Na safra {safra}, o USDA estima {indicador} {x}% {maiores/menores} que na safra anterior (país: {país}).'
     caso_limite: '**País sem dado do ano corrente:** omite; nunca atribui causa a preço'
   R16:
     funcao: Destacar
-    condicao: Ponto candidato disponível no último ano da série PAM
-    modelo: A série até {ano} tem um ponto candidato a mudança de regime em {candidato}.
-    caso_limite: Evidência exploratória, sem confirmação estatística. Não projeta a análise do arquivo
+    condicao: Divisão exploratória disponível no último ano da série de produtividade
+    modelo: A série de produtividade até {ano} aparece dividida em dois patamares a partir de {ano da divisão}.
+    caso_limite: É uma divisão exploratória, e os testes não confirmam uma quebra. Não projeta a análise
       para recortes históricos.
   R17:
     funcao: Destacar
-    condicao: Meta de cenário (P1) informada ou derivada de uma referência
+    condicao: Meta de cenário informada ou derivada de uma referência
     modelo: Com a meta de {m} t/ha ({referência}), faltaram {d} t/ha ({p}% da meta) para {território} em {ano}.
     caso_limite: 'Informa em quantos anos da janela a meta foi atingida. Meta acima de qualquer valor
       observado cita o máximo e o ano; meta igual ao pico avisa que é um ano isolado; meta abaixo do
       realizado é piso de manutenção; referência dominada por uma UF (50% ou mais da produção) avisa.'
   R18:
     funcao: Destacar
-    condicao: Preço do açúcar em reais (P2) a partir de ICE e câmbio
-    modelo: ICE de {i} US¢/lb e câmbio de R$ {c} por dólar equivalem a R$ {r}/t, {v}% frente à base. É uma
-      conversão aritmética, não é previsão.
+    condicao: Preço do açúcar em reais a partir da ICE e do câmbio
+    modelo: Em {data}, o açúcar a {i} US¢/lb na bolsa de Nova York (ICE) e o dólar a R$ {c} equivalem a R$ {r}/t,
+      {v}% frente à base. É uma conversão aritmética, não é previsão.
     caso_limite: 'A ressalva "não é previsão" está sempre no texto. Variação de 10% ou mais em relação
       à base acrescenta que serve de pergunta para o comercial, nunca de recomendação de mix. Sem base,
       mostra a variação de cerca de 90 dias quando existe.'

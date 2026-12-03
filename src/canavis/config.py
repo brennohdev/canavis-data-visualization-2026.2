@@ -77,11 +77,28 @@ def source_config(key: str) -> dict:
 
 
 _CHAVES_INDICADOR = (
-    "id", "nome", "definicao", "formula", "unidade", "sentido", "fonte", "niveis",
-    "funcao", "tratamento_ausencia", "limitacoes",
+    "id", "nome", "definicao", "formula", "unidade", "sentido", "periodicidade", "calculo",
+    "fonte", "niveis", "tratamento_ausencia", "limitacoes",
 )
 _SENTIDOS = {"maior_melhor", "menor_melhor", "neutro"}
+_CALCULOS = {"motor", "tela", "fonte"}
 _CHAVES_PARAMETRO = ("valor", "unidade", "status", "origem")
+
+
+_SECOES_OPCIONAIS = {
+    "grupos_de_fontes": ("id", "titulo", "fontes"),
+    "fontes": ("fonte_id", "licenca", "termos_url", "confirmada"),
+    "fontes_fora_do_app": ("fonte_id", "nome", "url", "licenca", "termos_url", "confirmada"),
+    "limitacoes_gerais": ("id", "titulo", "texto", "referencias"),
+}
+
+
+def _validar_secoes_opcionais(bruto: dict) -> None:
+    for secao, chaves in _SECOES_OPCIONAIS.items():
+        for item in bruto.get(secao, []):
+            faltantes = [c for c in chaves if c not in item]
+            if faltantes:
+                raise ValueError(f"Item de '{secao}' sem as chaves {faltantes}")
 
 
 def _validar_indicadores(bruto: dict) -> dict:
@@ -100,11 +117,16 @@ def _validar_indicadores(bruto: dict) -> dict:
             raise ValueError(f"Indicador '{rotulo}' sem as chaves {faltantes}")
         if indicador["sentido"] not in _SENTIDOS:
             raise ValueError(f"Indicador '{rotulo}' com sentido inválido: {indicador['sentido']!r}")
+        if indicador["calculo"] not in _CALCULOS:
+            raise ValueError(f"Indicador '{rotulo}' com cálculo inválido: {indicador['calculo']!r}")
+        if (indicador["calculo"] == "motor") != ("funcao" in indicador):
+            raise ValueError(f"Indicador '{rotulo}': só o cálculo «motor» declara a função")
         if not indicador["limitacoes"]:
             raise ValueError(f"Indicador '{rotulo}' sem limitações")
         if rotulo in ids:
             raise ValueError(f"Indicador '{rotulo}' duplicado")
         ids.add(rotulo)
+    _validar_secoes_opcionais(bruto)
     return bruto
 
 

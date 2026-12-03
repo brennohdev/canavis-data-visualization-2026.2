@@ -106,3 +106,10 @@ Os valores vêm da auditoria das medidas DAX (`docs/entrega-etapa2/auditoria-med
 Limitações do share ATR: fatores são premissa, só vale em nível UF, o último ano da CONAB é previsão, e anidro e hidratado entram separados.
 
 Limitações da tendência: IC e erro-padrão são nominais (OLS com erros iid), janela curta tem IC largo e o último ano pesa na inclinação. O quantil t de 95% bicaudal vem de tabela para 1 a 30 graus de liberdade e 1,96 acima, sem depender de `scipy`.
+
+## 8. Datas dos dados: `construcao.json` (ADR 0022)
+O build da gold grava `data/processed/construcao.json` ao lado das tabelas:
+`construido_em` (UTC), `coletas` (por fonte, copiado de `data/raw/coletas.json`) e `tabelas`
+(linhas e SHA-256 de cada arquivo). O relógio é injetado (`build_all(relogio=...)`), então os testes
+usam um instante fixo. As fontes de mercado continuam com `coletado_em` e `periodo_fim` no
+`data/external/manifest.json`. A API não lê o relógio para essas datas.
