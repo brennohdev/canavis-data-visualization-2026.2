@@ -28,7 +28,7 @@ function linhasDaTabela(nome: RegExp) {
 describe("Panorama", () => {
   it("a barra mede uma medida só, a da referência, e acompanha a troca", async () => {
     renderizar("/");
-    await screen.findByRole("heading", { level: 2, name: /média do seu próprio grupo de escala/ });
+    await screen.findByRole("heading", { level: 2, name: /média das UFs de porte parecido/ });
     const grupo = linhasDaTabela(/Quais UFs/);
     expect(grupo.getByRole("row", { name: /Paraíba/ })).toHaveTextContent("+3,41 %");
     expect(grupo.getAllByRole("columnheader")).toHaveLength(2);
@@ -58,9 +58,9 @@ describe("Panorama", () => {
   });
   it("a tabela de pares mostra o grupo ao lado e destaca a Paraíba", async () => {
     renderizar("/");
-    const tabela = await screen.findByRole("table", { name: /UFs do grupo media escala em 2023/ });
+    const tabela = await screen.findByRole("table", { name: /UFs de médio porte em 2023/ });
     expect(within(tabela).getByRole("row", { name: /Paraíba/ })).toHaveAttribute("aria-current", "true");
-    expect(within(tabela).getAllByText("media escala").length).toBeGreaterThan(1);
+    expect(within(tabela).getAllByText("médio porte").length).toBeGreaterThan(1);
   });
   it("clique em UF leva a /uf/:sigla mantendo ano, ref e janela", async () => {
     const router = renderizar("/?ano=2021&ref=selecao&janela=5");

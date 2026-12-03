@@ -1,6 +1,8 @@
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
+import { DefinicoesDaTela } from "@/components/dados/definicoes-da-tela";
 import { EstadoDaVisao } from "@/components/dados/estado-da-visao";
+import { useTentarDeNovo } from "@/lib/consultas";
 import { Carregando, ErroCarga } from "@/components/dados/estado-consulta";
 import { Kpi } from "@/components/dados/kpi";
 import { PainelLeitura } from "@/components/dados/painel-leitura";
@@ -75,6 +77,7 @@ function SecaoSemDados({ fonte }: { fonte: FonteMercado | undefined }) {
 }
 export function TelaMercado() {
   const busca = useBuscaAtual();
+  const tentarDeNovo = useTentarDeNovo();
   const periodo: Periodo = busca.periodo ?? "12m";
   const [hoje] = useState(() => new Date());
   const desde = desdeDoPeriodo(periodo, hoje);
@@ -160,7 +163,8 @@ export function TelaMercado() {
   const fontesUnicas = todasAsFontes.filter(
     (fonte, indice) => todasAsFontes.findIndex((outra) => outra.fonte_id === fonte.fonte_id) === indice,
   );
-  const consultasEmFalha = [cambio, acucar, paises, cot].filter((consulta) => consulta.isError);
+  const consultasDaTela = [cambio, acucar, paises, cot];
+  const consultasEmFalha = consultasDaTela.filter((consulta) => consulta.isError);
   const fontesCambio = fonteCambio === undefined ? [] : [fonteCambio];
   const fontesIce = fonteIce === undefined ? [] : [fonteIce];
   const fontesCot = fontesDaResposta(cot.data);
@@ -203,6 +207,7 @@ export function TelaMercado() {
             mensagemDe(consultasEmFalha[0]?.error) ??
             "Parte dos dados de mercado não carregou. As demais seções seguem normalmente."
           }
+          aoTentarDeNovo={tentarDeNovo}
         />
       )}
       <Grade colunas="indicadores">
@@ -258,7 +263,7 @@ export function TelaMercado() {
       {textoLeitura !== "" && <PainelLeitura>{textoLeitura}</PainelLeitura>}
       <Grade>
         <Card>
-          {cambio.isPending && <Carregando altura="grafico" />}
+          {cambio.isPending && <Carregando altura="grafico" aoTentarDeNovo={tentarDeNovo} />}
           {cambio.isSuccess && ptax.length === 0 && <SecaoSemDados fonte={fonteCambio} />}
           {cambio.isSuccess && ptax.length > 0 && (
             <GraficoSerie
@@ -273,7 +278,7 @@ export function TelaMercado() {
           )}
         </Card>
         <Card>
-          {acucar.isPending && <Carregando altura="grafico" />}
+          {acucar.isPending && <Carregando altura="grafico" aoTentarDeNovo={tentarDeNovo} />}
           {acucar.isSuccess && iceSerie.length === 0 && (
             <SecaoSemDados fonte={fonteDe(acucar.data, "yahoo")} />
           )}
@@ -311,7 +316,7 @@ export function TelaMercado() {
           )}
         </Card>
         <Card>
-          {cot.isPending && <Carregando altura="grafico" />}
+          {cot.isPending && <Carregando altura="grafico" aoTentarDeNovo={tentarDeNovo} />}
           {cot.isSuccess && liquidoFundos.length === 0 && liquidoProdutores.length === 0 && (
             <SecaoSemDados fonte={fonteDe(cot.data, "cftc")} />
           )}
@@ -338,7 +343,7 @@ export function TelaMercado() {
         </Card>
       </Grade>
       <Card>
-        {paises.isPending && <Carregando altura="grafico" />}
+        {paises.isPending && <Carregando altura="grafico" aoTentarDeNovo={tentarDeNovo} />}
         {paises.isSuccess && barras.every((item) => item.barras.length === 0) && (
           <SecaoSemDados fonte={fonteDe(paises.data, "usda_psd")} />
         )}
@@ -366,6 +371,7 @@ export function TelaMercado() {
           </Texto>
         )}
       </Card>
+      <DefinicoesDaTela rota="mercado" />
       <EstadoDaVisao rota="mercado" busca={busca} />
     </Pagina>
   );

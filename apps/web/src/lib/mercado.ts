@@ -47,6 +47,11 @@ export function formatarData(iso: string): string {
   const [ano, mes, dia] = iso.slice(0, 10).split("-");
   return `${dia}/${mes}/${ano}`;
 }
+const DESLOCAMENTO_DE_BRASILIA_MS = 3 * 60 * 60 * 1000;
+export function formatarInstante(iso: string): string {
+  if (iso.length <= 10) return formatarData(iso);
+  return formatarData(new Date(Date.parse(iso) - DESLOCAMENTO_DE_BRASILIA_MS).toISOString());
+}
 export function formatarReais(valor: number): string {
   return `R$ ${duasCasas.format(valor)}`;
 }
@@ -162,8 +167,8 @@ export function textoDefasagem(fonte: FonteMercado): string {
   const ate = fonte.dado_ate === null ? "sem data de dado" : `dado até ${formatarData(fonte.dado_ate)}`;
   const dias =
     fonte.defasagem_dias === null
-      ? "defasagem não informada"
-      : `defasagem de ${formatarInteiro(fonte.defasagem_dias)} ${fonte.defasagem_dias === 1 ? "dia" : "dias"}`;
+      ? "atraso não informado"
+      : `${formatarInteiro(fonte.defasagem_dias)} ${fonte.defasagem_dias === 1 ? "dia" : "dias"} de atraso`;
   return `${ate}, ${dias}`;
 }
 export interface DadosDaLeitura {

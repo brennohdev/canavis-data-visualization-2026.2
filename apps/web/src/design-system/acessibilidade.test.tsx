@@ -53,8 +53,30 @@ describe("acessibilidade com axe-core", () => {
     async (url) => {
       vi.stubGlobal("fetch", vi.fn(respostaDeApi));
       const { container } = renderizar(url);
-      await screen.findByText("Estado da visão");
+      await screen.findByText("Filtros desta tela");
       expect(await violacoes(container)).toEqual([]);
     },
   );
+  it("/metodologia com fontes, limitações e fichas carregadas não tem violações", async () => {
+    vi.stubGlobal("fetch", vi.fn(respostaDeApi));
+    const { container } = renderizar("/metodologia");
+    await screen.findByRole("heading", { level: 2, name: "Parâmetros e premissas" });
+    expect(await violacoes(container)).toEqual([]);
+  });
+  it("estado vazio com sugestão não tem violações", async () => {
+    vi.stubGlobal("fetch", vi.fn(respostaDeApi));
+    const { container } = renderizar("/municipios?area_min=999999");
+    await screen.findByRole("button", { name: "Remover a área mínima" });
+    expect(await violacoes(container)).toEqual([]);
+  });
+  it("404 e UF ausente não têm violações", async () => {
+    vi.stubGlobal("fetch", vi.fn(respostaDeApi));
+    const { container } = renderizar("/nao-existe");
+    await screen.findByRole("heading", { level: 1, name: "Não encontramos esta página" });
+    expect(await violacoes(container)).toEqual([]);
+    cleanup();
+    const outra = renderizar("/uf/XX");
+    await screen.findByText("Não encontramos a UF XX");
+    expect(await violacoes(outra.container)).toEqual([]);
+  });
 });

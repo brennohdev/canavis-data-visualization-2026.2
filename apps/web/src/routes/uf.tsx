@@ -1,5 +1,8 @@
+import { rotuloDoGrupo } from "@/lib/rotulos";
+import { FONTE_PAM } from "@/lib/fontes";
 import { useCallback, useMemo } from "react";
-import { Carregando, ErroCarga } from "@/components/dados/estado-consulta";
+import { Carregando, ErroCarga, EstadoAusente } from "@/components/dados/estado-consulta";
+import { DefinicoesDaTela } from "@/components/dados/definicoes-da-tela";
 import { EstadoDaVisao } from "@/components/dados/estado-da-visao";
 import { Kpi } from "@/components/dados/kpi";
 import { LinkRota } from "@/components/dados/link-rota";
@@ -16,7 +19,14 @@ import { Secao } from "@/components/ui/secao";
 import { Texto } from "@/components/ui/texto";
 import { ErroApi } from "@/lib/api";
 import type { Janela, Ref } from "@/lib/busca";
-import { useInsights, usePanorama, useRanking, useSerie, useTerritorios } from "@/lib/consultas";
+import {
+  useTentarDeNovo,
+  useInsights,
+  usePanorama,
+  useRanking,
+  useSerie,
+  useTerritorios,
+} from "@/lib/consultas";
 import {
   formatarDiferencaProdutividade,
   formatarInteiro,
@@ -37,7 +47,6 @@ import {
   tituloDoAchado,
   valorDoIndicador,
 } from "@/lib/pam";
-const FONTE = "Fonte: IBGE, Pesquisa Agrícola Municipal (SIDRA 1612). Cálculos CanaVis.";
 const ANO_MIN_SERIE = 2003;
 function mensagemDe(erro: unknown): string | undefined {
   return erro instanceof ErroApi ? erro.message : undefined;
@@ -47,6 +56,7 @@ function ordinal(posicao: number, total: number): string {
 }
 export function TelaUF({ sigla, ano, meta }: { sigla: string; ano: number; meta?: number }) {
   const busca = useBuscaAtual();
+  const tentarDeNovo = useTentarDeNovo();
   const irPara = useIrPara();
   const referencia: Ref = busca.ref ?? "grupo";
   const janela: Janela = busca.janela ?? 10;
@@ -144,8 +154,9 @@ export function TelaUF({ sigla, ano, meta }: { sigla: string; ano: number; meta?
     (id: string) => irPara("microrregiao", `/microrregiao/${id.replace("microrregiao:", "")}`),
     [irPara],
   );
-  const emFalha = [territorios, panorama, serie].find((consulta) => consulta.isError);
   const ufInexistente = territorios.isSuccess && alvo === undefined;
+  const consultasDaTela = [territorios, panorama, serie, insights, ...(ehPB ? [microAtual, microBase] : [])];
+  const emFalha = ufInexistente ? undefined : consultasDaTela.find((consulta) => consulta.isError);
   const sufixoInclinacao = `${janela} anos`;
   return (
     <Pagina>
@@ -160,12 +171,24 @@ export function TelaUF({ sigla, ano, meta }: { sigla: string; ano: number; meta?
           {dados?.quantidade_produzida_t === null || dados === undefined
             ? ""
             : `Produção de ${formatarInteiro(dados.quantidade_produzida_t)} t em ${formatarInteiro(dados.area_colhida_ha)} ha colhidos. `}
-          Medida em uso: {medida.eixo.toLowerCase()}.
+          Medida em uso: {medida.eixo}.
         </p>
       </CabecalhoPagina>
-      {ufInexistente && <ErroCarga mensagem={`Não encontramos a UF ${sigla}.`} />}
-      {emFalha !== undefined && <ErroCarga mensagem={mensagemDe(emFalha.error)} />}
-      {(panorama.isPending || territorios.isPending) && !ufInexistente && <Carregando />}
+      {ufInexistente && (
+        <EstadoAusente titulo={`Não encontramos a UF ${sigla}`}>
+          <p>Confira a sigla no endereço ou escolha a UF no gráfico do Panorama.</p>
+          <LinkRota destino="panorama">Ir para o Panorama</LinkRota>
+        </EstadoAusente>
+      )}
+      {emFalha !== undefined && (
+        <ErroCarga
+          mensagem={mensagemDe(emFalha.error)}
+          aoTentarDeNovo={tentarDeNovo}
+        />
+      )}
+      {(panorama.isPending || territorios.isPending) && !ufInexistente && (
+        <Carregando aoTentarDeNovo={tentarDeNovo} />
+      )}
       {dados !== undefined && (
         <Grade colunas="indicadores">
           <Kpi
@@ -213,9 +236,9 @@ export function TelaUF({ sigla, ano, meta }: { sigla: string; ano: number; meta?
             }
           />
           <Kpi
-            rotulo="Posição no grupo de escala"
+            rotulo="Posição entre as UFs de porte parecido"
             valor={posicao === undefined ? "sem grupo" : ordinal(posicao.posicao, posicao.total)}
-            detalhe={{ rotulo: "Grupo", valor: alvo?.tier ?? "sem grupo" }}
+            detalhe={{ rotulo: "Porte", valor: rotuloDoGrupo(alvo?.tier ?? null) }}
           />
           <Kpi
             rotulo="Açúcar no ATR"
@@ -238,16 +261,20 @@ export function TelaUF({ sigla, ano, meta }: { sigla: string; ano: number; meta?
           )}
         </Grade>
       )}
-      <PainelInsights insights={insights.data} carregando={insights.isPending && territorio !== ""} />
+      <PainelInsights
+        insights={insights.data}
+        carregando={insights.isPending && territorio !== ""}
+        aoTentarDeNovo={tentarDeNovo}
+      />
       <Secao rotulo="Evidência">
         <Grade colunas="pares">
           <Card>
-            {serie.isPending && <Carregando altura="grafico" />}
+            {serie.isPending && <Carregando altura="grafico" aoTentarDeNovo={tentarDeNovo} />}
             {serie.isSuccess && (
               <>
                 <GraficoSerieAnual
                   titulo={`A produtividade melhorou entre as fases ou ${ano} é um ponto isolado?`}
-                  subtitulo={`Produtividade (t/ha) por ano, ligada por linhas retas, sem suavização. A divisão em ${ANO_DIVISAO_EXPLORATORIA} é exploratória, não uma quebra confirmada.`}
+                  subtitulo={`Produtividade (t/ha) por ano, ligada por linhas retas, sem suavização. A divisão em ${ANO_DIVISAO_EXPLORATORIA} é exploratória: os testes não confirmam uma quebra.`}
                   alt={`Linha da produtividade de ${nome} de ${pontos[0]?.ano ?? ""} a ${pontos[pontos.length - 1]?.ano ?? ""}, com a média de cada fase e ${ano} em destaque${pontoAno === null ? "" : `, ${formatarProdutividade(pontoAno)}`}.`}
                   unidade="t/ha"
                   rotuloSerie={nome}
@@ -256,7 +283,7 @@ export function TelaUF({ sigla, ano, meta }: { sigla: string; ano: number; meta?
                   marco={marco}
                   destaque={destaque}
                   formatarValor={formatarProdutividade}
-                  fonteTexto={FONTE}
+                  fonteTexto={FONTE_PAM}
                   nota={
                     ehPontoIsolado
                       ? `${ano} fica acima de todos os outros anos da série. É um ponto isolado: os dados não permitem afirmar novo patamar.`
@@ -267,15 +294,15 @@ export function TelaUF({ sigla, ano, meta }: { sigla: string; ano: number; meta?
             )}
           </Card>
           <Card>
-            {serie.isPending && <Carregando altura="grafico" />}
+            {serie.isPending && <Carregando altura="grafico" aoTentarDeNovo={tentarDeNovo} />}
             {serie.isSuccess && (
               <GraficoInclinacao
                 titulo={`A tendência dos últimos ${sufixoInclinacao} é de alta, ou o intervalo inclui zero?`}
-                subtitulo="Inclinação em t/ha por ano, com intervalo de 95%. Estável quer dizer que o intervalo inclui zero: não há base para afirmar alta ou queda."
+                subtitulo="Inclinação em t/ha por ano, com intervalo de confiança de 95%. Estável quer dizer que o intervalo inclui zero: não há base para afirmar alta ou queda."
                 alt={`Inclinação da produtividade de ${nome} na janela de ${sufixoInclinacao}: ${linhasInclinacao.map((linha) => `${linha.rotulo}, ${PALAVRA_CLASSE[linha.classe]}`).join("; ")}.`}
                 unidade="t/ha por ano"
                 linhas={linhasInclinacao}
-                fonteTexto={`${FONTE} Janela escolhida na barra de filtros.`}
+                fonteTexto={`${FONTE_PAM} Janela escolhida na barra de filtros.`}
               />
             )}
           </Card>
@@ -283,7 +310,9 @@ export function TelaUF({ sigla, ano, meta }: { sigla: string; ano: number; meta?
         {ehPB && (
           <Grade colunas="pares">
             <Card>
-              {microAtual.isPending && <Carregando altura="grafico" />}
+              {microAtual.isPending && (
+                <Carregando altura="grafico" aoTentarDeNovo={tentarDeNovo} />
+              )}
               {microAtual.isSuccess && (
                 <GraficoRanking
                   titulo="Quais microrregiões da Paraíba têm a maior produtividade?"
@@ -300,12 +329,14 @@ export function TelaUF({ sigla, ano, meta }: { sigla: string; ano: number; meta?
                   }
                   aoSelecionar={abrirMicro}
                   clicavel="Clique em uma barra para abrir a microrregião."
-                  fonteTexto={FONTE}
+                  fonteTexto={FONTE_PAM}
                 />
               )}
             </Card>
             <Card>
-              {(microAtual.isPending || microBase.isPending) && <Carregando altura="grafico" />}
+              {(microAtual.isPending || microBase.isPending) && (
+                <Carregando altura="grafico" aoTentarDeNovo={tentarDeNovo} />
+              )}
               {microAtual.isSuccess && microBase.isSuccess && (
                 <GraficoRanking
                   titulo={`Quais microrregiões ganharam ou perderam produtividade desde ${anoBase}?`}
@@ -320,7 +351,7 @@ export function TelaUF({ sigla, ano, meta }: { sigla: string; ano: number; meta?
                   eixo={{ esquerda: "perdeu", direita: "ganhou" }}
                   aoSelecionar={abrirMicro}
                   clicavel="Clique em uma barra para abrir a microrregião."
-                  fonteTexto={FONTE}
+                  fonteTexto={FONTE_PAM}
                 />
               )}
             </Card>
@@ -370,6 +401,7 @@ export function TelaUF({ sigla, ano, meta }: { sigla: string; ano: number; meta?
           </Fila>
         </Card>
       </Secao>
+      <DefinicoesDaTela rota="uf" />
       <EstadoDaVisao rota="uf" busca={busca} />
     </Pagina>
   );

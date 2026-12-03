@@ -29,12 +29,12 @@ export const MEDIDA_DA_REF: Record<Ref, MedidaDaRef> = {
   },
   grupo: {
     id: "desvio_vs_grupo",
-    rotuloKpi: "Contra o grupo de escala",
-    eixo: "Desvio da produtividade contra o grupo de escala (%)",
+    rotuloKpi: "Contra as UFs de porte parecido",
+    eixo: "Desvio da produtividade contra as UFs de porte parecido (%)",
     unidadeBarra: "%",
     comSinal: true,
-    contra: "média do seu grupo de escala",
-    curto: "do grupo de escala",
+    contra: "média das UFs de porte parecido",
+    curto: "das UFs de porte parecido",
   },
   participacao: {
     id: "participacao_regional",
@@ -56,7 +56,7 @@ export function valorDoIndicador(panorama: PanoramaResposta | undefined, id: str
 }
 export const PERGUNTA_DO_GRAFICO: Record<Ref, string> = {
   selecao: "Quais UFs produzem acima ou abaixo da média das UFs com dados?",
-  grupo: "Quais UFs produzem acima ou abaixo da média do seu próprio grupo de escala?",
+  grupo: "Quais UFs produzem acima ou abaixo da média das UFs de porte parecido?",
   participacao: "Quanto cada UF pesa na produção das UFs com dados?",
 };
 export function tituloDoAchado(

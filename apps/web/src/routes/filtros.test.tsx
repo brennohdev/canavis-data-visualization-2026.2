@@ -34,7 +34,7 @@ describe("cada controle muda a URL", () => {
     ["/", "Ano", "2021", "?ano=2021"],
     ["/", "Referência", "selecao", "?ref=selecao"],
     ["/", "Janela", "5", "?janela=5"],
-    ["/", "Tier", "grande", "?tier=grande"],
+    ["/", "Porte das UFs", "grande", "?tier=grande"],
     ["/", "Indicador", "mix", "?ind=mix"],
     ["/uf/PB", "Ano", "2020", "?ano=2020"],
     ["/uf/PB", "Referência", "participacao", "?ref=participacao"],
@@ -67,7 +67,7 @@ describe("cada controle muda a URL", () => {
 
 describe("barra de filtros por rota", () => {
   it.each([
-    ["/", ["Ano", "Referência", "Tier", "Indicador", "Janela"]],
+    ["/", ["Ano", "Referência", "Porte das UFs", "Indicador", "Janela"]],
     ["/uf/PB", ["Ano", "Referência", "Janela", "Meta (t/ha)"]],
     ["/microrregiao/25021", ["Ano", "Janela"]],
     ["/municipio/2507507", ["Ano"]],
@@ -168,7 +168,7 @@ describe("números vindos da API", () => {
   it("/ muda o título e a barra conforme a referência", async () => {
     renderizar("/");
     expect(
-      await screen.findByRole("heading", { level: 1, name: /produtividade 3,4% acima da média do seu grupo/ }),
+      await screen.findByRole("heading", { level: 1, name: /produtividade 3,4% acima da média das UFs de porte parecido/ }),
     ).toBeInTheDocument();
     expect(screen.getByText("3,41 %", { exact: false, selector: "[data-kpi]" })).toBeInTheDocument();
     fireEvent.change(screen.getByLabelText("Referência"), { target: { value: "selecao" } });
