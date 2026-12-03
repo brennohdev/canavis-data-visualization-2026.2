@@ -41,7 +41,7 @@ test("a metodologia declara fontes, licenças e as limitações das decisões", 
   await expect(zero).not.toContainText("ADR");
   await expect(page.locator("[data-limitacao='produtividade-municipal-poucos-valores']")).toContainText("13 valores distintos");
   await expect(page.locator("[data-limitacao='pam-2023']")).toBeVisible();
-  await expect(page.locator("[data-limitacao='conab-estimativa']")).toContainText("previsão");
+  await expect(page.locator("[data-limitacao='conab-estimativa']")).toContainText("estimativa");
   const quebra = page.locator("[data-limitacao='quebra-nao-confirmada']");
   await expect(quebra).toContainText("divisão exploratória");
   await expect(quebra).not.toContainText("ADR");

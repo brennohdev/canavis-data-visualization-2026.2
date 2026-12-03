@@ -6,6 +6,7 @@ from canavis_api.dominio.indicadores import (
     FonteGold,
     IndicadorSerie,
     LinhaIndustria,
+    CalculoSensibilidade,
     LinhaProducao,
     Metodologia,
     Nivel,
@@ -80,6 +81,12 @@ class CalculoIndicadores(Protocol):
         self, anidro_mil_l: float | None, hidratado_mil_l: float | None
     ) -> float | None: ...
     def tendencias(self, anos: list[int], valores: list[float | None]) -> tuple[Tendencia, ...]: ...
+    def sensibilidade_share_preco(
+        self,
+        shares: dict[int, float],
+        preco_usd_kg: list[tuple[date, float]],
+        cambio_brl_usd: list[tuple[date, float]],
+    ) -> CalculoSensibilidade: ...
 
 
 class CatalogoRepositorio(Protocol):

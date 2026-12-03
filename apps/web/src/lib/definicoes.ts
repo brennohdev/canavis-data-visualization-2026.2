@@ -13,6 +13,9 @@ export const NOME_DO_INDICADOR = {
   tendencia_inclinacao_10a: "Tendência da produtividade em 10 anos",
   tendencia_inclinacao_21a: "Tendência da produtividade em 21 anos",
   tendencia_inclinacao_sem_ultimo_ano: "Tendência da produtividade sem o último ano",
+  tendencia_leitura_robusta: "Conferência da tendência com menos peso a anos atípicos",
+  preco_acucar_mundo_reais: "Açúcar do mundo em reais por tonelada, média da safra",
+  sensibilidade_mix_preco: "Relação entre o preço do açúcar e a fatia de açúcar",
   situacao_cobertura: "Situação de cobertura do dado",
   cambio_ptax: "Dólar PTAX (venda)",
   preco_ice_acucar: "Açúcar nº 11 na bolsa ICE",
@@ -26,6 +29,7 @@ const TENDENCIAS = [
   "tendencia_inclinacao_10a",
   "tendencia_inclinacao_21a",
   "tendencia_inclinacao_sem_ultimo_ano",
+  "tendencia_leitura_robusta",
 ] as const;
 export const INDICADORES_POR_ROTA = {
   panorama: [
@@ -44,6 +48,8 @@ export const INDICADORES_POR_ROTA = {
     "nivel_suavizado",
     "oscilacao",
     ...TENDENCIAS,
+    "preco_acucar_mundo_reais",
+    "sensibilidade_mix_preco",
   ],
   microrregiao: [
     "produtividade_ponderada",

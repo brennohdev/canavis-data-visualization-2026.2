@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
+import { SELETOR_NOME_TECNICO } from "@/components/ui/nome-tecnico";
 
 interface PadraoProibido {
   id: string;
@@ -18,9 +19,17 @@ export function padroesProibidos(): { id: string; regex: RegExp }[] {
   }));
 }
 
-export function textoVisivel(raiz: ParentNode): string[] {
+export const ROTA_COM_NOME_TECNICO = "/metodologia";
+export function isentaNomeTecnico(caminho: string): boolean {
+  return caminho.split(/[?#]/)[0] === ROTA_COM_NOME_TECNICO;
+}
+export function textoVisivel(raiz: ParentNode, opcoes: { isentarNomeTecnico?: boolean } = {}): string[] {
   const textos: string[] = [];
-  const corpo = raiz instanceof Document ? raiz.body : (raiz as Element);
+  const original = raiz instanceof Document ? raiz.body : (raiz as Element);
+  const corpo = original.cloneNode(true) as Element;
+  if (opcoes.isentarNomeTecnico === true) {
+    for (const elemento of Array.from(corpo.querySelectorAll(SELETOR_NOME_TECNICO))) elemento.remove();
+  }
   textos.push(corpo.textContent ?? "");
   for (const elemento of Array.from(corpo.querySelectorAll("*"))) {
     for (const atributo of ATRIBUTOS_DE_TEXTO) {

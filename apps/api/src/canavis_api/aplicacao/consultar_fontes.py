@@ -11,7 +11,7 @@ from canavis_api.dominio.erros import DadosIndisponiveis, MercadoIndisponivel
 from canavis_api.dominio.indicadores import FonteDados, FonteGold
 from canavis_api.dominio.mercado import FONTES_MERCADO, FonteMercado
 
-ROTULO_PREVISAO = "previsão"
+ROTULO_PREVISAO = "estimativa"
 SITUACAO_PREVISAO = "PREVISAO"
 
 

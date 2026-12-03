@@ -26,7 +26,10 @@ CHAVES_DE_TEXTO = {
     "periodicidade",
     "unidade",
     "grupo",
+    "nome_tecnico",
 }
+CHAVE_ISENTA_NA_METODOLOGIA = "nome_tecnico"
+CAMINHO_COM_NOME_TECNICO = "/api/v1/metodologia"
 VALORES_DE_MAQUINA = {"snapshot", "ao_vivo"}
 
 
@@ -37,22 +40,27 @@ def _padroes():
     ]
 
 
-def _textos(valor, chave=None):
+def _textos(valor, chave=None, isentar_nome_tecnico=False):
     if isinstance(valor, dict):
         for k, v in valor.items():
-            yield from _textos(v, k)
+            yield from _textos(v, k, isentar_nome_tecnico)
     elif isinstance(valor, list):
         for item in valor:
-            yield from _textos(item, chave)
-    elif isinstance(valor, str) and chave in CHAVES_DE_TEXTO and valor not in VALORES_DE_MAQUINA:
+            yield from _textos(item, chave, isentar_nome_tecnico)
+    elif (
+        isinstance(valor, str)
+        and chave in CHAVES_DE_TEXTO
+        and valor not in VALORES_DE_MAQUINA
+        and not (isentar_nome_tecnico and chave == CHAVE_ISENTA_NA_METODOLOGIA)
+    ):
         yield valor
 
 
-def achados(payload):
+def achados(payload, isentar_nome_tecnico=False):
     return sorted(
         {
             (identificador, texto[:90])
-            for texto in _textos(payload)
+            for texto in _textos(payload, None, isentar_nome_tecnico)
             for identificador, padrao in _padroes()
             if padrao.search(texto)
         }
@@ -96,7 +104,6 @@ def test_texto_comum_nao_dispara_nenhum_padrao():
 @pytest.mark.parametrize(
     "caminho",
     [
-        "/api/v1/metodologia",
         "/api/v1/fontes",
         "/api/v1/insights?territorio=uf:25&ano=2023&ref=grupo&meta=70&mercado=true",
         "/api/v1/insights?territorio=uf:25&ano=2023&ref=selecao&mercado=true",
@@ -118,3 +125,52 @@ def test_textos_servidos_pela_api_nao_trazem_jargao_interno(cliente, caminho):
     resposta = cliente.get(caminho)
     assert resposta.status_code == 200, resposta.text
     assert achados(resposta.json()) == []
+
+
+def test_a_metodologia_so_isenta_o_campo_nome_tecnico(cliente):
+    resposta = cliente.get(CAMINHO_COM_NOME_TECNICO)
+    assert resposta.status_code == 200, resposta.text
+    payload = resposta.json()
+    assert achados(payload, isentar_nome_tecnico=True) == []
+    nomes = [
+        item["nome_tecnico"]
+        for secao in ("indicadores", "limitacoes")
+        for item in payload[secao]
+        if item.get("nome_tecnico")
+    ]
+    assert len(nomes) >= 6
+    assert achados(payload) != []
+
+
+def test_a_isencao_nao_cobre_outros_campos_nem_outros_caminhos():
+    amostra = {"nome_tecnico": "Theil-Sen e Chow", "texto": "Teste de Chow com Theil-Sen"}
+    assert {i for i, _ in achados(amostra)} == {"estatistica-interna", "metodo-estatistico"}
+    assert {t for _, t in achados(amostra, isentar_nome_tecnico=True)} == {
+        "Teste de Chow com Theil-Sen"
+    }
+    assert achados({"nome_tecnico": "Theil-Sen"}) != []
+
+
+def test_nenhuma_outra_resposta_traz_nome_tecnico(cliente):
+    for caminho in ("/api/v1/fontes", "/api/v1/indicadores/tendencias?nivel=uf&janela=21"):
+        resposta = cliente.get(caminho)
+        assert "nome_tecnico" not in resposta.text
+
+
+@pytest.mark.parametrize(
+    "texto",
+    [
+        "com intervalo de confiança de 95%",
+        "o Intervalo de Confiança aproximado",
+        "confiança de 95% na inclinação",
+        "Intervalo de 95%",
+        "IC 95%",
+        "IC95",
+    ],
+)
+def test_a_lista_pega_intervalo_de_confianca_e_variantes(texto):
+    assert "intervalo-de-confianca" in {i for i, _ in achados({"texto": texto})}
+
+
+def test_margem_de_incerteza_passa():
+    assert achados({"texto": "A margem de incerteza vai de 1,1 a 2,4 t/ha."}) == []
