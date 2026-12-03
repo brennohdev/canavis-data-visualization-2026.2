@@ -64,6 +64,13 @@ import { Fila, ListaFila } from "@/components/ui/fila";
 import { Secao } from "@/components/ui/secao";
 import { GraficoInclinacao } from "@/components/ui/grafico-inclinacao";
 import { GraficoRanking } from "@/components/ui/grafico-ranking";
+import { GraficoMapa } from "@/components/ui/grafico-mapa";
+import { GraficoMultiplos } from "@/components/ui/grafico-multiplos";
+import { GraficoSlope } from "@/components/ui/grafico-slope";
+import { LegendaGrafico } from "@/components/ui/legenda-grafico";
+import { Pilha } from "@/components/ui/pilha";
+import { VerMais } from "@/components/ui/ver-mais";
+import { linhasDePosicao } from "@/lib/slope";
 import { GraficoSerieAnual } from "@/components/ui/grafico-serie-anual";
 import { Grafico } from "@/components/ui/grafico";
 import { GraficoBarras } from "@/components/ui/grafico-barras";
@@ -1405,5 +1412,183 @@ describe("componentes da metodologia", () => {
     expect(within(regiao).getByRole("link", { name: "Posição líquida dos fundos no açúcar" })).toHaveAttribute("href", "/metodologia#posicao_liquida_cot");
     expect(within(regiao).getByRole("link", { name: "Fontes e licenças" })).toHaveAttribute("href", "/metodologia#fontes");
     expect(within(regiao).getByRole("link", { name: "Limitações" })).toHaveAttribute("href", "/metodologia#limitacoes");
+  });
+});
+
+const quadrado = (x: number) => ({
+  type: "Polygon",
+  coordinates: [[[x, 0], [x, 1], [x + 1, 1], [x + 1, 0], [x, 0]]],
+});
+describe("LegendaGrafico e Pilha", () => {
+  it("LegendaGrafico lista amostras escondidas da leitura com o rótulo em texto", () => {
+    const { container } = render(
+      <LegendaGrafico
+        titulo="Legenda"
+        itens={[
+          { id: "a", tom: "rampa1", rotulo: "menos de 40" },
+          { id: "b", tom: "ausente", rotulo: "sem informação" },
+        ]}
+      />,
+    );
+    expect(screen.getByText("Legenda")).toBeInTheDocument();
+    expect(screen.getAllByRole("listitem")).toHaveLength(2);
+    expect(container.querySelector(".bg-rampa-1")).toHaveAttribute("aria-hidden", "true");
+    expect(container.querySelector(".hachura-ausente")).toBeInTheDocument();
+  });
+  it("Pilha empilha os filhos e não aceita className", () => {
+    const { container } = render(<Pilha><p>um</p><p>dois</p></Pilha>);
+    expect(container.firstElementChild).toHaveClass("flex-col");
+    expectTypeOf<ComponentProps<typeof Pilha>>().not.toHaveProperty("className");
+  });
+});
+describe("VerMais", () => {
+  it("nasce fechado, não monta o conteúdo e avisa na primeira abertura", () => {
+    const aoAbrir = vi.fn();
+    const { container } = render(
+      <VerMais titulo="Ver mais" descricao="Detalhe" aoAbrir={aoAbrir}>
+        <p>conteúdo</p>
+      </VerMais>,
+    );
+    const detalhes = container.querySelector("details") as HTMLDetailsElement;
+    expect(detalhes.open).toBe(false);
+    expect(screen.queryByText("conteúdo")).toBeNull();
+    expect(detalhes.querySelector("summary")).toHaveTextContent("Ver mais");
+    detalhes.open = true;
+    fireEvent(detalhes, new Event("toggle"));
+    expect(screen.getByText("conteúdo")).toBeInTheDocument();
+    expect(aoAbrir).toHaveBeenCalledTimes(1);
+  });
+  it("não aceita className nem style", () => {
+    expectTypeOf<ComponentProps<typeof VerMais>>().not.toHaveProperty("className");
+    expectTypeOf<ComponentProps<typeof VerMais>>().not.toHaveProperty("style");
+  });
+});
+describe("GraficoMapa", () => {
+  const areas = [
+    { id: "uf:25", rotulo: "Paraíba", rotuloNoMapa: "PB", valor: 64.7, texto: "64,70 t/ha", geometria: quadrado(0), destaque: true },
+    { id: "uf:35", rotulo: "São Paulo", valor: 85, texto: "85,00 t/ha", geometria: quadrado(1.2) },
+    { id: "uf:12", rotulo: "Acre", valor: null, texto: "sem informação", geometria: quadrado(2.4) },
+  ];
+  const base = {
+    titulo: "Onde a Paraíba está no mapa?",
+    alt: "Mapa por UF",
+    unidade: "Produtividade (t/ha)",
+    colunaRotulo: "UF",
+    areas,
+    cortes: [40, 50, 60, 70, 80],
+    tituloLegenda: "Produtividade (t/ha)",
+    rotuloSemProducao: "sem produção de cana",
+    rotuloAusente: "sem informação",
+  };
+  it("pinta cada área pela classe da rampa e o ausente com hachura, nunca como zero", () => {
+    const { container } = render(<GraficoMapa {...base} />);
+    const svg = container.querySelector("svg");
+    expect(svg?.querySelector('g[fill="var(--color-rampa-4)"] path')).toBeInTheDocument();
+    expect(svg?.querySelector('g[fill="var(--color-rampa-6)"] path')).toBeInTheDocument();
+    expect(svg?.querySelector('g[fill="url(#hachura-ausente)"] path')).toBeInTheDocument();
+    expect(svg?.querySelector('g[fill="var(--color-rampa-1)"]')).toBeNull();
+    expect(svg).toHaveTextContent("PB");
+  });
+  it("sem produção ganha o cinza claro e sem informação segue com a hachura", () => {
+    const comZero = [
+      ...areas,
+      { id: "uf:99", rotulo: "Zerada", valor: null, texto: "sem produção de cana", geometria: quadrado(3.6), semProducao: true },
+    ];
+    const { container } = render(<GraficoMapa {...base} areas={comZero} />);
+    const svg = container.querySelector("svg");
+    expect(svg?.querySelectorAll('g[fill="var(--color-sem-producao)"] path')).toHaveLength(1);
+    expect(svg?.querySelectorAll('g[fill="url(#hachura-ausente)"] path')).toHaveLength(1);
+    expect(container.querySelector(".bg-sem-producao")).toHaveAttribute("aria-hidden", "true");
+    expect(container.querySelector(".hachura-ausente")).toBeInTheDocument();
+    expect(screen.getByRole("row", { name: /Zerada/ })).toHaveTextContent("sem produção de cana");
+  });
+  it("mostra a legenda com as seis classes e o ausente", () => {
+    render(<GraficoMapa {...base} />);
+    for (const rotulo of ["menos de 40", "40 a 50", "70 a 80", "80 ou mais", "sem produção de cana", "sem informação"]) {
+      expect(screen.getByText(rotulo, { selector: "li" })).toBeInTheDocument();
+    }
+  });
+  it("a tabela equivalente traz um botão por UF que seleciona o território", () => {
+    const aoSelecionar = vi.fn();
+    render(<GraficoMapa {...base} aoSelecionar={aoSelecionar} />);
+    expect(screen.getByRole("row", { name: /Acre/ })).toHaveTextContent("sem informação");
+    fireEvent.click(screen.getByRole("button", { name: "Abrir Paraíba" }));
+    expect(aoSelecionar).toHaveBeenCalledWith("uf:25");
+  });
+  it("clicar na área do mapa seleciona o território", () => {
+    const aoSelecionar = vi.fn();
+    const { container } = render(<GraficoMapa {...base} aoSelecionar={aoSelecionar} />);
+    const caminhos = container.querySelectorAll(".areas-clicaveis path");
+    expect(caminhos).toHaveLength(3);
+    fireEvent.click(caminhos[1] as Element);
+    expect(aoSelecionar).toHaveBeenCalledWith("uf:35");
+  });
+});
+describe("GraficoSlope", () => {
+  const linhas = linhasDePosicao([
+    { id: "a", rotulo: "AA", nome: "Alfa", inicio: 50, fim: 70 },
+    { id: "b", rotulo: "BB", nome: "Beta", inicio: 60, fim: 55 },
+    { id: "c", rotulo: "CC", nome: "Gama", inicio: null, fim: 40 },
+  ]);
+  const base = {
+    titulo: "Quem ganhou ou perdeu posição desde 2013?",
+    alt: "Inclinação entre 2013 e 2023",
+    anoInicial: 2013,
+    anoFinal: 2023,
+    linhas,
+    destaque: "a",
+    formatarValor: (valor: number) => valor.toFixed(1).replace(".", ","),
+  };
+  it("desenha uma linha por UF com os dois anos e rótulos de posição", () => {
+    const { container } = render(<GraficoSlope {...base} />);
+    const svg = container.querySelector("svg");
+    expect(svg).toHaveTextContent("2013");
+    expect(svg).toHaveTextContent("2023");
+    expect(svg).toHaveTextContent("2º AA");
+    expect(svg).toHaveTextContent("1º AA");
+    expect(svg?.querySelectorAll("g[aria-label=\"link\"] path")).toHaveLength(2);
+    expect(screen.getByText("ganhou posição", { selector: "li" })).toBeInTheDocument();
+  });
+  it("a tabela diz quem ganhou, perdeu e quem ficou sem comparação, sem virar zero", () => {
+    render(<GraficoSlope {...base} />);
+    expect(screen.getByRole("row", { name: /Alfa/ })).toHaveTextContent("ganhou posição");
+    expect(screen.getByRole("row", { name: /Beta/ })).toHaveTextContent("perdeu posição");
+    const gama = screen.getByRole("row", { name: /Gama/ });
+    expect(gama).toHaveTextContent("sem informação");
+    expect(gama).toHaveTextContent("sem comparação");
+  });
+});
+describe("GraficoMultiplos", () => {
+  const pontos = [2003, 2013, 2023].map((ano, i) => ({ ano, valor: 50 + i * 5 }));
+  const paineis = [
+    { id: "m1", rotulo: "Sapé", classe: "sobe" as const, pontos },
+    { id: "m2", rotulo: "Patos", classe: "estavel" as const, pontos: [{ ano: 2013, valor: 40 }, { ano: 2023, valor: null }] },
+  ];
+  const base = {
+    titulo: "Quais microrregiões ganham ou perdem de forma consistente?",
+    alt: "Quadros pequenos",
+    unidade: "t/ha",
+    paineis,
+    referencia: { rotulo: "Paraíba", pontos },
+    anoInicial: 2003,
+    anoFinal: 2023,
+    anoMarco: 2013,
+    janela: 10,
+    formatarValor: (valor: number) => `${valor} t/ha`,
+  };
+  it("escreve nome e tendência em palavras em cada quadro", () => {
+    const { container } = render(<GraficoMultiplos {...base} />);
+    const svg = container.querySelector("svg");
+    expect(svg).toHaveTextContent("Sapé");
+    expect(svg).toHaveTextContent("▲ sobe");
+    expect(svg).toHaveTextContent("■ estável");
+  });
+  it("a tabela traz os valores de dois anos e marca o ausente como sem informação", () => {
+    const aoSelecionar = vi.fn();
+    render(<GraficoMultiplos {...base} aoSelecionar={aoSelecionar} />);
+    expect(screen.getByRole("row", { name: /Sapé/ })).toHaveTextContent("60 t/ha");
+    expect(screen.getByRole("row", { name: /Patos/ })).toHaveTextContent("sem informação");
+    fireEvent.click(screen.getByRole("button", { name: "Abrir Patos" }));
+    expect(aoSelecionar).toHaveBeenCalledWith("m2");
   });
 });

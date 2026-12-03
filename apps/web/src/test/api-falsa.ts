@@ -114,6 +114,22 @@ function serieIndicador(url: URL) {
     tendencias: [5, 10, 21].flatMap((j) => [tendencia(j, false), tendencia(j, true)]),
   };
 }
+function quadrado(deslocamento: number) {
+  return {
+    type: "Polygon",
+    coordinates: [[[deslocamento, 0], [deslocamento, 1], [deslocamento + 1, 1], [deslocamento + 1, 0], [deslocamento, 0]]],
+  };
+}
+function malha(url: URL) {
+  const nivel = url.searchParams.get("nivel");
+  const ids = nivel === "microrregiao"
+    ? ["microrregiao:25021", "microrregiao:25013", "microrregiao:25099", "microrregiao:25098"]
+    : TERRITORIOS_UF.map((t) => t.territorio_id);
+  return {
+    atribuicao: "Fonte: IBGE, Malhas Territoriais. Simplificação do CanaVis.",
+    areas: ids.map((id, i) => ({ territorio_id: id, geometria: quadrado(i * 1.2) })),
+  };
+}
 const INSIGHTS = {
   itens: [
     {
@@ -484,7 +500,8 @@ export async function respostaDeApi(url: string | URL | Request): Promise<Respon
   if (endereco.includes("/api/v1/insights")) corpo = INSIGHTS;
   if (endereco.includes("/api/v1/cenarios/simular")) corpo = simulacao(analisada);
   if (endereco.includes("/api/v1/prioridades")) corpo = PRIORIDADES;
-  if (endereco.includes("/api/v1/territorios")) {
+  if (endereco.includes("/api/v1/territorios/malha")) corpo = malha(analisada);
+  else if (endereco.includes("/api/v1/territorios")) {
     const nivel = analisada.searchParams.get("nivel");
     const lista =
       nivel === "microrregiao"

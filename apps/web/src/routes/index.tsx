@@ -10,8 +10,10 @@ import { CabecalhoPagina } from "@/components/ui/cabecalho-pagina";
 import { Card } from "@/components/ui/card";
 import { Fila } from "@/components/ui/fila";
 import { Grade } from "@/components/ui/grade";
+import { GraficoMapa } from "@/components/ui/grafico-mapa";
 import { GraficoRanking, type ItemRanking } from "@/components/ui/grafico-ranking";
 import { Pagina } from "@/components/ui/pagina";
+import { Pilha } from "@/components/ui/pilha";
 import { Secao } from "@/components/ui/secao";
 import { Texto } from "@/components/ui/texto";
 import { Titulo } from "@/components/ui/titulo";
@@ -23,6 +25,7 @@ import { rotuloDoGrupo } from "@/lib/rotulos";
 import {
   useTentarDeNovo,
   useInsights,
+  useMalha,
   usePanorama,
   useRanking,
   useSerie,
@@ -36,6 +39,7 @@ import {
   formatarPercentualSinal,
   formatarProdutividade,
 } from "@/lib/formato";
+import { CORTES_PRODUTIVIDADE, areasDoMapa, textoDaProdutividade } from "@/lib/mapa";
 import { useAtualizarBusca, useBuscaAtual, useIrPara } from "@/lib/navegacao";
 import {
   MEDIDA_DA_REF,
@@ -45,6 +49,7 @@ import {
   valorDoIndicador,
 } from "@/lib/pam";
 const PB = "uf:25";
+const SEM_ROTULO_NO_MAPA = new Set(["DF", "SE", "AL", "RN", "PE"]);
 function variacaoDeDesvio(valor: number | null, contra: string): VariacaoKpi | undefined {
   if (valor === null) return undefined;
   const acima = valor > 0;
@@ -73,6 +78,7 @@ export function TelaInicio({ ano, referencia }: { ano: number; referencia: Ref }
   const produtividade = useRanking("uf", "produtividade_ponderada", ano);
   const participacao = useRanking("uf", "participacao_regional", ano);
   const insights = useInsights(PB, ano, referencia);
+  const malha = useMalha("uf");
   const pares = useMemo(
     () =>
       (territorios.data?.territorios ?? []).map((item) => ({
@@ -112,6 +118,19 @@ export function TelaInicio({ ano, referencia }: { ano: number; referencia: Ref }
         })),
     [barras.data, tierFiltrado, tiers, medida],
   );
+  const areasMapa = useMemo(
+    () =>
+      areasDoMapa(malha.data?.areas ?? [], produtividade.data?.itens ?? [], {
+        destaque: PB,
+        nomeCurto: (nome) => nome,
+        rotuloNoMapa: (id) => {
+          const sigla = siglas.get(id);
+          return sigla === undefined || SEM_ROTULO_NO_MAPA.has(sigla) ? undefined : sigla;
+        },
+      }),
+    [malha.data, produtividade.data, siglas],
+  );
+  const itemPB = produtividade.data?.itens.find((item) => item.territorio_id === PB);
   const abrirUF = useCallback(
     (id: string) => {
       const sigla = siglas.get(id);
@@ -154,7 +173,7 @@ export function TelaInicio({ ano, referencia }: { ano: number; referencia: Ref }
     atualizar,
   );
   const posicaoPB = linhasPar.findIndex((linha) => linha.destaque === true) + 1;
-  const consultasDaTela = [panorama, serie, territorios, barras, produtividade, participacao];
+  const consultasDaTela = [panorama, serie, territorios, barras, produtividade, participacao, malha];
   const emFalha = consultasDaTela.find((consulta) => consulta.isError);
   const subtituloTabela =
     grupoMostrado === null
@@ -247,6 +266,30 @@ export function TelaInicio({ ano, referencia }: { ano: number; referencia: Ref }
               />
             )}
           </Card>
+          <Pilha>
+          <Card>
+            {(malha.isPending || produtividade.isPending) && (
+              <Carregando altura="grafico" aoTentarDeNovo={tentarDeNovo} />
+            )}
+            {malha.isSuccess && produtividade.isSuccess && (
+              <GraficoMapa
+                titulo="Onde a Paraíba está no mapa?"
+                subtitulo={`Produtividade por UF em ${ano} (t/ha). A Paraíba tem contorno escuro. Quanto mais escuro o verde, maior a produtividade.`}
+                alt={`Mapa do Brasil por UF, colorido pela produtividade em ${ano}. A Paraíba tem ${itemPB === undefined ? "sem informação" : textoDaProdutividade(itemPB.valor, itemPB.situacao)}. A tabela abaixo traz os valores de cada UF.`}
+                unidade="Produtividade (t/ha)"
+                colunaRotulo="UF"
+                areas={areasMapa}
+                cortes={CORTES_PRODUTIVIDADE}
+                tituloLegenda="Produtividade (t/ha)"
+                rotuloSemProducao="sem produção de cana"
+                rotuloAusente="sem informação"
+                aoSelecionar={abrirUF}
+                clicavel="Clique em uma UF para abrir o detalhe. O ano, a referência e a janela são mantidos."
+                fonteTexto={`${FONTE_PAM} ${malha.data.atribuicao}`}
+                altura={400}
+              />
+            )}
+          </Card>
           <Card>
             <Titulo nivel={2}>
               {ind === "participacao"
@@ -288,6 +331,7 @@ export function TelaInicio({ ano, referencia }: { ano: number; referencia: Ref }
               </>
             )}
           </Card>
+          </Pilha>
         </Grade>
       </Secao>
       <Secao rotulo="Detalhe">

@@ -10,6 +10,7 @@ import { ListaFontes } from "@/components/dados/selo-fonte";
 import { CabecalhoPagina } from "@/components/ui/cabecalho-pagina";
 import { Card } from "@/components/ui/card";
 import { Grade } from "@/components/ui/grade";
+import { VerMais } from "@/components/ui/ver-mais";
 import { GraficoBarras } from "@/components/ui/grafico-barras";
 import { GraficoSerie, type SerieGrafico } from "@/components/ui/grafico-serie";
 import { Pagina } from "@/components/ui/pagina";
@@ -342,7 +343,10 @@ export function TelaMercado() {
           )}
         </Card>
       </Grade>
-      <Card>
+      <VerMais
+        titulo="Produção e exportação por país"
+        descricao="Brasil, Índia, Tailândia e China, em dado anual do USDA."
+      >
         {paises.isPending && <Carregando altura="grafico" aoTentarDeNovo={tentarDeNovo} />}
         {paises.isSuccess && barras.every((item) => item.barras.length === 0) && (
           <SecaoSemDados fonte={fonteDe(paises.data, "usda_psd")} />
@@ -370,7 +374,7 @@ export function TelaMercado() {
             China.
           </Texto>
         )}
-      </Card>
+      </VerMais>
       <DefinicoesDaTela rota="mercado" />
       <EstadoDaVisao rota="mercado" busca={busca} />
     </Pagina>

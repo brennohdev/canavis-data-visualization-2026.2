@@ -11,6 +11,7 @@ from canavis_api.aplicacao.consultar_cambio import ConsultarCambio
 from canavis_api.aplicacao.consultar_cot import ConsultarCot
 from canavis_api.aplicacao.consultar_fontes import ConsultarFontes
 from canavis_api.aplicacao.consultar_insights import ConsultarInsights
+from canavis_api.aplicacao.consultar_malha import ConsultarMalha
 from canavis_api.aplicacao.consultar_metodologia import ConsultarMetodologia
 from canavis_api.aplicacao.consultar_mix import ConsultarMix
 from canavis_api.aplicacao.consultar_municipios import ConsultarMunicipios
@@ -28,6 +29,7 @@ from canavis_api.apresentacao.controladores.filtros import FiltrosControlador
 from canavis_api.apresentacao.controladores.fontes import FontesControlador
 from canavis_api.apresentacao.controladores.indicadores import IndicadoresControlador
 from canavis_api.apresentacao.controladores.insights import InsightsControlador
+from canavis_api.apresentacao.controladores.malhas import MalhasControlador
 from canavis_api.apresentacao.controladores.mercado import MercadoControlador
 from canavis_api.apresentacao.controladores.metodologia import MetodologiaControlador
 from canavis_api.apresentacao.controladores.municipios import MunicipiosControlador
@@ -39,6 +41,7 @@ from canavis_api.apresentacao.spa import montar_spa
 from canavis_api.repositorios.construcao_json import ConstrucaoJson
 from canavis_api.repositorios.gold_duckdb import GoldDuckDB
 from canavis_api.repositorios.indicadores_duckdb import IndicadoresDuckDB
+from canavis_api.repositorios.malha_geojson import MalhaGeoJson
 from canavis_api.repositorios.mercado_ao_vivo import MercadoAoVivo, criar_fontes_ao_vivo
 from canavis_api.repositorios.mercado_duckdb import MercadoDuckDB
 from canavis_api.repositorios.producao_duckdb import ProducaoDuckDB
@@ -75,6 +78,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         SaudeControlador(ConsultarSaude(VerificarDados(repositorio), fontes)),
         FontesControlador(fontes),
         TerritoriosControlador(ConsultarTerritorios(indicadores)),
+        MalhasControlador(ConsultarMalha(MalhaGeoJson(settings.geo_dir))),
         MetodologiaControlador(
             ConsultarMetodologia(catalogo, fontes, ConstrucaoJson(settings.data_dir))
         ),

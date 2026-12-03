@@ -12,6 +12,7 @@ export type ErroResposta = Esquemas["ErroResposta"];
 export type Saude = Esquemas["SaudeResposta"];
 export type FontesResposta = Esquemas["FontesResposta"];
 export type TerritoriosResposta = Esquemas["TerritoriosResposta"];
+export type MalhaResposta = Esquemas["MalhaResposta"];
 export type MetodologiaResposta = Esquemas["MetodologiaResposta"];
 export type PanoramaResposta = Esquemas["PanoramaResposta"];
 export type SerieIndicadorResposta = Esquemas["SerieIndicadorResposta"];
@@ -81,6 +82,11 @@ export function buscarRanking(
   });
   if (uf !== undefined) params.set("uf", uf);
   return pedir<RankingResposta>(`/api/v1/indicadores/ranking?${params}`);
+}
+export function buscarMalha(nivel: Esquemas["Nivel"], uf?: string): Promise<MalhaResposta> {
+  const params = new URLSearchParams({ nivel });
+  if (uf !== undefined) params.set("uf", uf);
+  return pedir<MalhaResposta>(`/api/v1/territorios/malha?${params}`);
 }
 export function buscarTerritorios(
   nivel: Esquemas["Nivel"],
