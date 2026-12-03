@@ -106,6 +106,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/territorios/malha": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Malha */
+        get: operations["malha_api_v1_territorios_malha_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/metodologia": {
         parameters: {
             query?: never;
@@ -348,6 +365,15 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** AreaMalhaResposta */
+        AreaMalhaResposta: {
+            /** Territorio Id */
+            territorio_id: string;
+            /** Geometria */
+            geometria: {
+                [key: string]: unknown;
+            };
+        };
         /** AtualizacaoResposta */
         AtualizacaoResposta: {
             /** Periodo De Referencia Ate */
@@ -658,6 +684,13 @@ export interface components {
             titulo: string;
             /** Texto */
             texto: string;
+        };
+        /** MalhaResposta */
+        MalhaResposta: {
+            /** Atribuicao */
+            atribuicao: string;
+            /** Areas */
+            areas: components["schemas"]["AreaMalhaResposta"][];
         };
         /** MercadoResposta */
         MercadoResposta: {
@@ -1190,6 +1223,47 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["TerritoriosResposta"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroResposta"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroResposta"];
+                };
+            };
+        };
+    };
+    malha_api_v1_territorios_malha_get: {
+        parameters: {
+            query: {
+                nivel: components["schemas"]["Nivel"];
+                uf?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MalhaResposta"];
                 };
             };
             /** @description Unprocessable Content */

@@ -8,6 +8,7 @@ O contrato está em `apps/api/openapi.json`; a documentação interativa fica em
 | `/saude` | nenhum | status, disponibilidade dos dados e último ano das fontes da gold |
 | `/fontes` | nenhum | fontes gold e externas: primeiro e último ano, defasagem, rótulo ("previsão" na CONAB), licença |
 | `/territorios` | `nivel?`, `uf?` | territórios com nível, UF e tier |
+| `/territorios/malha` | `nivel` (`uf` ou `microrregiao`), `uf?` | contornos (`areas` com `territorio_id` e `geometria` GeoJSON) e `atribuicao` do IBGE. Só há malha de UFs e de microrregiões da PB (`uf=PB` é obrigatório no segundo caso); outro nível ou UF devolve 422, arquivo ausente ou ilegível devolve 503. Os `territorio_id` são os mesmos de `/territorios` |
 | `/indicadores/panorama` | `territorio`, `ano?` | indicadores do catálogo para o território no ano |
 | `/indicadores/serie` | `territorio`, `indicador?`, `ano_inicial?`, `ano_final?` | pontos por ano e tendências (5, 10 e 21 anos, com e sem o último ano) |
 | `/indicadores/ranking` | `nivel`, `indicador`, `ano?`, `uf?`, `ordem?`, `limite?` | itens ordenados. `indicador` aceita também `desvio_vs_grupo` (só tem valor para UF com grupo) |

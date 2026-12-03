@@ -496,6 +496,71 @@
         }
       }
     },
+    "/api/v1/territorios/malha": {
+      "get": {
+        "summary": "Malha",
+        "operationId": "malha_api_v1_territorios_malha_get",
+        "parameters": [
+          {
+            "name": "nivel",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/Nivel"
+            }
+          },
+          {
+            "name": "uf",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^[A-Za-z]{2}$"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Uf"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MalhaResposta"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroResposta"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroResposta"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        }
+      }
+    },
     "/api/v1/metodologia": {
       "get": {
         "summary": "Metodologia",
@@ -1647,6 +1712,25 @@
   },
   "components": {
     "schemas": {
+      "AreaMalhaResposta": {
+        "properties": {
+          "territorio_id": {
+            "type": "string",
+            "title": "Territorio Id"
+          },
+          "geometria": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Geometria"
+          }
+        },
+        "type": "object",
+        "required": [
+          "territorio_id",
+          "geometria"
+        ],
+        "title": "AreaMalhaResposta"
+      },
       "AtualizacaoResposta": {
         "properties": {
           "periodo_de_referencia_ate": {
@@ -2695,6 +2779,27 @@
           "texto"
         ],
         "title": "LimitacaoGeralResposta"
+      },
+      "MalhaResposta": {
+        "properties": {
+          "atribuicao": {
+            "type": "string",
+            "title": "Atribuicao"
+          },
+          "areas": {
+            "items": {
+              "$ref": "#/components/schemas/AreaMalhaResposta"
+            },
+            "type": "array",
+            "title": "Areas"
+          }
+        },
+        "type": "object",
+        "required": [
+          "atribuicao",
+          "areas"
+        ],
+        "title": "MalhaResposta"
       },
       "MercadoResposta": {
         "properties": {

@@ -1,5 +1,5 @@
 from datetime import date
-from typing import Literal
+from typing import Any, Literal
 
 from pydantic import BaseModel
 
@@ -164,6 +164,16 @@ class TerritorioResposta(BaseModel):
 
 class TerritoriosResposta(BaseModel):
     territorios: list[TerritorioResposta]
+
+
+class AreaMalhaResposta(BaseModel):
+    territorio_id: str
+    geometria: dict[str, Any]
+
+
+class MalhaResposta(BaseModel):
+    atribuicao: str
+    areas: list[AreaMalhaResposta]
 
 
 class ParametroResposta(BaseModel):

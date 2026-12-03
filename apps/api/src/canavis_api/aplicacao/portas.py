@@ -13,6 +13,7 @@ from canavis_api.dominio.indicadores import (
     Tendencia,
     Territorio,
 )
+from canavis_api.dominio.malha import Malha
 from canavis_api.dominio.mercado import FonteMercado, PontoSerie
 from canavis_api.dominio.producao import ProducaoUF
 from canavis_api.dominio.territorio import Uf
@@ -87,3 +88,7 @@ class CatalogoRepositorio(Protocol):
 
 class ConstrucaoRepositorio(Protocol):
     def carregar(self) -> Construcao | None: ...
+
+
+class MalhaRepositorio(Protocol):
+    def malha(self, nivel: Nivel) -> Malha | None: ...
