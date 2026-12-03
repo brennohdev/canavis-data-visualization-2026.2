@@ -1,4 +1,4 @@
-import type { MetodologiaResposta } from "@/lib/api";
+import type { MetodologiaResposta, SensibilidadeMixResposta } from "@/lib/api";
 const UF = {
   sigla: "PB",
   territorio_id: "uf:25",
@@ -113,6 +113,91 @@ function serieIndicador(url: URL) {
     pontos,
     tendencias: [5, 10, 21].flatMap((j) => [tendencia(j, false), tendencia(j, true)]),
   };
+}
+function tendenciaItem(id: string, nome: string, classe: string, extra: Record<string, unknown> = {}) {
+  const ok = classe !== "indisponivel";
+  return {
+    territorio_id: id,
+    nome,
+    status: ok ? "ok" : "serie_incompleta",
+    classe,
+    classe_sem_ultimo_ano: ok ? classe : null,
+    inclinacao_t_ha_ano: ok ? (classe === "sobe" ? 0.8 : 0.2) : null,
+    ic95_inferior: ok ? (classe === "sobe" ? 0.2 : -0.4) : null,
+    ic95_superior: ok ? (classe === "sobe" ? 1.4 : 0.9) : null,
+    inclinacao_robusta_t_ha_ano: ok ? 0.7 : null,
+    robusta_concorda: classe === "sobe" ? true : null,
+    n: ok ? 10 : 6,
+    ano_inicial: 2014,
+    ano_final: 2023,
+    ...extra,
+  };
+}
+function tendencias(url: URL) {
+  return {
+    nivel: url.searchParams.get("nivel") ?? "microrregiao",
+    janela: Number(url.searchParams.get("janela") ?? 10),
+    itens: [
+      tendenciaItem("microrregiao:25021", "Sapé - PB", "sobe", { robusta_concorda: false, classe_sem_ultimo_ano: "estavel" }),
+      tendenciaItem("microrregiao:25013", "Curimataú Oriental - PB", "estavel"),
+      tendenciaItem("microrregiao:25099", "Esperança - PB", "indisponivel"),
+    ],
+  };
+}
+function leituraSensibilidade(base: string, janela: string, leitura: string, extra: Record<string, unknown> = {}) {
+  return {
+    base,
+    janela_preco: janela,
+    status: "ok",
+    n: base === "niveis" ? 21 : 20,
+    rho: 0.08,
+    rho_ic95_inferior: -0.4,
+    rho_ic95_superior: 0.52,
+    inclinacao: base === "niveis" ? 1.9 : 0.8,
+    inclinacao_ic95_inferior: base === "niveis" ? -4.0 : -0.9,
+    inclinacao_ic95_superior: base === "niveis" ? 6.1 : 2.6,
+    passo_do_preco: base === "niveis" ? 1000 : 10,
+    p_permutacao: 0.73,
+    p_ajustado: 1,
+    leitura,
+    ...extra,
+  };
+}
+export function sensibilidadeMix(
+  leituraPrincipal = "sem_relacao_clara",
+  status = "ok",
+): SensibilidadeMixResposta {
+  const safras = Array.from({ length: 21 }, (_, i) => ({
+    ano: 2005 + i,
+    safra: `${2005 + i}/${String(6 + i).padStart(2, "0")}`,
+    share_atr_acucar: 15 + ((i * 7) % 20),
+    preco_reais_t: 450 + i * 100 + ((i * 37) % 90),
+  }));
+  return {
+    uf: "PB",
+    status,
+    fonte_preco: "worldbank",
+    fonte_cambio: "bcb_sgs",
+    safras: status === "ok" ? safras : [],
+    leituras:
+      status === "ok"
+        ? [
+            leituraSensibilidade("niveis", "antes", leituraPrincipal),
+            leituraSensibilidade("variacoes", "antes", "sem_relacao_clara"),
+            leituraSensibilidade("niveis", "durante", "sem_relacao_clara"),
+            leituraSensibilidade("variacoes", "durante", "sinal_isolado"),
+          ]
+        : [],
+    faixa:
+      status === "ok"
+        ? [450, 900, 1350, 1800, 2250, 2500].map((x) => ({
+            preco_reais_t: x,
+            central: 21 + x / 500,
+            inferior: 17 + x / 600,
+            superior: 26 + x / 400,
+          }))
+        : [],
+  } as SensibilidadeMixResposta;
 }
 function quadrado(deslocamento: number) {
   return {
@@ -334,7 +419,7 @@ export const PRIORIDADES = {
     {
       regra_id: "R10",
       funcao: "destacar",
-      texto: "Na safra 2023/24 (previsão), o açúcar representa 27,54% do ATR de Paraíba; mediana das UFs: 43,80%.",
+      texto: "Na safra 2023/24 (estimativa da Conab), o açúcar representa 27,54% do ATR de Paraíba; mediana das UFs: 43,80%.",
       severidade: "atencao",
       evidencias: { share_atr_pct: 27.54, mediana_pct: 43.8 },
       limitacoes: ["Os fatores do CONSECANA usados na conversão para ATR são premissas ainda não confirmadas."],
@@ -385,6 +470,22 @@ export const METODOLOGIA: MetodologiaResposta = {
       limitacoes: ["A média simples das produtividades dá outro valor e não deve ser usada."],
     },
     {
+      id: "tendencia_inclinacao_10a",
+      nome: "Tendência da produtividade em 10 anos",
+      nome_tecnico: "Mínimos quadrados com intervalo de 95%",
+      definicao:
+        "Quanto a produtividade aumentou ou diminuiu por ano, em média, nos últimos 10 anos, com a margem de incerteza.",
+      formula: "Reta ajustada à produtividade de cada ano",
+      unidade: "t/ha por ano",
+      sentido: "maior_melhor",
+      periodicidade: "anual",
+      fonte_id: "ibge_pam_1612",
+      ultimo_ano: 2023,
+      niveis: ["uf", "microrregiao"],
+      tratamento_ausencia: "Se faltar algum ano, a tendência não é calculada.",
+      limitacoes: ["A margem de incerteza é aproximada."],
+    },
+    {
       id: "cambio_ptax",
       nome: "Dólar PTAX (venda)",
       definicao: "Taxa de câmbio do dólar americano em reais, na venda, divulgada pelo Banco Central.",
@@ -422,6 +523,7 @@ export const METODOLOGIA: MetodologiaResposta = {
     {
       id: "quebra-nao-confirmada",
       titulo: "Mudança de patamar não confirmada",
+      nome_tecnico: "Teste de Chow em 2013, busca supF sem ponto fixo e correção por FDR entre as UFs",
       texto: "O ano de 2013 é uma divisão exploratória: os testes estatísticos não confirmam uma quebra.",
     },
   ],
@@ -497,6 +599,8 @@ export async function respostaDeApi(url: string | URL | Request): Promise<Respon
   if (endereco.includes("/indicadores/panorama")) corpo = PANORAMA;
   if (endereco.includes("/indicadores/ranking")) corpo = ranking(analisada);
   if (endereco.includes("/indicadores/serie")) corpo = serieIndicador(analisada);
+  if (endereco.includes("/indicadores/tendencias")) corpo = tendencias(analisada);
+  if (endereco.includes("/indicadores/sensibilidade-mix")) corpo = sensibilidadeMix();
   if (endereco.includes("/api/v1/insights")) corpo = INSIGHTS;
   if (endereco.includes("/api/v1/cenarios/simular")) corpo = simulacao(analisada);
   if (endereco.includes("/api/v1/prioridades")) corpo = PRIORIDADES;

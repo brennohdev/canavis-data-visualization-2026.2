@@ -1,9 +1,10 @@
 import { rotuloDoGrupo } from "@/lib/rotulos";
-import { FONTE_PAM } from "@/lib/fontes";
+import { FONTE_PAM, FONTE_SENSIBILIDADE } from "@/lib/fontes";
 import { useCallback, useMemo, useState } from "react";
 import { Carregando, ErroCarga, EstadoAusente } from "@/components/dados/estado-consulta";
 import { DefinicoesDaTela } from "@/components/dados/definicoes-da-tela";
 import { EstadoDaVisao } from "@/components/dados/estado-da-visao";
+import { InterpretacaoModelo } from "@/components/dados/interpretacao-modelo";
 import { Kpi } from "@/components/dados/kpi";
 import { LinkRota } from "@/components/dados/link-rota";
 import { PainelInsights } from "@/components/dados/painel-insights";
@@ -12,6 +13,7 @@ import { Card } from "@/components/ui/card";
 import { Fila, ListaFila } from "@/components/ui/fila";
 import { Grade } from "@/components/ui/grade";
 import { GraficoInclinacao, PALAVRA_CLASSE } from "@/components/ui/grafico-inclinacao";
+import { GraficoDispersao } from "@/components/ui/grafico-dispersao";
 import { GraficoMapa } from "@/components/ui/grafico-mapa";
 import { GraficoMultiplos, type PainelMultiplo } from "@/components/ui/grafico-multiplos";
 import { GraficoRanking, type ItemRanking } from "@/components/ui/grafico-ranking";
@@ -32,6 +34,8 @@ import {
   useRanking,
   useSerie,
   useSeries,
+  useSensibilidadeMix,
+  useTendencias,
   useTerritorios,
 } from "@/lib/consultas";
 import {
@@ -43,8 +47,11 @@ import {
   formatarProdutividade,
 } from "@/lib/formato";
 import { linhasDeInclinacao } from "@/lib/inclinacao";
+import { formatarReaisPorTonelada } from "@/lib/mercado";
 import { CORTES_PRODUTIVIDADE, areasDoMapa } from "@/lib/mapa";
+import { descricaoDosPontos, textoDaSensibilidade } from "@/lib/sensibilidade";
 import { linhasDoGrupo } from "@/lib/slope";
+import { lerTendencia, resumirTendencias } from "@/lib/tendencias";
 import { useBuscaAtual, useIrPara } from "@/lib/navegacao";
 import {
   ANO_DIVISAO_EXPLORATORIA,
@@ -86,6 +93,7 @@ export function TelaUF({ sigla, ano, meta }: { sigla: string; ano: number; meta?
   const anoBase = Math.max(ANO_MIN_SERIE, ano - (janela - 1));
   const [barrasAbertas, setBarrasAbertas] = useState(false);
   const [quadrosAbertos, setQuadrosAbertos] = useState(false);
+  const [sensibilidadeAberta, setSensibilidadeAberta] = useState(false);
   const microBase = useRanking(
     "microrregiao",
     "produtividade_ponderada",
@@ -101,6 +109,7 @@ export function TelaUF({ sigla, ano, meta }: { sigla: string; ano: number; meta?
     [ehPB, microAtual.data],
   );
   const seriesMicro = useSeries(idsMicro, "produtividade_t_ha", quadrosAbertos);
+  const tendenciasMicro = useTendencias("microrregiao", "PB", janela, ehPB && quadrosAbertos);
   const pares = useMemo(
     () =>
       (territorios.data?.territorios ?? []).map((item) => ({
@@ -213,6 +222,42 @@ export function TelaUF({ sigla, ano, meta }: { sigla: string; ano: number; meta?
     },
     [pares, irPara],
   );
+  const sensibilidade = useSensibilidadeMix("PB", ehPB && sensibilidadeAberta);
+  const textoSensibilidade = useMemo(
+    () =>
+      sensibilidade.data === undefined
+        ? undefined
+        : textoDaSensibilidade(sensibilidade.data, "Paraíba"),
+    [sensibilidade.data],
+  );
+  const pontosSensibilidade = useMemo(
+    () =>
+      (sensibilidade.data?.safras ?? []).map((safra, indice, todas) => ({
+        id: safra.safra,
+        rotulo: safra.safra,
+        x: safra.preco_reais_t,
+        y: safra.share_atr_acucar,
+        destacar:
+          indice === todas.length - 1 ||
+          safra.share_atr_acucar === Math.max(...todas.map((item) => item.share_atr_acucar)) ||
+          safra.preco_reais_t === Math.max(...todas.map((item) => item.preco_reais_t)),
+      })),
+    [sensibilidade.data],
+  );
+  const faixaSensibilidade = useMemo(
+    () =>
+      (sensibilidade.data?.faixa ?? []).map((ponto) => ({
+        x: ponto.preco_reais_t,
+        central: ponto.central,
+        inferior: ponto.inferior,
+        superior: ponto.superior,
+      })),
+    [sensibilidade.data],
+  );
+  const tendenciasPorId = useMemo(
+    () => new Map((tendenciasMicro.data?.itens ?? []).map((item) => [item.territorio_id, item])),
+    [tendenciasMicro.data],
+  );
   const paineisMicro = useMemo<PainelMultiplo[]>(
     () =>
       idsMicro.flatMap((id, indice) => {
@@ -220,19 +265,20 @@ export function TelaUF({ sigla, ano, meta }: { sigla: string; ano: number; meta?
         const item = microAtual.data?.itens.find((candidato) => candidato.territorio_id === id);
         if (dadosDaSerie === undefined || item === undefined) return [];
         if (!dadosDaSerie.pontos.some((ponto) => ponto.valor !== null)) return [];
-        const tendencia = linhasDeInclinacao(dadosDaSerie.tendencias, janela).find(
-          (linha) => linha.id === "com",
-        );
+        const tendencia = tendenciasPorId.get(id);
+        const leitura = tendencia === undefined ? undefined : lerTendencia(tendencia, janela);
         return [
           {
             id,
             rotulo: nomeCurto(item.nome),
-            classe: tendencia?.classe ?? "indefinida",
+            classe: leitura?.classe ?? "indefinida",
+            leitura: leitura?.resumo,
+            aviso: leitura?.avisos.join(" "),
             pontos: dadosDaSerie.pontos.map((ponto) => ({ ano: ponto.ano, valor: ponto.valor })),
           },
         ];
       }),
-    [idsMicro, seriesMicro, microAtual.data, janela],
+    [idsMicro, seriesMicro, microAtual.data, janela, tendenciasPorId],
   );
   const semSerieMicro = useMemo(
     () =>
@@ -244,7 +290,9 @@ export function TelaUF({ sigla, ano, meta }: { sigla: string; ano: number; meta?
   const microEmCarga =
     ehPB &&
     quadrosAbertos &&
-    (seriesMicro.some((consulta) => consulta.isPending) || microAtual.isPending);
+    (seriesMicro.some((consulta) => consulta.isPending) ||
+      tendenciasMicro.isPending ||
+      microAtual.isPending);
   const slopePronto = rankingInicio.isSuccess && ranking.isSuccess && territorios.isSuccess;
   const ufInexistente = territorios.isSuccess && alvo === undefined;
   const consultasDaTela = [
@@ -255,7 +303,7 @@ export function TelaUF({ sigla, ano, meta }: { sigla: string; ano: number; meta?
     rankingInicio,
     ...(ehPB ? [microAtual, malhaMicro] : []),
     ...(ehPB && barrasAbertas ? [microBase] : []),
-    ...(ehPB && quadrosAbertos ? seriesMicro : []),
+    ...(ehPB && quadrosAbertos ? [...seriesMicro, tendenciasMicro] : []),
   ];
   const emFalha = ufInexistente ? undefined : consultasDaTela.find((consulta) => consulta.isError);
   const sufixoInclinacao = `${janela} anos`;
@@ -264,8 +312,8 @@ export function TelaUF({ sigla, ano, meta }: { sigla: string; ano: number; meta?
       {serie.isPending && <Carregando altura="grafico" aoTentarDeNovo={tentarDeNovo} />}
       {serie.isSuccess && (
         <GraficoInclinacao
-          titulo={`A tendência dos últimos ${sufixoInclinacao} é de alta, ou o intervalo inclui zero?`}
-          subtitulo="Inclinação em t/ha por ano, com intervalo de confiança de 95%. Estável quer dizer que o intervalo inclui zero: não há base para afirmar alta ou queda."
+          titulo={`A tendência dos últimos ${sufixoInclinacao} é de alta, ou a margem de incerteza inclui zero?`}
+          subtitulo="Inclinação em t/ha por ano, com a margem de incerteza. Estável quer dizer que a margem inclui zero: não há base para afirmar alta ou queda."
           alt={`Inclinação da produtividade de ${nome} na janela de ${sufixoInclinacao}: ${linhasInclinacao.map((linha) => `${linha.rotulo}, ${PALAVRA_CLASSE[linha.classe]}`).join("; ")}.`}
           unidade="t/ha por ano"
           linhas={linhasInclinacao}
@@ -562,6 +610,70 @@ export function TelaUF({ sigla, ano, meta }: { sigla: string; ano: number; meta?
                   fonteTexto={`${FONTE_PAM} Janela escolhida na barra de filtros.`}
                   nota={`Por que quadros pequenos: com a mesma escala em todos, dá para comparar o formato das linhas sem misturar as séries em um só gráfico. Sem produção de cana: ${semSerieMicro.length === 0 ? "nenhuma" : semSerieMicro.join(", ")}.`}
                 />
+              )}
+              {!microEmCarga && tendenciasMicro.isSuccess && (
+                <InterpretacaoModelo
+                  diz={[
+                    resumirTendencias(tendenciasMicro.data.itens, janela),
+                    "Sobe ou cai só quando a margem de incerteza fica toda de um lado do zero. Estável quer dizer que os dados não permitem afirmar nem uma coisa nem outra.",
+                  ]}
+                  naoDiz={[
+                    "Não diz que a produtividade vai continuar nesse ritmo. O CanaVis não faz previsão.",
+                    "Não explica o motivo da subida ou da queda, como clima, variedade ou manejo.",
+                    `Com ${janela} anos de dados, um ano muito bom ou muito ruim pesa bastante. Quando isso muda o resultado, o app avisa na tabela.`,
+                    "Estável não é o mesmo que sem mudança: é falta de evidência para afirmar mudança.",
+                  ]}
+                />
+              )}
+            </Pilha>
+          </VerMais>
+          <VerMais
+            titulo="Preço do açúcar e fatia de açúcar"
+            descricao="Se a fatia de açúcar da Paraíba acompanha o preço do açúcar em reais. Análise exploratória."
+            aoAbrir={() => setSensibilidadeAberta(true)}
+          >
+            <Pilha>
+              {sensibilidade.isPending && (
+                <Carregando altura="grafico" aoTentarDeNovo={tentarDeNovo} />
+              )}
+              {sensibilidade.isError && (
+                <ErroCarga
+                  mensagem={mensagemDe(sensibilidade.error)}
+                  aoTentarDeNovo={tentarDeNovo}
+                />
+              )}
+              {sensibilidade.isSuccess && sensibilidade.data.status !== "ok" && (
+                <Texto role="status">
+                  {sensibilidade.data.status === "mercado_indisponivel"
+                    ? "Os preços do açúcar e do dólar estão fora do ar neste momento, então não dá para fazer esta análise agora."
+                    : "Não há safras suficientes com preço e fatia de açúcar para esta análise."}
+                </Texto>
+              )}
+              {sensibilidade.isSuccess && sensibilidade.data.status === "ok" && (
+                <>
+                  <GraficoDispersao
+                    titulo="A fatia de açúcar da Paraíba sobe quando o açúcar vale mais em reais?"
+                    subtitulo="Cada ponto é uma safra. Eixo horizontal: preço médio do açúcar em reais por tonelada nos 12 meses antes da safra. Eixo vertical: parte do ATR que virou açúcar, e não etanol, segundo a estimativa da Conab para cada safra."
+                    alt={`Gráfico de pontos com ${pontosSensibilidade.length} safras da Paraíba, de ${pontosSensibilidade[0]?.rotulo ?? ""} a ${pontosSensibilidade[pontosSensibilidade.length - 1]?.rotulo ?? ""}, ligando o preço do açúcar em reais à fatia de açúcar no ATR, que é a estimativa da Conab em cada safra. ${descricaoDosPontos(sensibilidade.data)}`}
+                    rotuloX="Preço do açúcar (R$/t)"
+                    rotuloY="Açúcar no ATR, estimativa da Conab (%)"
+                    legendaDosPontos="Todos os pontos são estimativas da Conab. A fonte não separa safras já fechadas das ainda estimadas, e por isso nenhum ponto aparece como realizado."
+                    colunaRotulo="Safra"
+                    pontos={pontosSensibilidade}
+                    faixa={faixaSensibilidade}
+                    rotuloFaixa="onde a reta poderia estar, considerando só as safras disponíveis"
+                    formatarX={formatarReaisPorTonelada}
+                    formatarY={formatarPercentual}
+                    fonteTexto={FONTE_SENSIBILIDADE}
+                    nota="Por que pontos: a pergunta é se duas medidas andam juntas, e cada safra é uma observação. O preço é o mundial do açúcar bruto, em reais de cada época, e não o que a usina recebe. A bolsa ICE da tela Mercado só tem dados aqui desde 2016, poucas safras para esta conta."
+                  />
+                  {textoSensibilidade !== undefined && (
+                    <InterpretacaoModelo
+                      diz={textoSensibilidade.diz}
+                      naoDiz={textoSensibilidade.naoDiz}
+                    />
+                  )}
+                </>
               )}
             </Pilha>
           </VerMais>

@@ -4,7 +4,7 @@ import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/re
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { criarRouter } from "@/router";
 import { respostaDeApi } from "@/test/api-falsa";
-import { achadosProibidos, padroesProibidos, textoVisivel } from "@/test/termos-proibidos";
+import { achadosProibidos, isentaNomeTecnico, padroesProibidos, textoVisivel } from "@/test/termos-proibidos";
 
 function renderizar(url: string) {
   const router = criarRouter(createMemoryHistory({ initialEntries: [url] }));
@@ -46,6 +46,53 @@ describe("a lista de termos proibidos", () => {
   });
 });
 
+describe("a isenção do nome técnico", () => {
+  it("vale só para o elemento marcado e só na metodologia", () => {
+    expect(isentaNomeTecnico("/metodologia")).toBe(true);
+    expect(isentaNomeTecnico("/metodologia#limitacoes")).toBe(true);
+    expect(isentaNomeTecnico("/uf/PB")).toBe(false);
+    expect(isentaNomeTecnico("/")).toBe(false);
+    const raiz = document.createElement("div");
+    raiz.innerHTML =
+      '<p data-nome-tecnico="">Nome técnico: teste de Chow e Theil-Sen</p><p>O teste de Chow confirma</p>';
+    expect(achadosProibidos(textoVisivel(raiz, { isentarNomeTecnico: true }))).not.toContain(
+      "metodo-estatistico: «Theil»",
+    );
+    expect(achadosProibidos(textoVisivel(raiz)).sort()).toEqual([
+      "estatistica-interna: «Chow»",
+      "metodo-estatistico: «Theil»",
+    ]);
+    expect(achadosProibidos(textoVisivel(raiz, { isentarNomeTecnico: true }))).toEqual([
+      "estatistica-interna: «Chow»",
+    ]);
+  });
+  it("a metodologia mostra o nome técnico abaixo da explicação e a lista pega o jargão sem a isenção", async () => {
+    vi.stubGlobal("fetch", vi.fn(respostaDeApi));
+    renderizar("/metodologia");
+    await screen.findByText("Filtros desta tela");
+    await waitFor(() => expect(document.querySelector("[aria-busy='true']")).toBeNull());
+    const nomes = Array.from(document.querySelectorAll("[data-nome-tecnico]"));
+    expect(nomes.length).toBeGreaterThanOrEqual(2);
+    const ficha = document.querySelector("[data-indicador='tendencia_inclinacao_10a']");
+    expect(ficha).toHaveTextContent("Nome técnico: Mínimos quadrados com intervalo de 95%");
+    const definicao = ficha?.querySelector("p");
+    expect(definicao?.nextElementSibling).toHaveAttribute("data-nome-tecnico");
+    expect(achadosProibidos(textoVisivel(document))).not.toEqual([]);
+    expect(achadosProibidos(textoVisivel(document, { isentarNomeTecnico: true }))).toEqual([]);
+  });
+  it.each(TELAS.filter((caminho) => caminho !== "/metodologia"))(
+    "%s não traz nenhum nome técnico",
+    async (caminho) => {
+      vi.stubGlobal("fetch", vi.fn(respostaDeApi));
+      renderizar(caminho);
+      await screen.findByRole("heading", { level: 1 });
+      await screen.findByText("Filtros desta tela");
+      await waitFor(() => expect(document.querySelector("[aria-busy='true']")).toBeNull());
+      abrirTodosOsDetalhes();
+      expect(document.querySelector("[data-nome-tecnico]")).toBeNull();
+    },
+  );
+});
 describe("texto que o cliente vê", () => {
   it.each(TELAS)("%s não mostra jargão interno", async (caminho) => {
     vi.stubGlobal("fetch", vi.fn(respostaDeApi));
@@ -54,7 +101,9 @@ describe("texto que o cliente vê", () => {
     await screen.findByText("Filtros desta tela");
     await waitFor(() => expect(document.querySelector("[aria-busy='true']")).toBeNull());
     abrirTodosOsDetalhes();
-    expect(achadosProibidos(textoVisivel(document))).toEqual([]);
+    expect(
+      achadosProibidos(textoVisivel(document, { isentarNomeTecnico: isentaNomeTecnico(caminho) })),
+    ).toEqual([]);
   });
 
   it("os textos de leitura e o Por que vejo isto? não trazem código de regra nem termos técnicos", async () => {

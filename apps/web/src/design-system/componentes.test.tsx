@@ -65,7 +65,9 @@ import { Secao } from "@/components/ui/secao";
 import { GraficoInclinacao } from "@/components/ui/grafico-inclinacao";
 import { GraficoRanking } from "@/components/ui/grafico-ranking";
 import { GraficoMapa } from "@/components/ui/grafico-mapa";
+import { GraficoDispersao } from "@/components/ui/grafico-dispersao";
 import { GraficoMultiplos } from "@/components/ui/grafico-multiplos";
+import { InterpretacaoModelo } from "@/components/dados/interpretacao-modelo";
 import { GraficoSlope } from "@/components/ui/grafico-slope";
 import { LegendaGrafico } from "@/components/ui/legenda-grafico";
 import { Pilha } from "@/components/ui/pilha";
@@ -83,6 +85,7 @@ import { Seletor } from "@/components/ui/seletor";
 import { Card } from "@/components/ui/card";
 import { LinkTexto } from "@/components/ui/link-texto";
 import { Pagina } from "@/components/ui/pagina";
+import { NomeTecnico } from "@/components/ui/nome-tecnico";
 import { Texto } from "@/components/ui/texto";
 import { Titulo } from "@/components/ui/titulo";
 
@@ -106,6 +109,18 @@ describe("Titulo", () => {
   });
 });
 
+describe("NomeTecnico", () => {
+  it("mostra o nome técnico em texto secundário pequeno e marca o elemento", () => {
+    render(<NomeTecnico nome="Theil-Sen" />);
+    const nome = screen.getByText("Nome técnico: Theil-Sen");
+    expect(nome).toHaveAttribute("data-nome-tecnico");
+    expect(nome).toHaveClass("text-texto-secundario", "text-sm");
+  });
+  it("não aceita className nem style", () => {
+    expectTypeOf<ComponentProps<typeof NomeTecnico>>().not.toHaveProperty("className");
+    expectTypeOf<ComponentProps<typeof NomeTecnico>>().not.toHaveProperty("style");
+  });
+});
 describe("Texto", () => {
   it.each([
     ["padrao", "base", []],
@@ -1590,5 +1605,97 @@ describe("GraficoMultiplos", () => {
     expect(screen.getByRole("row", { name: /Patos/ })).toHaveTextContent("sem informação");
     fireEvent.click(screen.getByRole("button", { name: "Abrir Patos" }));
     expect(aoSelecionar).toHaveBeenCalledWith("m2");
+  });
+});
+describe("GraficoMultiplos com leitura da tendência", () => {
+  const pontos = [2003, 2013, 2023].map((ano, i) => ({ ano, valor: 50 + i * 5 }));
+  it("a tabela mostra a variação por ano, a margem e o aviso, ou sem estimativa", () => {
+    render(
+      <GraficoMultiplos
+        titulo="Quais microrregiões ganham ou perdem de forma consistente?"
+        alt="Quadros pequenos"
+        unidade="t/ha"
+        paineis={[
+          { id: "m1", rotulo: "Sapé", classe: "sobe", leitura: "0,8 t/ha por ano (de 0,2 a 1,4 t/ha)", aviso: "Depende de poucos anos.", pontos },
+          { id: "m2", rotulo: "Patos", classe: "indefinida", pontos },
+        ]}
+        referencia={{ rotulo: "Paraíba", pontos }}
+        anoInicial={2003}
+        anoFinal={2023}
+        anoMarco={2013}
+        janela={10}
+        formatarValor={(valor) => `${valor} t/ha`}
+      />,
+    );
+    expect(screen.getByRole("columnheader", { name: "Variação por ano e margem de incerteza" })).toBeInTheDocument();
+    expect(screen.getByRole("row", { name: /Sapé/ })).toHaveTextContent("0,8 t/ha por ano (de 0,2 a 1,4 t/ha). Depende de poucos anos.");
+    expect(screen.getByRole("row", { name: /Patos/ })).toHaveTextContent("sem estimativa");
+  });
+});
+describe("GraficoDispersao", () => {
+  const pontos = [
+    { id: "a", rotulo: "2022/23", x: 1000, y: 20, destacar: true },
+    { id: "b", rotulo: "2023/24", x: 2400, y: 28, destacar: true },
+    { id: "c", rotulo: "2020/21", x: 1700, y: 17 },
+  ];
+  const faixa = [1000, 2400].map((x) => ({ x, central: 22, inferior: 18, superior: 26 }));
+  const base = {
+    titulo: "A fatia de açúcar sobe quando o preço sobe?",
+    alt: "Pontos por safra",
+    rotuloX: "Preço (R$/t)",
+    rotuloY: "Açúcar no ATR (%)",
+    colunaRotulo: "Safra",
+    pontos,
+    formatarX: (valor: number) => `R$ ${valor}`,
+    formatarY: (valor: number) => `${valor} %`,
+  };
+  it("desenha pontos, reta e faixa, com rótulo só nos destacados", () => {
+    const { container } = render(<GraficoDispersao {...base} faixa={faixa} />);
+    const svg = container.querySelector("svg");
+    expect(svg?.querySelectorAll("circle").length).toBeGreaterThanOrEqual(3);
+    expect(svg).toHaveTextContent("2022/23");
+    expect(svg).toHaveTextContent("2023/24");
+    expect(svg).not.toHaveTextContent("2020/21");
+    expect(container.querySelector('[fill-opacity="0.22"] path')).not.toBeNull();
+    expect(screen.getByText(/Linha tracejada: a reta que melhor resume os pontos/)).toBeInTheDocument();
+  });
+  it("tem pergunta como título, texto alternativo, fonte e tabela com todas as safras", () => {
+    render(<GraficoDispersao {...base} fonteTexto="Fonte: Conab." />);
+    expect(screen.getByRole("heading", { level: 2, name: base.titulo })).toBeInTheDocument();
+    expect(screen.getByRole("img", { name: "Pontos por safra" })).toBeInTheDocument();
+    expect(screen.getByText("Fonte: Conab.")).toBeInTheDocument();
+    expect(screen.getByText("Ver como tabela")).toBeInTheDocument();
+    expect(screen.getByRole("row", { name: /2020\/21/ })).toHaveTextContent("R$ 1700");
+    expect(screen.getAllByRole("row")).toHaveLength(4);
+    expect(screen.queryByText(/Linha tracejada/)).toBeNull();
+  });
+});
+describe("InterpretacaoModelo", () => {
+  it("separa o que diz do que não diz, em duas seções nomeadas", () => {
+    render(
+      <InterpretacaoModelo
+        diz={["Não encontramos relação clara."]}
+        naoDiz={["Não é previsão.", "Não indica o mix."]}
+        avisos={["Um ano atípico pesa."]}
+      />,
+    );
+    const diz = screen.getByRole("region", { name: "O que isto diz" });
+    const naoDiz = screen.getByRole("region", { name: "O que isto não diz" });
+    expect(diz).toHaveTextContent("Não encontramos relação clara.");
+    expect(diz).toHaveTextContent("Um ano atípico pesa.");
+    expect(within(naoDiz).getAllByRole("listitem")).toHaveLength(2);
+  });
+  it("usa ids próprios quando há dois blocos na mesma tela", () => {
+    render(
+      <>
+        <InterpretacaoModelo diz={["a"]} naoDiz={["b"]} />
+        <InterpretacaoModelo diz={["c"]} naoDiz={["d"]} />
+      </>,
+    );
+    expect(screen.getAllByRole("region", { name: "O que isto diz" })).toHaveLength(2);
+  });
+  it("sem ressalvas, diz que não há outras", () => {
+    render(<InterpretacaoModelo diz={["a"]} naoDiz={[]} />);
+    expect(screen.getByText("Sem ressalvas além das já informadas.")).toBeInTheDocument();
   });
 });

@@ -15,6 +15,8 @@ export interface PainelMultiplo {
   id: string;
   rotulo: string;
   classe: ClasseInclinacao;
+  leitura?: string;
+  aviso?: string;
   pontos: readonly PontoDoPainel[];
 }
 
@@ -282,6 +284,7 @@ export function GraficoMultiplos({
             `Em ${anoMarco}`,
             `Em ${anoFinal}`,
             `Tendência dos últimos ${janela} anos`,
+            "Variação por ano e margem de incerteza",
           ]}
           linhas={paineis.map((painel) => [
             aoSelecionar === undefined ? (
@@ -299,6 +302,7 @@ export function GraficoMultiplos({
             valorEm(painel, anoMarco),
             valorEm(painel, anoFinal),
             PALAVRA_CLASSE[painel.classe],
+            [painel.leitura ?? "sem estimativa", painel.aviso].filter(Boolean).join(". "),
           ])}
         />
       }

@@ -3,6 +3,7 @@ import { useCallback, useMemo } from "react";
 import { Carregando, ErroCarga, EstadoAusente } from "@/components/dados/estado-consulta";
 import { DefinicoesDaTela } from "@/components/dados/definicoes-da-tela";
 import { EstadoDaVisao } from "@/components/dados/estado-da-visao";
+import { InterpretacaoModelo } from "@/components/dados/interpretacao-modelo";
 import { Kpi } from "@/components/dados/kpi";
 import { Legenda, ItemLegenda } from "@/components/dados/legenda";
 import { LinkRota } from "@/components/dados/link-rota";
@@ -25,6 +26,7 @@ import {
   useMunicipios,
   usePanorama,
   useSerie,
+  useTendencias,
   useTerritorios,
 } from "@/lib/consultas";
 import {
@@ -35,6 +37,7 @@ import {
   formatarProdutividade,
 } from "@/lib/formato";
 import { linhasDeInclinacao } from "@/lib/inclinacao";
+import { lerTendencia } from "@/lib/tendencias";
 import { useBuscaAtual, useIrPara } from "@/lib/navegacao";
 import {
   MINIMO_PRODUTORES,
@@ -54,6 +57,10 @@ export function TelaMicrorregiao({ cod, ano, referencia }: { cod: string; ano: n
   const panoramaPB = usePanorama("uf:25", ano);
   const serie = useSerie(territorio, "produtividade_t_ha");
   const seriePB = useSerie("uf:25", "produtividade_t_ha");
+  const tendencias = useTendencias("microrregiao", "PB", janela);
+  const tendenciaDaMicro = tendencias.data?.itens.find((item) => item.territorio_id === territorio);
+  const leituraDaTendencia =
+    tendenciaDaMicro === undefined ? undefined : lerTendencia(tendenciaDaMicro, janela);
   const municipios = useMunicipios(ano, "area_colhida_ha", "desc", cod);
   const insights = useInsights(territorio, ano, referencia);
   const dados = panorama.data;
@@ -218,8 +225,8 @@ export function TelaMicrorregiao({ cod, ano, referencia }: { cod: string; ano: n
             {serie.isPending && <Carregando altura="grafico" aoTentarDeNovo={tentarDeNovo} />}
             {serie.isSuccess && (
               <GraficoInclinacao
-                titulo={`A tendência dos últimos ${janela} anos é de alta, ou o intervalo inclui zero?`}
-                subtitulo="Inclinação em t/ha por ano, com intervalo de confiança de 95%. Estável quer dizer que o intervalo inclui zero."
+                titulo={`A tendência dos últimos ${janela} anos é de alta, ou a margem de incerteza inclui zero?`}
+                subtitulo="Inclinação em t/ha por ano, com a margem de incerteza. Estável quer dizer que a margem inclui zero."
                 alt={`Inclinação da produtividade de ${nome} na janela de ${janela} anos: ${linhasInclinacao.map((linha) => `${linha.rotulo}, ${PALAVRA_CLASSE[linha.classe]}`).join("; ")}.`}
                 unidade="t/ha por ano"
                 linhas={linhasInclinacao}
@@ -228,6 +235,19 @@ export function TelaMicrorregiao({ cod, ano, referencia }: { cod: string; ano: n
             )}
           </Card>
         </Grade>
+        {leituraDaTendencia !== undefined && (
+          <Card>
+            <InterpretacaoModelo
+              diz={[`${nome}, últimos ${janela} anos. ${leituraDaTendencia.frase}`]}
+              avisos={leituraDaTendencia.avisos}
+              naoDiz={[
+                "Não diz que a produtividade vai continuar nesse ritmo. O CanaVis não faz previsão.",
+                "Não explica o motivo da subida ou da queda, como clima, variedade ou manejo.",
+                "Estável não é o mesmo que sem mudança: é falta de evidência para afirmar mudança.",
+              ]}
+            />
+          </Card>
+        )}
         <Card>
           {municipios.isPending && (
             <Carregando altura="grafico" aoTentarDeNovo={tentarDeNovo} />
