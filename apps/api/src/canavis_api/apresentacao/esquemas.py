@@ -3,7 +3,7 @@ from typing import Literal
 
 from pydantic import BaseModel
 
-from canavis_api.dominio.indicadores import IndicadorRanking, IndicadorSerie, Nivel
+from canavis_api.dominio.indicadores import FiltroSugerido, IndicadorRanking, IndicadorSerie, Nivel
 
 
 class InsightResposta(BaseModel):
@@ -181,6 +181,7 @@ class IndicadorCatalogoResposta(BaseModel):
     formula: str
     unidade: str
     sentido: str
+    periodicidade: str
     fonte_id: str
     ultimo_ano: int | None
     niveis: list[Nivel]
@@ -188,10 +189,58 @@ class IndicadorCatalogoResposta(BaseModel):
     limitacoes: list[str]
 
 
+class LimitacaoGeralResposta(BaseModel):
+    id: str
+    titulo: str
+    texto: str
+
+
+class GrupoDeFontesResposta(BaseModel):
+    id: str
+    titulo: str
+
+
+class FonteMetodologiaResposta(BaseModel):
+    fonte_id: str
+    nome: str
+    url: str
+    licenca: str | None
+    termos_url: str | None
+    termos_confirmados: bool
+    nao_oficial: bool
+    em_uso: bool
+    nota: str | None
+    grupo_id: str
+    ultimo_ano: int | None
+    dado_ate: str | None
+    coletado_em: str | None
+
+
+class AtualizacaoResposta(BaseModel):
+    periodo_de_referencia_ate: int | None
+    ultima_coleta: str | None
+    processado_em: str | None
+
+
 class MetodologiaResposta(BaseModel):
     versao: int
+    atualizacao: AtualizacaoResposta
     parametros: list[ParametroResposta]
     indicadores: list[IndicadorCatalogoResposta]
+    limitacoes: list[LimitacaoGeralResposta]
+    grupos_de_fontes: list[GrupoDeFontesResposta]
+    fontes: list[FonteMetodologiaResposta]
+
+
+class SugestaoFiltroResposta(BaseModel):
+    filtro: FiltroSugerido
+    resultados: int
+    valor: str | None
+
+
+class SugestaoResposta(BaseModel):
+    resultados: int
+    sugestao: SugestaoFiltroResposta | None
 
 
 class IndicadorValorResposta(BaseModel):

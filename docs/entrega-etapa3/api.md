@@ -16,7 +16,8 @@ O contrato está em `apps/api/openapi.json`; a documentação interativa fica em
 | `/insights` | `territorio?`, `ano?`, `ref?`, `meta?`, `mercado?` | textos, evidências e limitações por regra |
 | `/prioridades` | `uf?`, `ano?`, `n?`, `mercado?` | até três achados do recorte ou recusa por cobertura |
 | `/cenarios/simular` | `uf?`, `ano?`, `ref?`, `meta?`, `cambio?`, `ice?` | base e dois alternativos para a meta (P1) e para o açúcar em reais (P2), cenário ativo, série da janela e leitura com evidências e limitações |
-| `/metodologia` | nenhum | parâmetros e indicadores do catálogo, com limitações |
+| `/metodologia` | nenhum | parâmetros e indicadores do catálogo, `limitacoes` gerais (id, título, texto), `fontes` com licença, `nao_oficial`, `em_uso` e nota (inclui as fontes fora do app, como o CEPEA) `grupos_de_fontes` (ordem e títulos) e `atualizacao` (`periodo_de_referencia_ate`, `ultima_coleta`, `processado_em`; instantes em UTC ou `null`). As `limitacoes` não trazem referências internas |
+| `/filtros/municipios/sugestao` | `uf?`, `ano?`, `micro?`, `area_min?` | `resultados` com todos os filtros e `sugestao`: o primeiro filtro que, removido, devolve municípios (`area_min` antes de `micro`), com a contagem, ou `null` |
 | `/uf/{sigla}/producao` | `ano?` | produção da UF (rota da #28) |
 
 Território tem o formato `nivel:codigo`, por exemplo `uf:25`. Ano omitido usa o último ano da PAM.
@@ -77,6 +78,30 @@ curl 'http://localhost:7860/api/v1/cenarios/simular?uf=PB&ano=2023&meta=70&cambi
 ```
 A Tabela 3.2 é gerada por `python scripts/gerar_tabela_32.py` (ver [tabela-3.2-cenarios.md](tabela-3.2-cenarios.md)).
 
+## Metodologia e sugestão de filtro
+`/metodologia` vem do catálogo `config/indicadores.yaml` e das fontes de `/fontes`. O catálogo traz
+cada medida com definição, unidade, periodicidade, como é calculada, tratamento de ausência e
+limitações (inclusive PTAX, ICE, COT e USDA). A seção `fontes` traz nome de exibição, licença
+confirmada, `termos_url` e `confirmada`. A seção `grupos_de_fontes` define a ordem: Produção e
+área, Preços e câmbio, Mercado mundial e Outras (fontes não listadas caem em Outras).
+As três datas de `atualizacao` são distintas: período dos dados (PAM até 2023), última coleta
+(manifesto das fontes de mercado e `data/raw/coletas.json`) e processamento (`construido_em` de
+`data/processed/construcao.json`). Ver ADR 0022.
+
+Sugestão do que afrouxar, quando uma tela fica vazia (caso de uso `SugerirAfrouxamento`):
+
+| Rota | Parâmetros | Ordem de afrouxamento |
+|---|---|---|
+| `/filtros/municipios/sugestao` | `uf`, `ano`, `micro`, `area_min` | `area_min`, `micro` |
+| `/filtros/panorama/sugestao` | `ano` (obrigatório), `tier` (`grande`, `media`, `pequena`) | `tier`, depois outro `ano` (do mais recente) |
+| `/filtros/prioridades/sugestao` | `ano` (obrigatório), `uf` | outro `ano`, depois `uf=PB` |
+
+Resposta: `{resultados, sugestao: {filtro, resultados, valor} | null}`. `valor` traz o ano ou a UF
+sugerida e é `null` quando o filtro só é removido. `micro` desconhecida e UF desconhecida devolvem
+404; parâmetro inválido devolve 422.
+```bash
+curl 'http://localhost:7860/api/v1/filtros/prioridades/sugestao?uf=PB&ano=2003'
+```
 ## Regenerar o contrato
 
 ```bash
