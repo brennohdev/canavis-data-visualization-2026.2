@@ -1,3 +1,4 @@
+import type { MetodologiaResposta } from "@/lib/api";
 const UF = {
   sigla: "PB",
   territorio_id: "uf:25",
@@ -118,7 +119,7 @@ const INSIGHTS = {
     {
       regra_id: "R01",
       funcao: "descrever",
-      texto: "Recorte: Paraíba, 2023. Produtividade de 64,69 t/ha (IBGE PAM, 2023).",
+      texto: "Paraíba, 2023: produtividade de 64,69 t/ha (IBGE, Produção Agrícola Municipal).",
       severidade: "info",
       evidencias: { ano: 2023 },
       limitacoes: [],
@@ -158,7 +159,7 @@ function fonte(fonte_id: string, nome: string, extra: Record<string, unknown> = 
   };
 }
 export const MERCADO_CAMBIO = {
-  fontes: [fonte("bcb_sgs", "Banco Central do Brasil, PTAX")],
+  fontes: [fonte("bcb_sgs", "Banco Central do Brasil: dólar PTAX (venda)")],
   series: [
     serie("cambio_usd_brl", "bcb_sgs", "BRL/USD", [
       ["2026-09-01", 5.0],
@@ -170,8 +171,8 @@ export const MERCADO_CAMBIO = {
 };
 export const MERCADO_ACUCAR = {
   fontes: [
-    fonte("yahoo", "Yahoo Finance, açúcar nº 11", { nao_oficial: true }),
-    fonte("fred", "FRED, preço mundial do açúcar", { defasagem_dias: 87, dado_ate: "2026-09-01" }),
+    fonte("yahoo", "Yahoo Finance: açúcar nº 11 da ICE (fechamento diário)", { nao_oficial: true }),
+    fonte("fred", "FRED: preço mundial do açúcar (FMI, mensal)", { defasagem_dias: 87, dado_ate: "2026-09-01" }),
   ],
   series: [
     serie("acucar_ny11_fechamento", "yahoo", "USc/lb", [
@@ -184,7 +185,7 @@ export const MERCADO_ACUCAR = {
   observacoes: [],
 };
 export const MERCADO_PAISES = {
-  fontes: [fonte("usda_psd", "USDA PSD", { defasagem_dias: 330, dado_ate: "2026-01-01" })],
+  fontes: [fonte("usda_psd", "USDA: oferta e demanda de açúcar por país (anual)", { defasagem_dias: 330, dado_ate: "2026-01-01" })],
   series: ["br", "in", "th", "cn"].flatMap((pais, indice) => [
     serie(`psd_${pais}_producao`, "usda_psd", "mil t", [["2026-01-01", 40000 - indice * 9000]]),
     serie(`psd_${pais}_exportacoes`, "usda_psd", "mil t", [["2026-01-01", 30000 - indice * 8000]]),
@@ -192,7 +193,7 @@ export const MERCADO_PAISES = {
   observacoes: [],
 };
 export const MERCADO_COT = {
-  fontes: [fonte("cftc", "CFTC COT", { defasagem_dias: 10, dado_ate: "2026-11-17" })],
+  fontes: [fonte("cftc", "CFTC: posição dos fundos e dos produtores no açúcar (semanal)", { defasagem_dias: 10, dado_ate: "2026-11-17" })],
   series: [
     serie("cot_acucar_managed_money_long", "cftc", "contratos", [["2026-11-10", 280000], ["2026-11-17", 276000]]),
     serie("cot_acucar_managed_money_short", "cftc", "contratos", [["2026-11-10", 90000], ["2026-11-17", 89000]]),
@@ -246,7 +247,7 @@ function cenarioDePreco(id: string, rotulo: string, ice: number, cambio: number)
     leitura: {
       regra_id: "R18",
       funcao: "destacar",
-      texto: `ICE de ${ice} US¢/lb e câmbio de R$ ${cambio} por dólar equivalem a R$ ${Math.round(reais)}/t. É uma conversão aritmética, não é previsão.`,
+      texto: `Em 01/12/2026, o açúcar a ${ice} US¢/lb na bolsa de Nova York (ICE) e o dólar a R$ ${cambio} equivalem a R$ ${Math.round(reais)}/t. É uma conversão aritmética, não é previsão.`,
       severidade: "info",
       evidencias: { reais_por_t: reais },
       limitacoes: ["Considera só ICE e câmbio; não inclui prêmio, frete, impostos nem custo."],
@@ -262,7 +263,7 @@ function simulacao(url: URL) {
   const cambio = numero("cambio");
   const ice = numero("ice");
   const metas = [
-    cenarioDeMeta("base", "média ponderada do grupo de escala", 62.56),
+    cenarioDeMeta("base", "média ponderada das UFs de porte parecido", 62.56),
     cenarioDeMeta("alt1", "média ponderada das UFs com dados", 77.9),
     cenarioDeMeta("alt2", "máximo da própria série, 2013–2023", 64.69),
     ...(meta === undefined ? [] : [cenarioDeMeta("ativo", "meta informada", meta)]),
@@ -282,7 +283,7 @@ function simulacao(url: URL) {
     territorio: "Paraíba",
     ano: 2023,
     produtividade_t_ha: PRODUTIVIDADE_SIMULADA,
-    grupo: "media escala",
+    grupo: "médio porte",
     inicio_janela: 2013,
     fim_janela: 2023,
     ativo: meta !== undefined || cambio !== undefined || ice !== undefined,
@@ -309,7 +310,7 @@ export const PRIORIDADES = {
     {
       regra_id: "R09",
       funcao: "destacar",
-      texto: "Em 2023, a produtividade das microrregiões da PB variou de 32,00 t/ha a 65,00 t/ha.",
+      texto: "Em 2023, a produtividade das microrregiões da Paraíba variou de 32,00 t/ha a 65,00 t/ha.",
       severidade: "atencao",
       evidencias: { minimo: 32, maximo: 65 },
       limitacoes: ["Empate técnico entre Sapé e Litoral Sul."],
@@ -320,7 +321,7 @@ export const PRIORIDADES = {
       texto: "Na safra 2023/24 (previsão), o açúcar representa 27,54% do ATR de Paraíba; mediana das UFs: 43,80%.",
       severidade: "atencao",
       evidencias: { share_atr_pct: 27.54, mediana_pct: 43.8 },
-      limitacoes: ["Fatores CONSECANA são premissas a confirmar."],
+      limitacoes: ["Os fatores do CONSECANA usados na conversão para ATR são premissas ainda não confirmadas."],
     },
   ],
 };
@@ -336,6 +337,143 @@ export const PRIORIDADES_RECUSA = {
     },
   ],
 };
+export const METODOLOGIA: MetodologiaResposta = {
+  versao: 1,
+  atualizacao: {
+    periodo_de_referencia_ate: 2023,
+    ultima_coleta: "2026-12-02T02:41:39Z",
+    processado_em: "2026-12-02T23:34:47Z",
+  },
+  parametros: [
+    {
+      id: "fator_atr_acucar",
+      valor: 1.0495,
+      unidade: "kg ATR por kg de açúcar",
+      status: "premissa",
+      origem: "Fator de conversão citado pelo CONSECANA-SP e pela Piracicaba Engenharia.",
+    },
+  ],
+  indicadores: [
+    {
+      id: "produtividade_ponderada",
+      nome: "Produtividade ponderada pela área",
+      definicao: "Quantidade de cana produzida por hectare colhido em um recorte.",
+      formula: "soma da cana produzida (t) ÷ soma da área colhida (ha)",
+      unidade: "t/ha",
+      sentido: "maior_melhor",
+      periodicidade: "anual",
+      fonte_id: "ibge_pam_1612",
+      ultimo_ano: 2023,
+      niveis: ["uf", "microrregiao", "municipio"],
+      tratamento_ausencia: "Se faltar qualquer parcela, o resultado fica vazio.",
+      limitacoes: ["A média simples das produtividades dá outro valor e não deve ser usada."],
+    },
+    {
+      id: "cambio_ptax",
+      nome: "Dólar PTAX (venda)",
+      definicao: "Taxa de câmbio do dólar americano em reais, na venda, divulgada pelo Banco Central.",
+      formula: "Valor publicado pelo Banco Central, sem cálculo no app",
+      unidade: "R$/US$",
+      sentido: "neutro",
+      periodicidade: "diária (dias úteis)",
+      fonte_id: "bcb_sgs",
+      ultimo_ano: null,
+      niveis: [],
+      tratamento_ausencia: "Fins de semana e feriados ficam sem cotação.",
+      limitacoes: ["É uma taxa de referência do mercado interbancário."],
+    },
+    {
+      id: "acucar_em_reais",
+      nome: "Açúcar em reais por tonelada",
+      definicao: "Preço do açúcar nº 11 da bolsa ICE convertido para reais por tonelada.",
+      formula: "preço da ICE (US¢/lb) × 22,0462 × dólar PTAX (R$/US$)",
+      unidade: "R$/t",
+      sentido: "neutro",
+      periodicidade: "diária (dias de negociação)",
+      fonte_id: "yahoo",
+      ultimo_ano: null,
+      niveis: [],
+      tratamento_ausencia: "Sem PTAX anterior ao primeiro dia de ICE, não há conversão.",
+      limitacoes: ["É uma conversão aritmética, não é previsão."],
+    },
+  ],
+  limitacoes: [
+    {
+      id: "zero-registrado-x-nao-divulgado",
+      titulo: "Zero registrado não é o mesmo que dado não divulgado",
+      texto: "Em 2023, a Paraíba tem 140 municípios com zero registrado e 1 com dado não divulgado.",
+    },
+    {
+      id: "quebra-nao-confirmada",
+      titulo: "Mudança de patamar não confirmada",
+      texto: "O ano de 2013 é uma divisão exploratória: os testes estatísticos não confirmam uma quebra.",
+    },
+  ],
+  grupos_de_fontes: [
+    { id: "producao-e-area", titulo: "Produção e área" },
+    { id: "precos-e-cambio", titulo: "Preços e câmbio" },
+  ],
+  fontes: [
+    {
+      fonte_id: "ibge_pam_1612",
+      nome: "IBGE, Produção Agrícola Municipal (PAM)",
+      url: "https://sidra.ibge.gov.br/tabela/1612",
+      licenca: "Os termos de uso do IBGE para este conjunto de dados não puderam ser confirmados.",
+      termos_url: "https://www.ibge.gov.br/acesso-informacao/acoes-e-programas/termos-de-uso.html",
+      termos_confirmados: false,
+      nao_oficial: false,
+      em_uso: true,
+      nota: "Produção até 2023.",
+      grupo_id: "producao-e-area",
+      ultimo_ano: 2023,
+      dado_ate: null,
+      coletado_em: null,
+    },
+    {
+      fonte_id: "yahoo",
+      nome: "Yahoo Finance: açúcar nº 11 da ICE (fechamento diário)",
+      url: "https://exemplo.invalido",
+      licenca: "Os termos do Yahoo não permitem uso comercial sem autorização.",
+      termos_url: "https://legal.yahoo.com/us/en/yahoo/terms/otos/index.html",
+      termos_confirmados: true,
+      nao_oficial: true,
+      em_uso: true,
+      nota: null,
+      grupo_id: "precos-e-cambio",
+      ultimo_ano: 2026,
+      dado_ate: "2026-11-30",
+      coletado_em: "2026-12-02T02:41:33Z",
+    },
+    {
+      fonte_id: "cepea_esalq",
+      nome: "Cepea/Esalq, indicadores de etanol e açúcar",
+      url: "https://www.cepea.org.br/br/indicador/",
+      licenca: "Creative Commons Atribuição-NãoComercial (CC BY-NC).",
+      termos_url: "https://www.cepea.org.br/br/licenca-de-uso-de-dados.aspx",
+      termos_confirmados: true,
+      nao_oficial: false,
+      em_uso: false,
+      nota: "Não é usada no app, por causa da licença não comercial.",
+      grupo_id: "precos-e-cambio",
+      ultimo_ano: null,
+      dado_ate: null,
+      coletado_em: null,
+    },
+  ],
+};
+export const SUGESTAO_MUNICIPIOS = {
+  resultados: 0,
+  sugestao: { filtro: "area_min", resultados: 25, valor: null },
+};
+export const SUGESTAO_PANORAMA = {
+  resultados: 0,
+  sugestao: { filtro: "tier", resultados: 14, valor: null },
+};
+export const SUGESTAO_PRIORIDADES = {
+  resultados: 0,
+  sugestao: { filtro: "ano", resultados: 2, valor: "2022" },
+};
+export const SEM_SUGESTAO = { resultados: 0, sugestao: null };
 export async function respostaDeApi(url: string | URL | Request): Promise<Response> {
   const endereco = String(url);
   const analisada = new URL(endereco, "http://localhost");
@@ -357,6 +495,10 @@ export async function respostaDeApi(url: string | URL | Request): Promise<Respon
     corpo = { territorios: lista };
   }
   if (endereco.includes("/api/v1/municipios")) corpo = municipiosDe(analisada);
+  if (endereco.includes("/api/v1/metodologia")) corpo = METODOLOGIA;
+  if (endereco.includes("/api/v1/filtros/municipios/sugestao")) corpo = SUGESTAO_MUNICIPIOS;
+  if (endereco.includes("/api/v1/filtros/panorama/sugestao")) corpo = SUGESTAO_PANORAMA;
+  if (endereco.includes("/api/v1/filtros/prioridades/sugestao")) corpo = SUGESTAO_PRIORIDADES;
   if (endereco.includes("/api/v1/mercado/cambio")) corpo = MERCADO_CAMBIO;
   if (endereco.includes("/api/v1/mercado/acucar")) corpo = MERCADO_ACUCAR;
   if (endereco.includes("/api/v1/mercado/paises")) corpo = MERCADO_PAISES;

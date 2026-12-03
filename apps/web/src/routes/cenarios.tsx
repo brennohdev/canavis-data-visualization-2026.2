@@ -1,6 +1,8 @@
+import { FONTE_PAM } from "@/lib/fontes";
 import { useMemo } from "react";
 import { CartaoCenario } from "@/components/dados/cartao-cenario";
 import { Carregando, ErroCarga } from "@/components/dados/estado-consulta";
+import { DefinicoesDaTela } from "@/components/dados/definicoes-da-tela";
 import { EstadoDaVisao } from "@/components/dados/estado-da-visao";
 import { Kpi } from "@/components/dados/kpi";
 import { LinkRota } from "@/components/dados/link-rota";
@@ -30,7 +32,7 @@ import {
   valorEmReais,
   variacaoDoPreco,
 } from "@/lib/cenarios";
-import { useSimulacao } from "@/lib/consultas";
+import { useTentarDeNovo, useSimulacao } from "@/lib/consultas";
 import {
   formatarDiferencaProdutividade,
   formatarInteiro,
@@ -38,12 +40,12 @@ import {
 } from "@/lib/formato";
 import { formatarData } from "@/lib/mercado";
 import { useBuscaAtual } from "@/lib/navegacao";
-const FONTE_PAM = "Fonte: IBGE, Pesquisa Agrícola Municipal (SIDRA 1612). Cálculos CanaVis.";
 function rotuloDoPreco(item: CenarioPreco): string {
   return item.id === "ativo" ? "Seu cenário" : item.id === "base" ? "Base" : item.rotulo;
 }
 export function TelaCenarios() {
   const busca = useBuscaAtual();
+  const tentarDeNovo = useTentarDeNovo();
   const uf = busca.uf ?? "PB";
   const ano = busca.ano ?? ANO_PADRAO;
   const referencia = referenciaDeMeta(busca.ref ?? "grupo");
@@ -87,7 +89,7 @@ export function TelaCenarios() {
   const fontePreco =
     dados?.data_preco == null
       ? undefined
-      : `Fonte: ICE, açúcar nº 11 (Yahoo Finance, fonte não oficial) e PTAX de venda (Banco Central do Brasil), dado de ${formatarData(dados.data_preco)}. Conversão: ICE × 22,0462 × câmbio. Cálculos CanaVis.`;
+      : `Fonte: açúcar nº 11 da bolsa ICE (via Yahoo Finance, fonte não oficial) e dólar PTAX de venda (Banco Central do Brasil), dado de ${formatarData(dados.data_preco)}. Conversão: preço da ICE × 22,0462 × dólar. Cálculos do CanaVis.`;
   const mensagemDeErro = consulta.error instanceof ErroApi ? consulta.error.message : undefined;
   return (
     <Pagina>
@@ -103,18 +105,20 @@ export function TelaCenarios() {
           a lado e abra o link para reencontrar o mesmo cenário.
         </p>
         {referencia.ajustada && (
-          <p>A referência de participação não define meta. Usamos o grupo de escala.</p>
+          <p>A referência de participação não define meta. Usamos a média das UFs de porte parecido.</p>
         )}
       </CabecalhoPagina>
-      {consulta.isError && <ErroCarga mensagem={mensagemDeErro} />}
-      {consulta.isPending && <Carregando />}
+      {consulta.isError && (
+        <ErroCarga mensagem={mensagemDeErro} aoTentarDeNovo={tentarDeNovo} />
+      )}
+      {consulta.isPending && <Carregando aoTentarDeNovo={tentarDeNovo} />}
       {dados !== undefined && focoMeta !== undefined && (
         <>
           <Grade colunas="indicadores">
             <Kpi
               rotulo={`Produtividade (${dados.territorio})`}
               valor={formatarProdutividade(dados.produtividade_t_ha)}
-              detalhe={{ rotulo: "Grupo de escala", valor: dados.grupo }}
+              detalhe={{ rotulo: "UFs de porte parecido", valor: dados.grupo }}
             />
             <Kpi
               rotulo="Distância para a meta"
@@ -221,7 +225,7 @@ export function TelaCenarios() {
                 ) : (
                   <GraficoRanking
                     titulo="Quanto vale a tonelada de açúcar em reais em cada hipótese?"
-                    subtitulo="R$ por tonelada = ICE (US¢/lb) × 22,0462 × câmbio. Conversão aritmética, não é previsão. A linha tracejada marca a base."
+                    subtitulo="R$ por tonelada = preço da ICE (US¢/lb) × 22,0462 × dólar PTAX. Conversão aritmética, não é previsão. A linha tracejada marca a base."
                     alt={`Barras horizontais do açúcar em reais por tonelada: ${dados.precos.map((item) => `${rotuloDoPreco(item)}, ${valorEmReais(item)}`).join("; ")}.`}
                     unidade="R$/t"
                     colunaRotulo="Cenário"
@@ -258,6 +262,7 @@ export function TelaCenarios() {
           </Secao>
         </>
       )}
+      <DefinicoesDaTela rota="cenarios" />
       <EstadoDaVisao rota="cenarios" busca={busca} />
     </Pagina>
   );

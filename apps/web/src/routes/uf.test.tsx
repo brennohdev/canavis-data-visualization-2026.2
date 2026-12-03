@@ -27,7 +27,7 @@ describe("rota /uf/PB", () => {
       await screen.findByRole("heading", { level: 1, name: /Paraíba em 2021: produtividade 3,4% acima/ }),
     ).toBeInTheDocument();
     expect(container.querySelector("[data-kpi]")).toHaveTextContent("64,70 t/ha");
-    expect((await screen.findAllByText(/Recorte: Paraíba, 2023/)).length).toBeGreaterThan(0);
+    expect((await screen.findAllByText(/Paraíba, 2023: produtividade de/)).length).toBeGreaterThan(0);
     expect(fetchMock).toHaveBeenCalledWith("/api/v1/insights?territorio=uf%3A25&ano=2021&ref=grupo");
     expect(fetchMock).toHaveBeenCalledWith("/api/v1/indicadores/panorama?territorio=uf%3A25&ano=2021");
   });

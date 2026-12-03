@@ -18,6 +18,8 @@ export type SerieIndicadorResposta = Esquemas["SerieIndicadorResposta"];
 export type RankingResposta = Esquemas["RankingResposta"];
 export type MixResposta = Esquemas["MixResposta"];
 export type MunicipiosResposta = Esquemas["MunicipiosResposta"];
+export type SugestaoResposta = Esquemas["SugestaoResposta"];
+export type SugestaoFiltro = NonNullable<SugestaoResposta["sugestao"]>;
 
 export class ErroApi extends Error {
   readonly status: number;
@@ -119,4 +121,28 @@ export function buscarSimulacao(parametros: ParametrosSimulacao): Promise<Simula
 export function buscarPrioridades(uf: string, ano: number): Promise<InsightsResposta> {
   const params = new URLSearchParams({ uf, ano: String(ano), n: "3", mercado: "true" });
   return pedir<InsightsResposta>(`/api/v1/prioridades?${params}`);
+}
+export function buscarMetodologia(): Promise<MetodologiaResposta> {
+  return pedir<MetodologiaResposta>("/api/v1/metodologia");
+}
+export function buscarSugestaoMunicipios(
+  ano: number,
+  micro: string | undefined,
+  areaMin: number,
+): Promise<SugestaoResposta> {
+  const params = new URLSearchParams({ uf: "PB", ano: String(ano), area_min: String(areaMin) });
+  if (micro !== undefined) params.set("micro", micro);
+  return pedir<SugestaoResposta>(`/api/v1/filtros/municipios/sugestao?${params}`);
+}
+export function buscarSugestaoPanorama(
+  ano: number,
+  tier: string | undefined,
+): Promise<SugestaoResposta> {
+  const params = new URLSearchParams({ ano: String(ano) });
+  if (tier !== undefined) params.set("tier", tier);
+  return pedir<SugestaoResposta>(`/api/v1/filtros/panorama/sugestao?${params}`);
+}
+export function buscarSugestaoPrioridades(uf: string, ano: number): Promise<SugestaoResposta> {
+  const params = new URLSearchParams({ uf, ano: String(ano) });
+  return pedir<SugestaoResposta>(`/api/v1/filtros/prioridades/sugestao?${params}`);
 }

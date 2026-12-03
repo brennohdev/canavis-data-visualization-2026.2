@@ -17,7 +17,7 @@ export function CabecalhoSite({ children }: { children?: ReactNode }) {
             className="hidden h-7 w-px bg-borda-suave xl:block"
           />
           <p className="hidden text-sm text-texto-secundario xl:block">
-            Benchmarking regional da cana-de-açúcar
+            Comparação regional da cana-de-açúcar
           </p>
         </div>
         <NavegacaoPrincipal />

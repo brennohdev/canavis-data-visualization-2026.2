@@ -37,7 +37,7 @@ function simulacao(metas: CenarioMeta[]): SimulacaoResposta {
     territorio: "Paraíba",
     ano: 2023,
     produtividade_t_ha: 64.69,
-    grupo: "media escala",
+    grupo: "médio porte",
     inicio_janela: 2013,
     fim_janela: 2023,
     ativo: false,
@@ -50,9 +50,9 @@ function simulacao(metas: CenarioMeta[]): SimulacaoResposta {
 }
 describe("tituloDeCenarios", () => {
   it("usa a base quando não há meta informada", () => {
-    const base = meta("base", "média ponderada do grupo de escala", 62.56);
+    const base = meta("base", "média ponderada das UFs de porte parecido", 62.56);
     expect(tituloDeCenarios(simulacao([base]))).toBe(
-      "Paraíba em 2023: 2,1 t/ha acima da média ponderada do grupo de escala (62,6 t/ha)",
+      "Paraíba em 2023: 2,1 t/ha acima da média ponderada das UFs de porte parecido (62,6 t/ha)",
     );
   });
   it("prefere a meta informada e troca o verbo conforme o sinal", () => {
@@ -74,7 +74,7 @@ describe("tituloDeCenarios", () => {
 });
 describe("auxiliares de cenário", () => {
   it("abrevia o rótulo da meta para o gráfico", () => {
-    expect(rotuloCurtoDaMeta(meta("base", "média ponderada do grupo de escala", 1))).toBe("Média do grupo");
+    expect(rotuloCurtoDaMeta(meta("base", "média ponderada das UFs de porte parecido", 1))).toBe("Média de porte parecido");
     expect(rotuloCurtoDaMeta(meta("alt1", "média ponderada das UFs com dados", 1))).toBe("Média das UFs");
     expect(rotuloCurtoDaMeta(meta("alt2", "máximo da própria série, 2013–2023", 1))).toBe("Pico da série");
     expect(rotuloCurtoDaMeta(meta("ativo", "meta informada", 1))).toBe("Sua meta");

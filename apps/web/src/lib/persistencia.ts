@@ -1,3 +1,4 @@
+import { INDICADOR_DA_BUSCA } from "./definicoes";
 import { ESCOPO, type Busca, type ChaveBusca, type Rota } from "./busca";
 const NIVEIS_DE_LEITURA: readonly Rota[] = [
   "panorama",
@@ -55,7 +56,7 @@ export function herdarBusca(
   return herdada as Partial<Busca>;
 }
 export function ancoraDeIndicador(atual: Readonly<Partial<Busca>>, destino: Rota): string | undefined {
-  return destino === "metodologia" ? atual.ind : undefined;
+  return destino === "metodologia" && atual.ind !== undefined ? INDICADOR_DA_BUSCA[atual.ind] : undefined;
 }
 export function resetarAoTrocarAno(busca: Readonly<Partial<Busca>>): Partial<Busca> {
   const resultado: Record<string, unknown> = { ...busca };

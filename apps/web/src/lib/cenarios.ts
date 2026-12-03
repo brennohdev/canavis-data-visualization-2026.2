@@ -32,7 +32,7 @@ export function focoDePreco(simulacao: SimulacaoResposta): CenarioPreco | undefi
 export function rotuloCurtoDaMeta(item: CenarioMeta): string {
   if (item.id === "ativo") return "Sua meta";
   if (item.rotulo.startsWith("máximo")) return "Pico da série";
-  return item.rotulo.includes("grupo") ? "Média do grupo" : "Média das UFs";
+  return item.rotulo.includes("porte parecido") ? "Média de porte parecido" : "Média das UFs";
 }
 export function tituloDeCenarios(simulacao: SimulacaoResposta): string {
   const foco = focoDeMeta(simulacao);
