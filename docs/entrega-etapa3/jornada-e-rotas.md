@@ -270,7 +270,7 @@ Decisão para o app:
 | `/cenarios` | uf ano ref tier janela meta cambio ice | ano ref janela meta cambio ice | uf tier |
 | `/prioridades` | uf ano | ano | uf |
 | `/mercado` | periodo cambio ice | periodo cambio ice | nenhum |
-| `/metodologia` | nenhum | nenhum | nenhum (`ind` vira âncora `#ind`) |
+| `/metodologia` | nenhum | nenhum | nenhum (`ind` vira âncora do indicador: produtividade, participação e mix levam a `#produtividade_ponderada`, `#participacao_regional` e `#share_atr_acucar`) |
 
 ### 8.2 O que cada controle faz hoje
 | Controle | Efeito nesta entrega | Fica para a #33 |
