@@ -51,3 +51,20 @@ def sigla_por_cod_ibge(cod_ibge: str | None) -> str | None:
         if codigo == cod_ibge:
             return sigla
     return None
+
+
+GRUPOS_DE_PORTE: dict[str, tuple[str, str]] = {
+    "grande": ("grande escala industrial", "grande porte"),
+    "media": ("media escala", "médio porte"),
+    "pequena": ("pequena/marginal", "pequeno porte"),
+}
+ROTULO_DO_GRUPO: dict[str, str] = {tier: rotulo for tier, rotulo in GRUPOS_DE_PORTE.values()}
+
+
+def rotulo_do_grupo(tier: str) -> str:
+    return ROTULO_DO_GRUPO.get(tier, tier)
+
+
+def tier_do_grupo(grupo: str) -> str | None:
+    achado = GRUPOS_DE_PORTE.get(grupo)
+    return None if achado is None else achado[0]

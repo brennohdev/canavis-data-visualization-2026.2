@@ -92,7 +92,7 @@ def test_r18_sempre_traz_a_ressalva_nao_e_previsao(contexto):
 
 def test_r18_base_informa_data_conversao_e_variacao_de_90_dias():
     item = ler_preco(BASE, LIMITES)
-    assert item.texto.startswith("Em 01/12/2026, ICE de 18,27 US¢/lb e câmbio de R$ 5,57")
+    assert item.texto.startswith("Em 01/12/2026, o açúcar a 18,27 US¢/lb na bolsa de Nova York (ICE) e o dólar a R$ 5,57")
     assert "R$ 2.243/t" in item.texto
     assert "subiu 9,81%" in item.texto
     assert item.severidade == "info"

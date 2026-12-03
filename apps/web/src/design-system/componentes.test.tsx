@@ -5,20 +5,43 @@ import {
   createRouter,
 } from "@tanstack/react-router";
 import {
+  act,
   cleanup,
   fireEvent,
   render,
   screen,
   within,
 } from "@testing-library/react";
-import type { ComponentProps } from "react";
+import type { ComponentProps, ReactNode } from "react";
 import { afterEach, describe, expect, expectTypeOf, it, vi } from "vitest";
 import { AvisoAjuste } from "@/components/dados/aviso-ajuste";
 import { ChipFiltro } from "@/components/dados/chip-filtro";
 import { EstadoDaVisao } from "@/components/dados/estado-da-visao";
 import { SeloCenario } from "@/components/dados/selo-cenario";
 import { TabelaMunicipios } from "@/components/dados/tabela-municipios";
-import { Carregando, ErroCarga } from "@/components/dados/estado-consulta";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import {
+  Carregando,
+  ErroCarga,
+  EstadoAusente,
+  EstadoVazio,
+  LIMITE_DEMORA_MS,
+  TEXTO_VAZIO,
+} from "@/components/dados/estado-consulta";
+import { DefinicoesDaTela } from "@/components/dados/definicoes-da-tela";
+import {
+  CartaoLimitacao,
+  FichaFonte,
+  FichaIndicador,
+  AtualizacaoDosDados,
+  FichaParametro,
+  IndiceIndicadores,
+  SumarioMetodologia,
+} from "@/components/dados/metodologia";
+import { ErroGlobal, PaginaNaoEncontrada } from "@/components/dados/pagina-erro";
+import { ListaDescricao } from "@/components/ui/lista-descricao";
+import { INDICADORES_POR_ROTA } from "@/lib/definicoes";
+import { METODOLOGIA } from "@/test/api-falsa";
 import { Kpi } from "@/components/dados/kpi";
 import { ItemLegenda, Legenda } from "@/components/dados/legenda";
 import { CartaoCenario } from "@/components/dados/cartao-cenario";
@@ -346,7 +369,7 @@ describe("EstadoDaVisao", () => {
         busca={{ ano: 2021, ref: "selecao", janela: 10, meta: 65 }}
       />,
     );
-    expect(screen.getByText("Estado da visão")).toBeInTheDocument();
+    expect(screen.getByText("Filtros desta tela")).toBeInTheDocument();
     expect(screen.getByText("Referência").nextElementSibling).toHaveTextContent(
       "Seleção",
     );
@@ -356,7 +379,7 @@ describe("EstadoDaVisao", () => {
     expect(screen.getByText("Meta").nextElementSibling).toHaveTextContent(
       "65 t/ha",
     );
-    expect(screen.getByText("Tier").nextElementSibling).toHaveTextContent(
+    expect(screen.getByText("Porte das UFs").nextElementSibling).toHaveTextContent(
       "sem filtro",
     );
   });
@@ -403,7 +426,7 @@ describe("TabelaMunicipios", () => {
     expect(alfa).toHaveTextContent("1,50 %");
     const beta = screen.getByRole("row", { name: /Beta/ });
     expect(beta).toHaveTextContent("dado ausente");
-    expect(beta).toHaveTextContent("Dado suprimido");
+    expect(beta).toHaveTextContent("Dado não divulgado");
   });
 });
 
@@ -429,7 +452,7 @@ describe("SeloFonte", () => {
     [
       "snapshot",
       { origem: "snapshot" },
-      "Snapshot",
+      "Cópia salva",
       ["border-eixo", "text-neutro-dado-texto"],
     ],
     [
@@ -469,7 +492,7 @@ describe("SeloFonte", () => {
     );
     expect(
       screen.getByText(
-        "dado até 29/11/2026, defasagem de 1 dia. Coletado em 30/11/2026",
+        "dado até 29/11/2026, 1 dia de atraso. Coletado em 30/11/2026",
       ),
     ).toBeInTheDocument();
   });
@@ -775,7 +798,7 @@ describe("RodapeFonte e estados de carregamento", () => {
     const lista = screen.getByRole("list", { name: "Fontes deste gráfico" });
     expect(within(lista).getAllByRole("listitem")).toHaveLength(2);
     expect(lista).toHaveTextContent(
-      "Banco Central, PTAX · snapshot, dado até 29/11/2026",
+      "Banco Central, PTAX · cópia salva, dado até 29/11/2026",
     );
     expect(lista).toHaveTextContent("Yahoo · ao vivo");
   });
@@ -963,8 +986,8 @@ describe("TabelaPares, PainelInsights, Secao e Fila", () => {
         legenda="Pares"
         colunaValor="Produtividade"
         linhas={[
-          { id: "a", nome: "Alfa", grupo: "media escala", valor: "60 t/ha", destaque: true },
-          { id: "b", nome: "Beta", grupo: "media escala", valor: "50 t/ha" },
+          { id: "a", nome: "Alfa", grupo: "médio porte", valor: "60 t/ha", destaque: true },
+          { id: "b", nome: "Beta", grupo: "médio porte", valor: "50 t/ha" },
         ]}
       />,
     );
@@ -985,7 +1008,7 @@ describe("TabelaPares, PainelInsights, Secao e Fila", () => {
     expect(container.querySelector(".leitura")).toHaveTextContent("Texto R02.");
     expect(container.querySelector(".leitura")).not.toHaveTextContent("Texto R03.");
     expect(screen.getByText("Por que vejo isto?")).toBeInTheDocument();
-    expect(container.querySelector("details")).toHaveTextContent("Regra R03");
+    expect(container.querySelector("details")).toHaveTextContent("Datas das fontes");
     expect(container.querySelector("details")).toHaveTextContent("Limitações: Limite.");
   });
   it("PainelInsights sem itens não ocupa espaço", () => {
@@ -1031,7 +1054,7 @@ describe("TabelaMunicipios com produtividade informativa", () => {
     );
     expect(screen.getByRole("row", { name: /Zero/ })).toHaveTextContent("0");
     expect(screen.getByRole("row", { name: /Zero/ })).toHaveTextContent("Sem produção");
-    expect(screen.getByRole("row", { name: /Oculto/ })).toHaveTextContent("Dado suprimido");
+    expect(screen.getByRole("row", { name: /Oculto/ })).toHaveTextContent("Dado não divulgado");
     expect(container.querySelectorAll(".hachura-ausente")).toHaveLength(1);
     expect(screen.getByRole("columnheader", { name: /informativa/ })).toBeInTheDocument();
   });
@@ -1052,8 +1075,8 @@ describe("PainelLeitura completo", () => {
       "Com a meta de 70,00 t/ha, faltaram 5,31 t/ha. A meta foi atingida em 0 de 11 anos.",
     );
     expect(screen.getByText("Por que vejo isto?")).toBeInTheDocument();
-    expect(screen.getByText(/Regra R17/)).toBeInTheDocument();
-    expect(screen.getByText(/Evidências: Meta: 70 t\/ha; Ano: 2023\./)).toBeInTheDocument();
+    expect(screen.getByText(/Meta do cenário/)).toBeInTheDocument();
+    expect(screen.getByText(/Números usados: Meta: 70 t\/ha; Ano: 2023\./)).toBeInTheDocument();
   });
   it("mostra só os itens visíveis no texto e todos no Por que vejo isto?", () => {
     const outro = { ...LEITURA, regra_id: "R18", texto: "Segundo texto.", limitacoes: [] };
@@ -1109,5 +1132,278 @@ describe("CartaoPrioridade", () => {
     expect(screen.getByText(/Ação sugerida:/)).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Simular outras metas" })).toBeInTheDocument();
     expect(screen.getByText("Por que vejo isto?")).toBeInTheDocument();
+  });
+});
+
+function comRouter(conteudo: ReactNode) {
+  const raiz = createRootRoute({ component: () => conteudo });
+  const router = createRouter({
+    routeTree: raiz,
+    history: createMemoryHistory({ initialEntries: ["/"] }),
+  });
+  render(
+    <QueryClientProvider client={new QueryClient()}>
+      <RouterProvider router={router} />
+    </QueryClientProvider>,
+  );
+}
+describe("estados: carregando", () => {
+  afterEach(() => vi.useRealTimers());
+  it("a linha leva o ponto pulsante que respeita prefers-reduced-motion", () => {
+    render(<Carregando />);
+    const ponto = screen.getByRole("status").querySelector("span");
+    expect(ponto).toHaveClass("animate-pulse", "motion-reduce:animate-none");
+  });
+  it("o esqueleto de gráfico reserva a altura e tem barras que respeitam prefers-reduced-motion", () => {
+    render(<Carregando altura="grafico" />);
+    const estado = screen.getByRole("status");
+    expect(estado).toHaveAttribute("data-esqueleto", "grafico");
+    expect(estado).toHaveClass("min-h-64");
+    const barras = estado.querySelectorAll("[aria-hidden='true'] > div");
+    expect(barras.length).toBeGreaterThan(2);
+    for (const barra of barras) {
+      expect(barra).toHaveClass("animate-pulse", "motion-reduce:animate-none");
+    }
+  });
+  it("antes de 8 s não mostra aviso nem botão", () => {
+    vi.useFakeTimers();
+    render(<Carregando aoTentarDeNovo={() => undefined} />);
+    act(() => {
+      vi.advanceTimersByTime(LIMITE_DEMORA_MS - 1);
+    });
+    expect(screen.queryByText(/Está demorando/)).toBeNull();
+    expect(screen.queryByRole("button")).toBeNull();
+  });
+  it("após 8 s mostra o aviso e o botão Tentar de novo", () => {
+    vi.useFakeTimers();
+    const refazer = vi.fn();
+    render(<Carregando altura="grafico" aoTentarDeNovo={refazer} />);
+    act(() => {
+      vi.advanceTimersByTime(LIMITE_DEMORA_MS);
+    });
+    expect(screen.getByText("Está demorando mais do que o normal. Os dados ainda podem chegar.")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Tentar de novo" }));
+    expect(refazer).toHaveBeenCalledTimes(1);
+  });
+  it("sem ação de nova tentativa mostra só o aviso", () => {
+    vi.useFakeTimers();
+    render(<Carregando limiteMs={100} />);
+    act(() => {
+      vi.advanceTimersByTime(100);
+    });
+    expect(screen.getByText(/Está demorando/)).toBeInTheDocument();
+    expect(screen.queryByRole("button")).toBeNull();
+  });
+});
+describe("estados: erro, vazio e ausente", () => {
+  it("ErroCarga oferece Tentar de novo quando recebe a ação", () => {
+    const refazer = vi.fn();
+    render(<ErroCarga mensagem="Falhou." aoTentarDeNovo={refazer} />);
+    fireEvent.click(screen.getByRole("button", { name: "Tentar de novo" }));
+    expect(refazer).toHaveBeenCalledTimes(1);
+  });
+  it("ErroCarga sem ação não mostra botão", () => {
+    render(<ErroCarga />);
+    expect(screen.queryByRole("button")).toBeNull();
+  });
+  it("EstadoVazio traz a frase fixa e a sugestão do backend com ação", () => {
+    const aplicar = vi.fn();
+    render(
+      <EstadoVazio sugestao={{ texto: "Sem a área mínima, há 25 municípios.", acao: "Remover a área mínima", aoAplicar: aplicar }} />,
+    );
+    const estado = screen.getByRole("status");
+    expect(estado).toHaveAttribute("data-estado", "vazio");
+    expect(TEXTO_VAZIO).toBe("Nenhum registro atende a esta combinação de filtros");
+    expect(estado).toHaveTextContent(TEXTO_VAZIO);
+    expect(estado).toHaveTextContent("Sem a área mínima, há 25 municípios.");
+    fireEvent.click(screen.getByRole("button", { name: "Remover a área mínima" }));
+    expect(aplicar).toHaveBeenCalledTimes(1);
+  });
+  it("EstadoVazio sem sugestão mostra só a frase e o complemento", () => {
+    render(<EstadoVazio>Troque o ano.</EstadoVazio>);
+    expect(screen.getByRole("status")).toHaveTextContent(`${TEXTO_VAZIO}Troque o ano.`);
+    expect(screen.queryByRole("button")).toBeNull();
+  });
+  it("EstadoAusente nomeia o que falta e aceita o caminho de volta", () => {
+    render(
+      <EstadoAusente titulo="Não encontramos a UF XX">
+        <a href="/">Ir para o Panorama</a>
+      </EstadoAusente>,
+    );
+    expect(screen.getByRole("status")).toHaveAttribute("data-estado", "ausente");
+    expect(screen.getByText("Não encontramos a UF XX")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Ir para o Panorama" })).toBeInTheDocument();
+  });
+});
+describe("páginas de erro", () => {
+  it("PaginaNaoEncontrada é um h1 amigável com caminhos para os dados e a metodologia", async () => {
+    comRouter(<PaginaNaoEncontrada />);
+    expect(await screen.findByRole("heading", { level: 1, name: "Não encontramos esta página" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Ir para o Panorama" })).toHaveAttribute("href", expect.stringMatching(/^\/(\?.*)?$/));
+    expect(screen.getByRole("link", { name: "Metodologia" })).toHaveAttribute("href", expect.stringMatching(/^\/metodologia/));
+  });
+  it("ErroGlobal avisa, oferece Tentar de novo e esconde o detalhe técnico num details", async () => {
+    const refazer = vi.fn();
+    comRouter(<ErroGlobal error={new Error("quebrou")} reset={refazer} />);
+    expect(await screen.findByRole("heading", { level: 1, name: "Esta tela não conseguiu abrir" })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Tentar de novo" }));
+    expect(refazer).toHaveBeenCalledTimes(1);
+    expect(screen.getByText("Detalhe técnico").closest("details")).toHaveTextContent("quebrou");
+  });
+  it("ErroGlobal aceita erro que não é Error", async () => {
+    comRouter(<ErroGlobal error="texto solto" reset={() => undefined} />);
+    expect(await screen.findByText("texto solto")).toBeInTheDocument();
+  });
+});
+describe("Titulo, Secao, Grade e ListaDescricao novos", () => {
+  it("Titulo nível 3 é h3 maior que o secundário", () => {
+    render(<Titulo nivel={3}>Ficha</Titulo>);
+    expect(screen.getByRole("heading", { level: 3 })).toHaveClass("text-lg", "text-texto");
+  });
+  it("Secao com comoTitulo vira região com h2 e âncora", () => {
+    render(
+      <Secao id="fontes" rotulo="Fontes e licenças" comoTitulo>
+        conteúdo
+      </Secao>,
+    );
+    const regiao = screen.getByRole("region", { name: "Fontes e licenças" });
+    expect(regiao).toHaveAttribute("id", "fontes");
+    expect(screen.getByRole("heading", { level: 2, name: "Fontes e licenças" })).toHaveAttribute("id", "fontes-titulo");
+  });
+  it("Secao padrão segue com rótulo decorativo", () => {
+    render(<Secao rotulo="Evidência">conteúdo</Secao>);
+    expect(screen.getByRole("region", { name: "Evidência" })).toBeInTheDocument();
+    expect(screen.queryByRole("heading")).toBeNull();
+  });
+  it("Grade fichas empilha em uma coluna e divide em duas a partir de xl", () => {
+    const { container } = render(<Grade colunas="fichas">x</Grade>);
+    expect(container.firstChild).toHaveClass("grid-cols-1", "xl:grid-cols-2", "items-start");
+  });
+  it("Secao em subseção vira região com h3 ligada ao título", () => {
+    render(
+      <Secao id="grupo-teste" rotulo="Preços e câmbio" subsecao>
+        conteúdo
+      </Secao>,
+    );
+    const regiao = screen.getByRole("region", { name: "Preços e câmbio" });
+    expect(regiao).toHaveAttribute("id", "grupo-teste");
+    expect(within(regiao).getByRole("heading", { level: 3, name: "Preços e câmbio" })).toBeInTheDocument();
+  });
+  it("AtualizacaoDosDados separa período, coleta e preparação, com datas em Brasília", () => {
+    render(
+      <AtualizacaoDosDados
+        atualizacao={{
+          periodo_de_referencia_ate: 2023,
+          ultima_coleta: "2026-12-02T02:41:39Z",
+          processado_em: "2026-12-02T23:34:47Z",
+        }}
+      />,
+    );
+    const bloco = document.querySelector("[data-atualizacao]") as HTMLElement;
+    expect(bloco).toHaveTextContent("Período dos dados de produçãoaté 2023");
+    expect(bloco).toHaveTextContent("Última coleta nas fontes01/12/2026");
+    expect(bloco).toHaveTextContent("Dados preparados para o app em02/12/2026");
+  });
+  it("AtualizacaoDosDados diz quando uma data não foi registrada", () => {
+    render(
+      <AtualizacaoDosDados
+        atualizacao={{ periodo_de_referencia_ate: null, ultima_coleta: null, processado_em: null }}
+      />,
+    );
+    const bloco = document.querySelector("[data-atualizacao]") as HTMLElement;
+    expect(bloco).toHaveTextContent("não informado");
+    expect(bloco).toHaveTextContent("não registrada");
+    expect(bloco).toHaveTextContent("não registrado");
+  });
+  it("ListaDescricao liga cada rótulo ao valor", () => {
+    render(<ListaDescricao itens={[{ rotulo: "Unidade", valor: "t/ha" }]} />);
+    expect(screen.getByText("Unidade").tagName).toBe("DT");
+    expect(screen.getByText("t/ha").tagName).toBe("DD");
+  });
+});
+describe("componentes da metodologia", () => {
+  const [pam, yahoo, cepea] = METODOLOGIA.fontes;
+  const produtividade = METODOLOGIA.indicadores.find((item) => item.id === "produtividade_ponderada");
+  const reais = METODOLOGIA.indicadores.find((item) => item.id === "acucar_em_reais");
+  it("FichaFonte mostra uso, licença, data e nota", () => {
+    if (pam === undefined || yahoo === undefined || cepea === undefined) throw new Error("fixture");
+    render(
+      <>
+        <FichaFonte fonte={pam} />
+        <FichaFonte fonte={yahoo} />
+        <FichaFonte fonte={cepea} />
+      </>,
+    );
+    const fichaPam = document.querySelector("[data-fonte='ibge_pam_1612']") as HTMLElement;
+    expect(fichaPam).toHaveTextContent("Usada no app");
+    expect(fichaPam).toHaveTextContent("Dado até2023");
+    expect(fichaPam).toHaveTextContent("Produção até 2023.");
+    const fichaYahoo = document.querySelector("[data-fonte='yahoo']") as HTMLElement;
+    expect(fichaYahoo).toHaveTextContent("Fonte não oficial");
+    expect(fichaYahoo).toHaveTextContent("Dado até30/11/2026");
+    expect(fichaYahoo).toHaveTextContent("Coletado em01/12/2026");
+    const fichaCepea = document.querySelector("[data-fonte='cepea_esalq']") as HTMLElement;
+    expect(fichaCepea).toHaveTextContent("Não usada no app");
+    expect(fichaCepea).toHaveTextContent("Creative Commons Atribuição-NãoComercial (CC BY-NC).");
+    expect(within(fichaCepea).getByRole("link", { name: "Abrir o site" })).toHaveAttribute("rel", "noreferrer");
+  });
+  it("FichaFonte sem licença manda ver o site da fonte", () => {
+    if (pam === undefined) throw new Error("fixture");
+    render(<FichaFonte fonte={{ ...pam, licenca: null, nota: null }} />);
+    expect(screen.getByText(/Veja os termos de uso no site da fonte/)).toBeInTheDocument();
+  });
+  it("CartaoLimitacao lista título e texto, sem referências internas", () => {
+    const limitacao = METODOLOGIA.limitacoes[0];
+    if (limitacao === undefined) throw new Error("fixture");
+    render(<CartaoLimitacao limitacao={limitacao} />);
+    expect(screen.getByRole("heading", { level: 3, name: limitacao.titulo })).toBeInTheDocument();
+    expect(screen.getByText(limitacao.texto)).toBeInTheDocument();
+    expect(document.body).not.toHaveTextContent("ADR");
+  });
+  it("FichaIndicador tem âncora, fórmula, ausência e limitações; sem níveis omite a linha", () => {
+    if (produtividade === undefined || reais === undefined) throw new Error("fixture");
+    render(
+      <>
+        <FichaIndicador indicador={produtividade} nomeDaFonte="IBGE, Produção Agrícola Municipal (PAM)" />
+        <FichaIndicador indicador={reais} nomeDaFonte="Yahoo Finance" />
+      </>,
+    );
+    const ficha = document.getElementById("produtividade_ponderada") as HTMLElement;
+    expect(ficha).toHaveTextContent("soma da cana produzida (t) ÷ soma da área colhida (ha)");
+    expect(ficha).toHaveTextContent("IBGE, Produção Agrícola Municipal (PAM), até 2023");
+    expect(ficha).toHaveTextContent("UF, microrregião, município");
+    expect(ficha).toHaveTextContent("Maior é melhor");
+    const outra = document.getElementById("acucar_em_reais") as HTMLElement;
+    expect(within(outra).queryByText("Onde existe")).toBeNull();
+    expect(outra).toHaveTextContent("Yahoo Finance");
+    expect(outra).not.toHaveTextContent("até");
+  });
+  it("FichaParametro marca a premissa não confirmada", () => {
+    const parametro = METODOLOGIA.parametros[0];
+    if (parametro === undefined) throw new Error("fixture");
+    render(<FichaParametro parametro={parametro} />);
+    expect(screen.getByText("Premissa, não confirmada")).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 3, name: "Fator de ATR do açúcar" })).toBeInTheDocument();
+  });
+  it("SumarioMetodologia e IndiceIndicadores apontam para as âncoras", async () => {
+    comRouter(
+      <>
+        <SumarioMetodologia />
+        <IndiceIndicadores indicadores={METODOLOGIA.indicadores} />
+      </>,
+    );
+    const sumario = await screen.findByRole("navigation", { name: "Sumário da metodologia" });
+    expect(within(sumario).getByRole("link", { name: "Limitações" })).toHaveAttribute("href", "/metodologia#limitacoes");
+    const indice = screen.getByRole("navigation", { name: "Índice de indicadores" });
+    expect(within(indice).getByRole("link", { name: "Açúcar em reais por tonelada" })).toHaveAttribute("href", "/metodologia#acucar_em_reais");
+  });
+  it("DefinicoesDaTela liga cada indicador da rota à sua definição e inclui fontes e limitações", async () => {
+    comRouter(<DefinicoesDaTela rota="mercado" />);
+    const regiao = await screen.findByRole("region", { name: "Definições dos indicadores desta tela" });
+    const links = within(regiao).getAllByRole("link");
+    expect(links).toHaveLength(INDICADORES_POR_ROTA.mercado.length + 2);
+    expect(within(regiao).getByRole("link", { name: "Posição líquida dos fundos no açúcar" })).toHaveAttribute("href", "/metodologia#posicao_liquida_cot");
+    expect(within(regiao).getByRole("link", { name: "Fontes e licenças" })).toHaveAttribute("href", "/metodologia#fontes");
+    expect(within(regiao).getByRole("link", { name: "Limitações" })).toHaveAttribute("href", "/metodologia#limitacoes");
   });
 });

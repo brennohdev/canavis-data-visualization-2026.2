@@ -1,5 +1,6 @@
 import { useCallback, useMemo } from "react";
-import { Carregando, ErroCarga } from "@/components/dados/estado-consulta";
+import { Carregando, ErroCarga, EstadoVazio } from "@/components/dados/estado-consulta";
+import { DefinicoesDaTela } from "@/components/dados/definicoes-da-tela";
 import { EstadoDaVisao } from "@/components/dados/estado-da-visao";
 import { Kpi, type VariacaoKpi } from "@/components/dados/kpi";
 import { LinkRota } from "@/components/dados/link-rota";
@@ -15,8 +16,19 @@ import { Secao } from "@/components/ui/secao";
 import { Texto } from "@/components/ui/texto";
 import { Titulo } from "@/components/ui/titulo";
 import { ErroApi } from "@/lib/api";
+import { FONTE_PAM } from "@/lib/fontes";
+import { sugestaoAplicavel } from "@/lib/sugestoes";
 import { TIERS, type Ind, type Ref, type TierSlug } from "@/lib/busca";
-import { useInsights, usePanorama, useRanking, useSerie, useTerritorios } from "@/lib/consultas";
+import { rotuloDoGrupo } from "@/lib/rotulos";
+import {
+  useTentarDeNovo,
+  useInsights,
+  usePanorama,
+  useRanking,
+  useSerie,
+  useSugestaoPanorama,
+  useTerritorios,
+} from "@/lib/consultas";
 import {
   formatarDiferencaProdutividade,
   formatarInteiro,
@@ -24,7 +36,7 @@ import {
   formatarPercentualSinal,
   formatarProdutividade,
 } from "@/lib/formato";
-import { useBuscaAtual, useIrPara } from "@/lib/navegacao";
+import { useAtualizarBusca, useBuscaAtual, useIrPara } from "@/lib/navegacao";
 import {
   MEDIDA_DA_REF,
   PERGUNTA_DO_GRAFICO,
@@ -33,7 +45,6 @@ import {
   valorDoIndicador,
 } from "@/lib/pam";
 const PB = "uf:25";
-const FONTE = "Fonte: IBGE, Pesquisa Agrícola Municipal (SIDRA 1612). Cálculos CanaVis.";
 function variacaoDeDesvio(valor: number | null, contra: string): VariacaoKpi | undefined {
   if (valor === null) return undefined;
   const acima = valor > 0;
@@ -49,7 +60,9 @@ function mensagemDe(erro: unknown): string | undefined {
 }
 export function TelaInicio({ ano, referencia }: { ano: number; referencia: Ref }) {
   const busca = useBuscaAtual();
+  const tentarDeNovo = useTentarDeNovo();
   const irPara = useIrPara();
+  const atualizar = useAtualizarBusca();
   const tier: TierSlug | undefined = busca.tier;
   const ind: Ind = busca.ind ?? "produtividade";
   const medida = MEDIDA_DA_REF[referencia];
@@ -109,7 +122,8 @@ export function TelaInicio({ ano, referencia }: { ano: number; referencia: Ref }
   const dados = panorama.data;
   const valorRef = valorDoIndicador(dados, medida.id);
   const variacao = diferencaParaAnoAnterior(serie.data?.pontos, ano);
-  const rankingTabela = ind === "participacao" ? participacao.data : produtividade.data;
+  const consultaTabela = ind === "participacao" ? participacao : produtividade;
+  const rankingTabela = consultaTabela.data;
   const linhasPar = useMemo<LinhaPar[]>(
     () =>
       (rankingTabela?.itens ?? [])
@@ -121,7 +135,7 @@ export function TelaInicio({ ano, referencia }: { ano: number; referencia: Ref }
               {item.nome}
             </LinkRota>
           ),
-          grupo: item.valor === null ? "sem informação" : (tiers.get(item.territorio_id) ?? ""),
+          grupo: item.valor === null ? "sem informação" : rotuloDoGrupo(tiers.get(item.territorio_id) ?? null),
           valor:
             item.valor === null
               ? "sem informação"
@@ -132,14 +146,22 @@ export function TelaInicio({ ano, referencia }: { ano: number; referencia: Ref }
         })),
     [rankingTabela, tiers, siglas, grupoMostrado, ind],
   );
+  const tabelaVazia = ind !== "mix" && rankingTabela !== undefined && linhasPar.length === 0;
+  const sugestaoDaApi = useSugestaoPanorama(ano, tier, tabelaVazia);
+  const sugestao = sugestaoAplicavel(
+    sugestaoDaApi.data?.sugestao,
+    { tela: "panorama" },
+    atualizar,
+  );
   const posicaoPB = linhasPar.findIndex((linha) => linha.destaque === true) + 1;
-  const emFalha = [panorama, barras, territorios].find((consulta) => consulta.isError);
+  const consultasDaTela = [panorama, serie, territorios, barras, produtividade, participacao];
+  const emFalha = consultasDaTela.find((consulta) => consulta.isError);
   const subtituloTabela =
     grupoMostrado === null
       ? ""
       : posicaoPB > 0 && grupoMostrado === tierDaPB
-        ? `Grupo ${grupoMostrado}: a Paraíba é a ${posicaoPB}ª de ${linhasPar.length} UFs.`
-        : `Grupo ${grupoMostrado}, ${linhasPar.length} UFs.`;
+        ? `UFs de ${rotuloDoGrupo(grupoMostrado)}: a Paraíba é a ${posicaoPB}ª de ${linhasPar.length} UFs.`
+        : `UFs de ${rotuloDoGrupo(grupoMostrado)}: ${linhasPar.length} UFs.`;
   return (
     <Pagina>
       <CabecalhoPagina
@@ -147,12 +169,17 @@ export function TelaInicio({ ano, referencia }: { ano: number; referencia: Ref }
         titulo={tituloDoAchado("Paraíba", ano, referencia, valorRef)}
       >
         <p>
-          Medida em uso: {medida.eixo.toLowerCase()}. Troque a referência na barra de filtros para
-          ver a Paraíba contra o grupo de escala, a seleção de UFs ou o peso na produção.
+          Medida em uso: {medida.eixo}. Troque a referência na barra de filtros para
+          ver a Paraíba contra as UFs de porte parecido, a seleção de UFs ou o peso na produção.
         </p>
       </CabecalhoPagina>
-      {emFalha !== undefined && <ErroCarga mensagem={mensagemDe(emFalha.error)} />}
-      {panorama.isPending && <Carregando />}
+      {emFalha !== undefined && (
+        <ErroCarga
+          mensagem={mensagemDe(emFalha.error)}
+          aoTentarDeNovo={tentarDeNovo}
+        />
+      )}
+      {panorama.isPending && <Carregando aoTentarDeNovo={tentarDeNovo} />}
       {dados !== undefined && (
         <Grade colunas="indicadores">
           <Kpi
@@ -178,7 +205,7 @@ export function TelaInicio({ ano, referencia }: { ano: number; referencia: Ref }
           <Kpi
             rotulo={MEDIDA_DA_REF.grupo.rotuloKpi}
             valor={formatarPercentualSinal(valorDoIndicador(dados, "desvio_vs_grupo"))}
-            variacao={variacaoDeDesvio(valorDoIndicador(dados, "desvio_vs_grupo"), "do grupo de escala")}
+            variacao={variacaoDeDesvio(valorDoIndicador(dados, "desvio_vs_grupo"), "das UFs de porte parecido")}
             marcado={referencia === "grupo" ? "Medida do gráfico abaixo" : undefined}
           />
           <Kpi
@@ -195,15 +222,19 @@ export function TelaInicio({ ano, referencia }: { ano: number; referencia: Ref }
           />
         </Grade>
       )}
-      <PainelInsights insights={insights.data} carregando={insights.isPending} />
+      <PainelInsights
+        insights={insights.data}
+        carregando={insights.isPending}
+        aoTentarDeNovo={tentarDeNovo}
+      />
       <Secao rotulo="Evidência">
         <Grade colunas="principal">
           <Card>
-            {barras.isPending && <Carregando altura="grafico" />}
+            {barras.isPending && <Carregando altura="grafico" aoTentarDeNovo={tentarDeNovo} />}
             {barras.isSuccess && (
               <GraficoRanking
                 titulo={PERGUNTA_DO_GRAFICO[referencia]}
-                subtitulo={`${medida.eixo}, ${ano}. A Paraíba está em destaque${tierFiltrado === null ? "" : `; o filtro mostra só o grupo ${tierFiltrado}`}.`}
+                subtitulo={`${medida.eixo}, ${ano}. A Paraíba está em destaque${tierFiltrado === null ? "" : `; o filtro mostra só as UFs de ${rotuloDoGrupo(tierFiltrado)}`}.`}
                 alt={`Barras horizontais por UF em ${ano}: ${medida.eixo}. Paraíba ${itensBarra.find((item) => item.id === PB)?.texto ?? "sem informação"}. Há ${itensBarra.length} UFs no gráfico, ordenadas do maior para o menor valor.`}
                 unidade={medida.eixo}
                 colunaRotulo="UF"
@@ -212,7 +243,7 @@ export function TelaInicio({ ano, referencia }: { ano: number; referencia: Ref }
                 eixo={medida.comSinal ? { esquerda: "abaixo da referência", direita: "acima da referência" } : undefined}
                 aoSelecionar={abrirUF}
                 clicavel="Clique em uma barra para abrir o detalhe da UF. O ano, a referência e a janela são mantidos."
-                fonteTexto={FONTE}
+                fonteTexto={FONTE_PAM}
               />
             )}
           </Card>
@@ -239,11 +270,17 @@ export function TelaInicio({ ano, referencia }: { ano: number; referencia: Ref }
                     {subtituloTabela}
                   </Texto>
                 )}
-                {rankingTabela === undefined ? (
-                  <Carregando />
-                ) : (
+                {consultaTabela.isPending && (
+                  <Carregando aoTentarDeNovo={tentarDeNovo} />
+                )}
+                {tabelaVazia && (
+                  <EstadoVazio sugestao={sugestao}>
+                    Troque o ano ou remova o filtro de porte na barra de filtros.
+                  </EstadoVazio>
+                )}
+                {rankingTabela !== undefined && linhasPar.length > 0 && (
                   <TabelaPares
-                    legenda={`UFs do grupo ${grupoMostrado ?? ""} em ${ano}`}
+                    legenda={`UFs de ${rotuloDoGrupo(grupoMostrado)} em ${ano}`}
                     colunaValor={ind === "participacao" ? "Participação" : "Produtividade"}
                     linhas={linhasPar}
                   />
@@ -269,6 +306,7 @@ export function TelaInicio({ ano, referencia }: { ano: number; referencia: Ref }
           </Fila>
         </Card>
       </Secao>
+      <DefinicoesDaTela rota="panorama" />
       <EstadoDaVisao rota="panorama" busca={busca} />
     </Pagina>
   );

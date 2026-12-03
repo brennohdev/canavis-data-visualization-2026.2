@@ -23,9 +23,9 @@ describe("rota /cenarios", () => {
     vi.stubGlobal("fetch", fetchMock);
     const { container } = renderizar("/cenarios");
     expect(
-      await screen.findByRole("heading", { level: 1, name: /2,1 t\/ha acima da média ponderada do grupo/ }),
+      await screen.findByRole("heading", { level: 1, name: /2,1 t\/ha acima da média ponderada das UFs de porte parecido/ }),
     ).toBeInTheDocument();
-    const metas = await screen.findAllByRole("heading", { level: 2, name: /Base · média ponderada do grupo/ });
+    const metas = await screen.findAllByRole("heading", { level: 2, name: /Base · média ponderada das UFs de porte parecido/ });
     expect(metas).toHaveLength(1);
     expect(screen.getByRole("heading", { level: 2, name: /Alternativo 1 · média ponderada das UFs/ })).toBeInTheDocument();
     expect(screen.getByRole("heading", { level: 2, name: /Alternativo 2 · máximo da própria série/ })).toBeInTheDocument();
@@ -42,7 +42,7 @@ describe("rota /cenarios", () => {
     expect(painel).toHaveTextContent("não é previsão");
     const detalhes = screen.getByText("Por que vejo isto?").closest("details");
     expect(detalhes).not.toBeNull();
-    expect(within(detalhes as HTMLElement).getByText(/Evidências: Meta: 70 t\/ha/)).toBeInTheDocument();
+    expect(within(detalhes as HTMLElement).getByText(/Números usados: Meta: 70 t\/ha/)).toBeInTheDocument();
   });
   it("o cenário da URL vira selo, cartão ativo e chamada com os mesmos parâmetros", async () => {
     const fetchMock = vi.fn(respostaDeApi);

@@ -1,5 +1,6 @@
 import { CartaoPrioridade } from "@/components/dados/cartao-prioridade";
-import { Carregando, ErroCarga } from "@/components/dados/estado-consulta";
+import { Carregando, ErroCarga, EstadoVazio } from "@/components/dados/estado-consulta";
+import { DefinicoesDaTela } from "@/components/dados/definicoes-da-tela";
 import { EstadoDaVisao } from "@/components/dados/estado-da-visao";
 import { Kpi } from "@/components/dados/kpi";
 import { LinkRota } from "@/components/dados/link-rota";
@@ -12,9 +13,15 @@ import { Pagina } from "@/components/ui/pagina";
 import { Secao } from "@/components/ui/secao";
 import { Texto } from "@/components/ui/texto";
 import { ErroApi } from "@/lib/api";
+import { sugestaoAplicavel } from "@/lib/sugestoes";
 import { ANO_PADRAO } from "@/lib/busca";
-import { usePrioridades, useTerritorios } from "@/lib/consultas";
-import { useBuscaAtual } from "@/lib/navegacao";
+import {
+  usePrioridades,
+  useSugestaoPrioridades,
+  useTentarDeNovo,
+  useTerritorios,
+} from "@/lib/consultas";
+import { useAtualizarBusca, useBuscaAtual } from "@/lib/navegacao";
 import { ORIENTACAO_DA_RECUSA, encaminhamentoDa, type Encaminhamento } from "@/lib/prioridades";
 function LinkDoCaso({ destino, sigla, acao }: Pick<Encaminhamento, "destino" | "acao"> & { sigla: string }) {
   if (destino === "uf") {
@@ -33,6 +40,8 @@ function titulo(nome: string, ano: number, casos: number, recusa: boolean): stri
 }
 export function TelaPrioridades() {
   const busca = useBuscaAtual();
+  const tentarDeNovo = useTentarDeNovo();
+  const atualizar = useAtualizarBusca();
   const uf = busca.uf ?? "PB";
   const ano = busca.ano ?? ANO_PADRAO;
   const territorios = useTerritorios("uf");
@@ -41,6 +50,13 @@ export function TelaPrioridades() {
   const itens = consulta.data?.itens ?? [];
   const recusa = itens.find((item) => item.severidade === "recusa");
   const casos = recusa === undefined ? itens : [];
+  const semCasos = consulta.isSuccess && recusa === undefined && casos.length === 0;
+  const sugestaoDaApi = useSugestaoPrioridades(uf, ano, semCasos);
+  const sugestao = sugestaoAplicavel(
+    sugestaoDaApi.data?.sugestao,
+    { tela: "prioridades" },
+    atualizar,
+  );
   const sugestoes = casos.filter((item) => item.funcao === "sugerir").length;
   const mensagemDeErro = consulta.error instanceof ErroApi ? consulta.error.message : undefined;
   return (
@@ -58,8 +74,10 @@ export function TelaPrioridades() {
           resumo.
         </p>
       </CabecalhoPagina>
-      {consulta.isError && <ErroCarga mensagem={mensagemDeErro} />}
-      {consulta.isPending && <Carregando />}
+      {consulta.isError && (
+        <ErroCarga mensagem={mensagemDeErro} aoTentarDeNovo={tentarDeNovo} />
+      )}
+      {consulta.isPending && <Carregando aoTentarDeNovo={tentarDeNovo} />}
       {consulta.isSuccess && (
         <>
           <Grade colunas="indicadores">
@@ -77,10 +95,10 @@ export function TelaPrioridades() {
               destaques. Cada caso diz de onde vem e leva à evidência.
             </PainelLeitura>
           )}
-          {recusa === undefined && casos.length === 0 && (
-            <PainelLeitura>
+          {semCasos && (
+            <EstadoVazio sugestao={sugestao}>
               Nenhuma regra de destaque ou de sugestão se aplica a este recorte. Tente outro ano.
-            </PainelLeitura>
+            </EstadoVazio>
           )}
           {recusa !== undefined && (
             <Secao rotulo="Recusa">
@@ -137,6 +155,7 @@ export function TelaPrioridades() {
           </Secao>
         </>
       )}
+      <DefinicoesDaTela rota="prioridades" />
       <EstadoDaVisao rota="prioridades" busca={busca} />
     </Pagina>
   );

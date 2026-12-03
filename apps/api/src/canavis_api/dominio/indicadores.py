@@ -64,6 +64,7 @@ class FonteDados:
     status: str
     url: str
     licenca: str | None
+    nao_oficial: bool = False
 
 
 @dataclass(frozen=True)
@@ -104,6 +105,7 @@ class IndicadorCatalogo:
     formula: str
     unidade: str
     sentido: str
+    periodicidade: str
     fonte_id: str
     ultimo_ano: int | None
     niveis: tuple[str, ...]
@@ -112,10 +114,91 @@ class IndicadorCatalogo:
 
 
 @dataclass(frozen=True)
+class LimitacaoGeral:
+    id: str
+    titulo: str
+    texto: str
+    referencias: tuple[str, ...]
+
+
+@dataclass(frozen=True)
+class NotaFonte:
+    fonte_id: str
+    nome: str | None
+    licenca: str
+    termos_url: str
+    confirmada: bool
+    nota: str | None
+
+
+@dataclass(frozen=True)
+class FonteForaDoApp:
+    fonte_id: str
+    nome: str
+    url: str
+    licenca: str
+    termos_url: str
+    confirmada: bool
+    nota: str | None
+
+
+@dataclass(frozen=True)
+class GrupoDeFontes:
+    id: str
+    titulo: str
+    fontes: tuple[str, ...]
+
+
+@dataclass(frozen=True)
 class Metodologia:
     versao: int
     parametros: tuple[Parametro, ...]
     indicadores: tuple[IndicadorCatalogo, ...]
+    limitacoes: tuple[LimitacaoGeral, ...] = ()
+    notas_fontes: tuple[NotaFonte, ...] = ()
+    fontes_fora_do_app: tuple[FonteForaDoApp, ...] = ()
+    grupos_de_fontes: tuple[GrupoDeFontes, ...] = ()
+
+
+@dataclass(frozen=True)
+class FonteMetodologia:
+    fonte_id: str
+    nome: str
+    url: str
+    licenca: str | None
+    termos_url: str | None
+    termos_confirmados: bool
+    nao_oficial: bool
+    em_uso: bool
+    nota: str | None
+    grupo_id: str
+    ultimo_ano: int | None
+    dado_ate: str | None
+    coletado_em: str | None
+
+
+@dataclass(frozen=True)
+class Construcao:
+    construido_em: str
+    coletas: dict[str, str]
+
+
+@dataclass(frozen=True)
+class Atualizacao:
+    periodo_de_referencia_ate: int | None
+    ultima_coleta: str | None
+    processado_em: str | None
+
+
+@dataclass(frozen=True)
+class MetodologiaPublicada:
+    versao: int
+    parametros: tuple[Parametro, ...]
+    indicadores: tuple[IndicadorCatalogo, ...]
+    limitacoes: tuple[LimitacaoGeral, ...]
+    grupos_de_fontes: tuple[GrupoDeFontes, ...]
+    fontes: tuple[FonteMetodologia, ...]
+    atualizacao: Atualizacao
 
 
 class OrdenarMunicipios(StrEnum):
@@ -271,3 +354,24 @@ class Municipios:
     ano: int
     cobertura: CoberturaMunicipios
     itens: tuple[ItemMunicipio, ...]
+
+
+class FiltroSugerido(StrEnum):
+    AREA_MIN = "area_min"
+    MICRO = "micro"
+    TIER = "tier"
+    ANO = "ano"
+    UF = "uf"
+
+
+@dataclass(frozen=True)
+class SugestaoFiltro:
+    filtro: FiltroSugerido
+    resultados: int
+    valor: str | None = None
+
+
+@dataclass(frozen=True)
+class Sugestao:
+    resultados: int
+    sugestao: SugestaoFiltro | None

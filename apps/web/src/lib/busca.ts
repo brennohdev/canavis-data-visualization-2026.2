@@ -11,6 +11,11 @@ export const TIERS = {
   media: "media escala",
   pequena: "pequena/marginal",
 } as const;
+export const ROTULO_DO_TIER = {
+  grande: "grande porte",
+  media: "médio porte",
+  pequena: "pequeno porte",
+} as const;
 export const INDS = ["produtividade", "participacao", "mix"] as const;
 export const JANELAS = [5, 10, 21] as const;
 export const ORDENS = ["area", "participacao", "nome"] as const;

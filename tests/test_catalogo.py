@@ -36,11 +36,53 @@ def test_ids_obrigatorios_presentes(catalogo):
     } <= ids
 
 
-def test_toda_funcao_resolve_no_dominio(catalogo):
+PREFIXOS_DE_FUNCAO = ("canavis.domain", "canavis_api.dominio")
+
+
+def test_funcao_so_existe_para_calculo_do_motor_e_resolve(catalogo):
     for item in catalogo["indicadores"]:
+        assert item["calculo"] in {"motor", "tela", "fonte"}
+        assert ("funcao" in item) is (item["calculo"] == "motor"), item["id"]
+        if "funcao" not in item:
+            continue
         modulo, _, nome = item["funcao"].rpartition(".")
-        assert modulo.startswith("canavis.domain")
+        assert modulo.startswith(PREFIXOS_DE_FUNCAO)
         assert callable(getattr(importlib.import_module(modulo), nome))
+
+
+def test_toda_medida_tem_metadados_completos(catalogo):
+    for item in catalogo["indicadores"]:
+        for chave in ("definicao", "formula", "unidade", "periodicidade", "tratamento_ausencia"):
+            assert str(item[chave]).strip(), (item["id"], chave)
+        assert item["fonte"]["fonte_id"]
+        assert item["limitacoes"]
+
+
+def test_medidas_do_mercado_tem_ficha_propria(catalogo):
+    ids = {item["id"] for item in catalogo["indicadores"]}
+    assert {
+        "cambio_ptax",
+        "preco_ice_acucar",
+        "acucar_em_reais",
+        "posicao_liquida_cot",
+        "balanco_acucar_paises",
+    } <= ids
+
+
+def test_fonte_de_cada_indicador_e_grupo_apontam_para_fontes_declaradas(catalogo):
+    declaradas = {f["fonte_id"] for f in catalogo["fontes"] + catalogo["fontes_fora_do_app"]}
+    for item in catalogo["indicadores"]:
+        assert item["fonte"]["fonte_id"] in declaradas, item["id"]
+    agrupadas = [f for g in catalogo["grupos_de_fontes"] for f in g["fontes"]]
+    assert len(agrupadas) == len(set(agrupadas))
+    assert set(agrupadas) <= declaradas
+
+
+def test_fonte_sem_termos_confirmados_nao_afirma_licenca(catalogo):
+    for fonte in catalogo["fontes"] + catalogo["fontes_fora_do_app"]:
+        assert fonte["termos_url"].startswith("https://")
+        if not fonte["confirmada"]:
+            assert "não" in fonte["licenca"].lower()
 
 
 def test_fatores_do_yaml_coincidem_com_constantes_do_dominio(catalogo):
@@ -97,3 +139,29 @@ def test_id_duplicado_falha(tmp_path):
     )
     with pytest.raises(ValueError, match="duplicado"):
         config.carregar_indicadores_de(destino)
+def test_calculo_do_motor_sem_funcao_falha(tmp_path):
+    destino = _escrever(tmp_path, lambda b: b["indicadores"][0].pop("funcao"))
+    with pytest.raises(ValueError, match="função"):
+        config.carregar_indicadores_de(destino)
+
+
+def test_calculo_invalido_falha(tmp_path):
+    destino = _escrever(tmp_path, lambda b: b["indicadores"][0].update(calculo="manual"))
+    with pytest.raises(ValueError, match="cálculo"):
+        config.carregar_indicadores_de(destino)
+
+
+def test_fonte_sem_termos_falha(tmp_path):
+    destino = _escrever(tmp_path, lambda b: b["fontes"][0].pop("termos_url"))
+    with pytest.raises(ValueError, match="fontes"):
+        config.carregar_indicadores_de(destino)
+
+
+def test_limitacao_geral_sem_referencias_falha(tmp_path):
+    destino = _escrever(tmp_path, lambda b: b["limitacoes_gerais"][0].pop("referencias"))
+    with pytest.raises(ValueError, match="limitacoes_gerais"):
+        config.carregar_indicadores_de(destino)
+def test_limitacoes_gerais_citam_as_decisoes_pedidas(catalogo):
+    referencias = " ".join(r for item in catalogo["limitacoes_gerais"] for r in item["referencias"])
+    for adr in ("ADR 0004 (errata)", "ADR 0008", "ADR 0009", "ADR 0011"):
+        assert adr in referencias

@@ -55,11 +55,11 @@ describe("/mercado", () => {
     expect(screen.getAllByRole("img").length).toBeGreaterThanOrEqual(5);
     const leitura = document.querySelector(".leitura");
     expect(leitura).toHaveTextContent("30/11/2026");
-    expect(leitura).toHaveTextContent("Banco Central do Brasil, PTAX");
+    expect(leitura).toHaveTextContent("Banco Central do Brasil: dólar PTAX (venda)");
     const fontes = screen.getByRole("list", { name: "Fontes de mercado" });
-    expect(within(fontes).getAllByText("Snapshot").length).toBeGreaterThanOrEqual(3);
+    expect(within(fontes).getAllByText("Cópia salva").length).toBeGreaterThanOrEqual(3);
     expect(within(fontes).getByText("Fonte não oficial")).toBeInTheDocument();
-    expect(within(fontes).getByText(/defasagem de 330 dias/)).toBeInTheDocument();
+    expect(within(fontes).getByText(/330 dias de atraso/)).toBeInTheDocument();
   });
   it.each([
     ["3m", "bruta"],
@@ -132,7 +132,7 @@ describe("/mercado", () => {
       await screen.findByText("Sem o câmbio PTAX agora, o açúcar aparece em US¢/lb e não em reais."),
     ).toBeInTheDocument();
     expect(await screen.findByRole("heading", { name: /Posicionamento COT/ })).toBeInTheDocument();
-    expect(screen.getByText(/Sem dados de Banco Central do Brasil, PTAX agora/)).toBeInTheDocument();
+    expect(screen.getByText(/Sem dados de Banco Central do Brasil: dólar PTAX \(venda\) agora/)).toBeInTheDocument();
   });
   it("com um endpoint em 503 mostra o erro e as outras seções seguem", async () => {
     vi.stubGlobal(
@@ -181,6 +181,6 @@ describe("/mercado", () => {
       ),
     );
     renderizar("/mercado");
-    expect(await screen.findByText(/Sem dados de USDA PSD agora/)).toBeInTheDocument();
+    expect(await screen.findByText(/Sem dados de USDA: oferta e demanda de açúcar por país \(anual\) agora/)).toBeInTheDocument();
   });
 });

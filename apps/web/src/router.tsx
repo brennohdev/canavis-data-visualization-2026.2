@@ -4,6 +4,7 @@ import {
   createRouter,
   type RouterHistory,
 } from "@tanstack/react-router";
+import { ErroGlobal, PaginaNaoEncontrada } from "@/components/dados/pagina-erro";
 import { ANO_PADRAO, validarBusca, type BuscaBruta, type BuscaDaRota, type Rota } from "@/lib/busca";
 import { parseBusca, stringifyBuscaCanonica } from "@/lib/busca-url";
 import { Raiz } from "@/routes/raiz";
@@ -114,6 +115,8 @@ export function criarRouter(history?: RouterHistory) {
   return createRouter({
     routeTree: arvoreDeRotas,
     history,
+    defaultNotFoundComponent: PaginaNaoEncontrada,
+    defaultErrorComponent: ErroGlobal,
     parseSearch: parseBusca,
     stringifySearch: stringifyBuscaCanonica,
   });

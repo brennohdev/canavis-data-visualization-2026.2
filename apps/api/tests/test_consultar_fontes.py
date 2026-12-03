@@ -5,7 +5,7 @@ from canavis_api.aplicacao.consultar_metodologia import ConsultarMetodologia
 from canavis_api.aplicacao.consultar_territorios import ConsultarTerritorios
 from canavis_api.aplicacao.saude import ConsultarSaude, VerificarDados
 from canavis_api.dominio.erros import DadosIndisponiveis, MercadoIndisponivel
-from canavis_api.dominio.indicadores import FonteGold, Metodologia, Nivel, Territorio
+from canavis_api.dominio.indicadores import Atualizacao, FonteGold, Metodologia, Nivel, Territorio
 from canavis_api.dominio.mercado import FonteMercado
 
 
@@ -135,11 +135,23 @@ def test_territorios_converte_sigla_em_codigo():
     assert len(repositorio.chamadas) == 1
 
 
-def test_metodologia_repassa_catalogo():
+class FontesIndisponiveis:
+    def executar(self):
+        raise DadosIndisponiveis()
+
+
+def test_metodologia_repassa_catalogo_e_sobrevive_sem_dados_da_gold():
     metodologia = Metodologia(1, (), ())
 
     class Catalogo:
         def carregar(self):
             return metodologia
 
-    assert ConsultarMetodologia(Catalogo()).executar() is metodologia
+    class SemRegistro:
+        def carregar(self):
+            return None
+
+    resultado = ConsultarMetodologia(Catalogo(), FontesIndisponiveis(), SemRegistro()).executar()
+    assert resultado.versao == 1
+    assert resultado.fontes == ()
+    assert resultado.atualizacao == Atualizacao(None, None, None)

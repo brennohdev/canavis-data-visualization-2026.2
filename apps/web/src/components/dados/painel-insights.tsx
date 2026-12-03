@@ -4,8 +4,9 @@ import type { InsightsResposta } from "@/lib/api";
 export interface PainelInsightsProps {
   insights: InsightsResposta | undefined;
   carregando?: boolean;
+  aoTentarDeNovo?: () => void;
 }
-export function PainelInsights({ insights, carregando = false }: PainelInsightsProps) {
-  if (carregando) return <Carregando />;
+export function PainelInsights({ insights, carregando = false, aoTentarDeNovo }: PainelInsightsProps) {
+  if (carregando) return <Carregando aoTentarDeNovo={aoTentarDeNovo} />;
   return <PainelLeitura variante="completo" itens={insights?.itens ?? []} />;
 }

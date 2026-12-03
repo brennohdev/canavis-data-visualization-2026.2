@@ -1,0 +1,46 @@
+{
+  "construido_em": "2026-12-02T23:34:47Z",
+  "coletas": {},
+  "tabelas": {
+    "dim_calendario": {
+      "linhas": 13514,
+      "sha256": "6dcee7f102e8f9d24fd410572d202aa56cf13fbf522c79748587417ddb89a46b"
+    },
+    "dim_fonte": {
+      "linhas": 3,
+      "sha256": "9c3039217960a59deb26b0a3032d312714988875bff96b223e5c58b40a4bcbe6"
+    },
+    "dim_territorio": {
+      "linhas": 273,
+      "sha256": "e79a8248ac9e248e7028bab034ffa6f5a07ff27131386ce4a06bf7dd181dd26d"
+    },
+    "fato_industria": {
+      "linhas": 470,
+      "sha256": "6e6b88670a7c2fa642f926d7fc2aa2c322c61833eb18ecfb8e5b086bc3aa7a56"
+    },
+    "fato_producao": {
+      "linhas": 5733,
+      "sha256": "4046c71a4c7ef04e6fd8089c585e56d0b606ee7793e405b3a47dedbabe4040c9"
+    },
+    "fato_producao_microrregiao": {
+      "linhas": 483,
+      "sha256": "0cada8c7ed5680de3c5c7656a4ba2d5d7b0e5c23a016f9dfdb2583615ed19098"
+    },
+    "fato_producao_municipio": {
+      "linhas": 4683,
+      "sha256": "56e2adbbb8f3338697890c69b6ba3e1ab4f42b3d34b78b16bd92d569e47f76dc"
+    },
+    "fato_producao_uf": {
+      "linhas": 567,
+      "sha256": "db50824becddecaa76587ee7793453cf84d2a2021456ffbd02525aa3ad3182ac"
+    },
+    "fato_vendas_etanol_municipio": {
+      "linhas": 153094,
+      "sha256": "ce6d2e3bb81b5c4ec823bba31b8ebc1db129a55f292bb7a8bb52793a1cd0f6ca"
+    },
+    "fato_vendas_etanol_uf": {
+      "linhas": 945,
+      "sha256": "6b6cbd66aad4c1f3c29d35e2a4d1a9b2f60db13f8086f60b01223e40ffef8bc2"
+    }
+  }
+}

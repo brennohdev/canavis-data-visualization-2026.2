@@ -13,7 +13,7 @@ export function EstadoDaVisao({ rota, busca }: EstadoDaVisaoProps) {
     <Card espaco="compacto">
       <details className="space-y-3">
         <summary className="cursor-pointer text-sm font-semibold text-texto-secundario">
-          Estado da visão
+          Filtros desta tela
         </summary>
         {chaves.length === 0 ? (
           <p>Sem filtros nesta tela.</p>

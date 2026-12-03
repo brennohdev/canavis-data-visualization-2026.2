@@ -1,0 +1,20 @@
+{
+  "versao": 1,
+  "padroes": [
+    {"id": "adr", "padrao": "\\bADR\\b", "ignorar_caixa": false},
+    {"id": "codigo-de-regra", "padrao": "\\bR\\d{2}\\b", "ignorar_caixa": false},
+    {"id": "camadas-de-dados", "padrao": "\\b(snapshot|gold|silver|bronze)\\b", "ignorar_caixa": true},
+    {"id": "estatistica-interna", "padrao": "\\b(FDR|supF|OLS|iid|Chow)\\b|p_adj|p ajustado|p nominal|p-valor", "ignorar_caixa": false},
+    {"id": "sigla-de-intervalo", "padrao": "\\bIC\\b", "ignorar_caixa": false},
+    {"id": "termo-de-engenharia", "padrao": "\\b(gate|Task|tier|API|JSON|backend|frontend|deploy|fallback|insights?)\\b", "ignorar_caixa": false},
+    {"id": "rotulo-de-grupo-sem-acento", "padrao": "media escala|grande escala industrial|pequena/marginal|grupo de escala", "ignorar_caixa": true},
+    {"id": "identificador-com-sublinhado", "padrao": "\\b[a-z]+(_[a-z0-9]+)+\\b", "ignorar_caixa": false},
+    {"id": "nome-de-arquivo", "padrao": "\\b[\\w-]+\\.(md|yaml|yml|parquet|py|tsx?|json|csv)\\b", "ignorar_caixa": true},
+    {"id": "codigo-de-serie", "padrao": "SB=F|PSUGAISAUSDM|\\bSGS\\b|\\bSIDRA\\b", "ignorar_caixa": false},
+    {"id": "valor-tecnico-vazado", "padrao": "\\b(undefined|null|NaN)\\b|\\[object", "ignorar_caixa": false},
+    {"id": "etapa-do-projeto", "padrao": "\\bEtapa \\d", "ignorar_caixa": false},
+    {"id": "revisao-pendente", "padrao": "precisa de revis[aã]o|revis[aã]o do time|a confirmar pelo time", "ignorar_caixa": true},
+    {"id": "afirmacao-de-quebra", "padrao": "quebra estrutural|mudan[cç]a de regime|ponto candidato|quebra confirmada", "ignorar_caixa": true},
+    {"id": "anglicismo", "padrao": "\\b(KPI|dashboard|benchmark\\w*|tooltip|share|Pink Sheet|Commitments of Traders|Commodity Markets)\\b", "ignorar_caixa": false}
+  ]
+}

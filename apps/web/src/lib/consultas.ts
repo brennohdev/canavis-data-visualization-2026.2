@@ -1,6 +1,10 @@
-import { keepPreviousData, useQuery } from "@tanstack/react-query";
+import { keepPreviousData, useQuery, useQueryClient, type Query } from "@tanstack/react-query";
 import {
   buscarInsights,
+  buscarMetodologia,
+  buscarSugestaoMunicipios,
+  buscarSugestaoPanorama,
+  buscarSugestaoPrioridades,
   buscarPrioridades,
   buscarSimulacao,
   type ParametrosSimulacao,
@@ -80,4 +84,54 @@ export function usePrioridades(uf: string, ano: number) {
     queryFn: () => buscarPrioridades(uf, ano),
     retry: false,
   });
+}
+export function useMetodologia() {
+  return useQuery({
+    queryKey: ["metodologia"],
+    queryFn: buscarMetodologia,
+    retry: false,
+    staleTime: Infinity,
+  });
+}
+export function useSugestaoMunicipios(
+  ano: number,
+  micro: string | undefined,
+  areaMin: number,
+  habilitada: boolean,
+) {
+  return useQuery({
+    queryKey: ["sugestao-municipios", ano, micro, areaMin],
+    queryFn: () => buscarSugestaoMunicipios(ano, micro, areaMin),
+    retry: false,
+    enabled: habilitada,
+  });
+}
+export function useSugestaoPanorama(ano: number, tier: string | undefined, habilitada: boolean) {
+  return useQuery({
+    queryKey: ["sugestao-panorama", ano, tier],
+    queryFn: () => buscarSugestaoPanorama(ano, tier),
+    retry: false,
+    enabled: habilitada,
+  });
+}
+export function useSugestaoPrioridades(uf: string, ano: number, habilitada: boolean) {
+  return useQuery({
+    queryKey: ["sugestao-prioridades", uf, ano],
+    queryFn: () => buscarSugestaoPrioridades(uf, ano),
+    retry: false,
+    enabled: habilitada,
+  });
+}
+export function useTentarDeNovo(): () => void {
+  const cliente = useQueryClient();
+  return () => {
+    const incompleta = (consulta: Query) => consulta.state.status !== "success";
+    void cliente
+      .cancelQueries({
+        predicate: (consulta) => incompleta(consulta) && consulta.state.fetchStatus === "fetching",
+      })
+      .then(() =>
+        cliente.refetchQueries({ type: "active", predicate: (consulta) => incompleta(consulta) }),
+      );
+  };
 }

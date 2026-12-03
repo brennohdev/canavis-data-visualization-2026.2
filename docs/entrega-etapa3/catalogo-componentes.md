@@ -26,7 +26,7 @@ Primitivos genéricos em `components/ui/`; componentes do domínio em `component
 | Componente | Arquivo | Variantes | Quando usar |
 |---|---|---|---|
 | `Pagina` | `ui/pagina.tsx` | nenhuma | Raiz de toda rota. `<main id="conteudo">` em grade de uma coluna, largura máxima `max-w-conteudo` (75 rem) e espaçamento de 32 px entre blocos |
-| `Titulo` | `ui/titulo.tsx` | `nivel` 1 (h1, 32 px, negrito, `text-balance`) ou 2 (h2, 14 px, secundário) | Título da tela e de seções |
+| `Titulo` | `ui/titulo.tsx` | `nivel` 1 (h1, 32 px, negrito, `text-balance`) 2 (h2, 14 px, secundário) ou 3 (h3, 18 px, ficha de metodologia) | Título da tela e de seções |
 | `Texto` | `ui/texto.tsx` | `tom` padrao, secundario, erro; `tamanho` base, pequeno | Parágrafo comum. `erro` usa `text-abaixo-texto` |
 | `LinkTexto` | `ui/link-texto.tsx` | `variante` texto, navegacao (aba com estado `aria-current`), marca (envolve a logo), contorno (pílula, usada em "Metodologia" no rodapé); `tamanho` base, pequeno | Link interno. Usa `createLink` do TanStack Router e mantém o tipo de `to`, `params` e `search` |
 | `Card` | `ui/card.tsx` | `espaco` padrao (24 px), compacto (20 px) | Painel branco com borda suave, raio `rounded-painel` e sombra `shadow-painel` |
@@ -36,8 +36,14 @@ Primitivos genéricos em `components/ui/`; componentes do domínio em `component
 | `CartaoCenario` | `dados/cartao-cenario.tsx` | `ativo` (borda e anel da marca, não cor de dado) | Cenário comparado: etiqueta (Base, Alternativo, Seu cenário), valor em 36 px (`data-valor`), detalhes, texto da regra e limitações |
 | `CartaoPrioridade` | `dados/cartao-prioridade.tsx` | nenhuma | Caso de `/prioridades`: posição, texto da regra, limitações, "Ação sugerida" com o link e "Por que vejo isto?" |
 | `Legenda` e `ItemLegenda` | `dados/legenda.tsx` | `padrao` etanol, ausente, marca | Legenda com amostra (`aria-hidden`) e rótulo. Etanol e ausente usam hachura |
-| `Carregando` | `dados/estado-consulta.tsx` | `altura` linha, grafico (reserva 16 rem) | `role="status"`, `aria-busy="true"`, "Carregando dados…" |
-| `ErroCarga` | `dados/estado-consulta.tsx` | nenhuma | `role="alert"`, tom de erro. Mostra a mensagem da API ou "Não foi possível carregar estes dados." |
+| `Carregando` | `dados/estado-consulta.tsx` | `altura` linha, grafico (esqueleto de 16 rem com barras) | `role="status"`, `aria-busy="true"`, "Carregando dados…". A animação respeita `prefers-reduced-motion`. Após 8 s mostra "Está demorando mais do que o normal" e, com `aoTentarDeNovo`, o botão "Tentar de novo" |
+| `ErroCarga` | `dados/estado-consulta.tsx` | nenhuma | `role="alert"`, tom de erro. Mostra a mensagem da API ou "Não foi possível carregar estes dados." Com `aoTentarDeNovo`, mostra "Tentar de novo" |
+| `EstadoVazio` | `dados/estado-consulta.tsx` | nenhuma | "Nenhum registro atende a esta combinação de filtros", complemento opcional e `sugestao` do backend (texto e botão que aplica) |
+| `EstadoAusente` | `dados/estado-consulta.tsx` | nenhuma | Entidade que não existe (UF ou município desconhecido): título, explicação e caminho de volta |
+| `PaginaNaoEncontrada` e `ErroGlobal` | `dados/pagina-erro.tsx` | nenhuma | 404 amigável e fallback do error boundary do roteador (`defaultNotFoundComponent`, `defaultErrorComponent`). O "Tentar de novo" do `ErroGlobal` reseta as consultas e remonta a tela |
+| `DefinicoesDaTela` | `dados/definicoes-da-tela.tsx` | nenhuma | Região "Definições dos indicadores desta tela": um link `/metodologia#<id>` por indicador da rota (`lib/definicoes.ts`), mais Fontes e licenças e Limitações |
+| `AtualizacaoDosDados`, `FichaFonte`, `CartaoLimitacao`, `FichaIndicador`, `FichaParametro`, `SumarioMetodologia`, `IndiceIndicadores` | `dados/metodologia.tsx` | nenhuma | Peças de `/metodologia`. Cada ficha tem `id` de âncora |
+| `ListaDescricao` | `ui/lista-descricao.tsx` | nenhuma | `dl` de rótulo e valor, em uma coluna no celular e duas a partir de `sm` |
 | `Botao` | `ui/botao.tsx` | `variante` primario, secundario, discreto (altura de 40 px, raio `rounded-controle`) | Ação que não navega. `type="button"` por padrão |
 | `Seletor` | `ui/seletor.tsx` | nenhuma | `select` nativo com `label` associado. Props `rotulo`, `opcoes`, `valor`, `onChange(valor)` |
 | `CampoNumero` | `ui/campo-numero.tsx` | nenhuma | `input` numérico com `label`. Só chama `onChange` com valor dentro de `min` e `max`, ou `undefined` ao esvaziar |
@@ -57,7 +63,7 @@ Primitivos genéricos em `components/ui/`; componentes do domínio em `component
 | `GraficoRanking` | `ui/grafico-ranking.tsx` | `cor` neutra, marca ou sinal; `divergente`; `destaque` por item | Barras horizontais ordenadas de uma medida só. Com `divergente` o zero fica no centro, o sinal vai no texto e os rótulos "abaixo/acima" nomeiam a direção. `ausente` desenha hachura e "sem informação"; zero registrado é barra de largura zero com texto próprio. `aoSelecionar` torna a linha clicável e põe um botão por linha na tabela |
 | `GraficoSerieAnual` | `ui/grafico-serie-anual.tsx` | `baseZero`; opcionais `fases`, `marco`, `destaque`, `referencia`, `metas` (linhas horizontais com rótulo; a ativa é contínua e as demais tracejadas) | Linha anual com segmentos retos (sem suavização), média por fase, marco exploratório, ano em destaque e série de referência tracejada. Ano sem informação fica hachurado e a linha quebra |
 | `GraficoInclinacao` | `ui/grafico-inclinacao.tsx` | `oco` por linha | Inclinação com intervalo de 95% e zero marcado. A classe (sobe, estável, cai) vai em texto e símbolo |
-| `Secao` | `ui/secao.tsx` | nenhuma | Região rotulada (Evidência, Detalhe) que ordena a narrativa da tela |
+| `Secao` | `ui/secao.tsx` | `comoTitulo` (rótulo vira h2), `subsecao` (rótulo vira h3) e `id` (âncora) | Região rotulada (Evidência, Detalhe) que ordena a narrativa da tela |
 | `Fila`, `ListaFila` | `ui/fila.tsx` | nenhuma | Linha de ações e lista de links que quebra linha |
 | `PainelInsights` | `dados/painel-insights.tsx` | nenhuma | Carrega a `/insights` no `PainelLeitura` completo |
 | `TabelaPares` | `dados/tabela-pares.tsx` | nenhuma | UFs do mesmo grupo de escala com o valor ao lado, linha em foco com `aria-current` |
@@ -68,7 +74,7 @@ Primitivos genéricos em `components/ui/`; componentes do domínio em `component
 | `Casca` | `ui/casca.tsx` | nenhuma | Layout raiz: link "Ir para o conteúdo", cabeçalho, conteúdo e rodapé em coluna de altura mínima da tela |
 | `Faixa` | `ui/faixa.tsx` | nenhuma | Linha na largura do conteúdo para avisos e selo de cenário |
 | `CabecalhoPagina` | `ui/cabecalho-pagina.tsx` | nenhuma | Sobretítulo com filete de marca, h1 que afirma o achado e subtítulo com o recorte |
-| `Grade` | `ui/grade.tsx` | `colunas` indicadores (2 → 4 a partir de 1024 px), pares (1 → 2 a partir de 1280 px), cenarios (colunas de pelo menos 17 rem, quebram sozinhas) | Grade de cartões com espaço de 20 px |
+| `Grade` | `ui/grade.tsx` | `colunas` indicadores (2 → 4 a partir de 1024 px), pares (1 → 2 a partir de 1280 px), cenarios (colunas de pelo menos 17 rem, quebram sozinhas), fichas (1 → 2 a partir de 1280 px, altura própria) | Grade de cartões com espaço de 20 px |
 | `ControleSegmentado` | `ui/controle-segmentado.tsx` | nenhuma | `radiogroup` rotulado com `input[type=radio]` nativo; setas do teclado trocam a opção. Usado no período |
 | `RodapeFonte` | `dados/selo-fonte.tsx` | nenhuma | Lista curta de fontes sob cada gráfico: marca (●, ◆, ▲), nome, estado e data do dado |
 As classes globais `.leitura`, `.num`, `.hachura-ausente` e `.hachura-etanol` vêm de
@@ -80,7 +86,7 @@ Nada abaixo existe hoje. Cada item nasce junto com a tela que o usa.
 |---|---|
 | Componentes base de gráfico: `Grafico`, `GraficoSerie`, `GraficoBarras` e `TabelaEquivalente` nasceram na #36. Barras divergentes, ranking, série anual por fase e inclinação com intervalo nasceram na #33 (Task 9), sobre eles | #33 |
 | Coroplético, slope e múltiplos pequenos, sobre os componentes base | #38 |
-| Estados vazio, esqueleto e botão após 8 s | #37 |
+| Estados vazio, esqueleto e botão após 8 s | #37, entregue na Task 13 |
 ## Identidade visual (marca)
 Os tokens novos moram em `src/styles/marca.css`, importado depois de `tokens.css`; a lista e o
 motivo de cada um estão na seção 11 de `design-system.md`. Contraste dos pares novos:

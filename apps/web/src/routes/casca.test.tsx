@@ -61,7 +61,7 @@ describe("casca da aplicação", () => {
     ).toBeInTheDocument();
     const rodape = screen.getByRole("contentinfo");
     expect(rodape).toHaveTextContent("Fontes:");
-    expect(rodape).toHaveTextContent("Produção da PAM até 2023");
+    expect(rodape).toHaveTextContent("Produção municipal do IBGE até 2023");
     expect(
       within(rodape).getByRole("link", { name: "Metodologia" }),
     ).toHaveAttribute("href", "/metodologia");
@@ -102,7 +102,7 @@ describe("index.html", () => {
       'rel="icon" type="image/svg+xml" href="/favicon.svg"',
     );
     expect(html).toContain(
-      "<title>CanaVis · Benchmarking regional da cana-de-açúcar</title>",
+      "<title>CanaVis · Comparação regional da cana-de-açúcar</title>",
     );
   });
   it("o favicon existe e usa o símbolo de colmos", () => {

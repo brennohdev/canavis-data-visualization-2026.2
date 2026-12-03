@@ -1,5 +1,5 @@
 import type { ComponentProps } from "react";
-import { evidenciasEmTexto } from "@/lib/leitura";
+import { evidenciasEmTexto, nomeDaRegra, nomeDoTipo } from "@/lib/leitura";
 export interface ItemLeitura {
   regra_id: string;
   funcao: string;
@@ -42,11 +42,12 @@ export function PorQueVejoIsto({ itens }: { itens: readonly ItemLeitura[] }) {
       <ul className="mt-2 space-y-2 text-texto-secundario">
         {itens.map((item) => (
           <li key={item.regra_id}>
-            <span className="font-semibold text-texto">Regra {item.regra_id}</span> ({item.funcao}):{" "}
+            <span className="font-semibold text-texto">{nomeDaRegra(item.regra_id)}</span> (
+            {nomeDoTipo(item.funcao)}):{" "}
             {item.texto}
             {item.evidencias !== undefined &&
               Object.keys(item.evidencias).length > 0 &&
-              ` Evidências: ${evidenciasEmTexto(item.evidencias)}.`}
+              ` Números usados: ${evidenciasEmTexto(item.evidencias)}.`}
             {item.limitacoes.length > 0 && ` Limitações: ${item.limitacoes.join(" ")}`}
           </li>
         ))}

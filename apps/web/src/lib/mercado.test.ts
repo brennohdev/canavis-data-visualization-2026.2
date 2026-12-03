@@ -109,10 +109,10 @@ describe("estado e defasagem da fonte", () => {
     expect(estadoDaFonte(fonte({ status: "ausente", origem: "ao_vivo" }))).toBe("fora");
   });
   it("diz data do dado e defasagem", () => {
-    expect(textoDefasagem(fonte())).toBe("dado até 28/11/2026, defasagem de 2 dias");
-    expect(textoDefasagem(fonte({ defasagem_dias: 1 }))).toBe("dado até 28/11/2026, defasagem de 1 dia");
+    expect(textoDefasagem(fonte())).toBe("dado até 28/11/2026, 2 dias de atraso");
+    expect(textoDefasagem(fonte({ defasagem_dias: 1 }))).toBe("dado até 28/11/2026, 1 dia de atraso");
     expect(textoDefasagem(fonte({ dado_ate: null, defasagem_dias: null }))).toBe(
-      "sem data de dado, defasagem não informada",
+      "sem data de dado, atraso não informado",
     );
   });
 });
@@ -210,5 +210,13 @@ describe("título e variação do recorte", () => {
   });
   it("cai no título geral sem série", () => {
     expect(tituloDoRecorte([], "12m")).toBe("Mercado internacional do açúcar");
+  });
+});
+describe("formatarInstante", () => {
+  it("converte o instante em UTC para a data de Brasília", async () => {
+    const { formatarInstante } = await import("./mercado");
+    expect(formatarInstante("2026-12-02T02:41:33Z")).toBe("01/12/2026");
+    expect(formatarInstante("2026-12-02T23:34:47Z")).toBe("02/12/2026");
+    expect(formatarInstante("2026-12-02")).toBe("02/12/2026");
   });
 });
