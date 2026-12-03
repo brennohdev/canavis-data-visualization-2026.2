@@ -1,6 +1,6 @@
 import { rotuloDoGrupo } from "@/lib/rotulos";
 import { FONTE_PAM } from "@/lib/fontes";
-import { useCallback, useMemo } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { Carregando, ErroCarga, EstadoAusente } from "@/components/dados/estado-consulta";
 import { DefinicoesDaTela } from "@/components/dados/definicoes-da-tela";
 import { EstadoDaVisao } from "@/components/dados/estado-da-visao";
@@ -12,29 +12,39 @@ import { Card } from "@/components/ui/card";
 import { Fila, ListaFila } from "@/components/ui/fila";
 import { Grade } from "@/components/ui/grade";
 import { GraficoInclinacao, PALAVRA_CLASSE } from "@/components/ui/grafico-inclinacao";
+import { GraficoMapa } from "@/components/ui/grafico-mapa";
+import { GraficoMultiplos, type PainelMultiplo } from "@/components/ui/grafico-multiplos";
 import { GraficoRanking, type ItemRanking } from "@/components/ui/grafico-ranking";
+import { GraficoSlope } from "@/components/ui/grafico-slope";
 import { GraficoSerieAnual } from "@/components/ui/grafico-serie-anual";
 import { Pagina } from "@/components/ui/pagina";
+import { Pilha } from "@/components/ui/pilha";
 import { Secao } from "@/components/ui/secao";
 import { Texto } from "@/components/ui/texto";
+import { VerMais } from "@/components/ui/ver-mais";
 import { ErroApi } from "@/lib/api";
 import type { Janela, Ref } from "@/lib/busca";
 import {
   useTentarDeNovo,
   useInsights,
+  useMalha,
   usePanorama,
   useRanking,
   useSerie,
+  useSeries,
   useTerritorios,
 } from "@/lib/consultas";
 import {
   formatarDiferencaProdutividade,
   formatarInteiro,
+  formatarNumeroCurto,
   formatarPercentual,
   formatarPercentualSinal,
   formatarProdutividade,
 } from "@/lib/formato";
 import { linhasDeInclinacao } from "@/lib/inclinacao";
+import { CORTES_PRODUTIVIDADE, areasDoMapa } from "@/lib/mapa";
+import { linhasDoGrupo } from "@/lib/slope";
 import { useBuscaAtual, useIrPara } from "@/lib/navegacao";
 import {
   ANO_DIVISAO_EXPLORATORIA,
@@ -48,6 +58,7 @@ import {
   valorDoIndicador,
 } from "@/lib/pam";
 const ANO_MIN_SERIE = 2003;
+const ROTULOS_NO_MAPA = 5;
 function mensagemDe(erro: unknown): string | undefined {
   return erro instanceof ErroApi ? erro.message : undefined;
 }
@@ -73,8 +84,23 @@ export function TelaUF({ sigla, ano, meta }: { sigla: string; ano: number; meta?
   const insights = useInsights(territorio, ano, referencia);
   const microAtual = useRanking("microrregiao", "produtividade_ponderada", ano, "PB");
   const anoBase = Math.max(ANO_MIN_SERIE, ano - (janela - 1));
-  const microBase = useRanking("microrregiao", "produtividade_ponderada", anoBase, "PB");
+  const [barrasAbertas, setBarrasAbertas] = useState(false);
+  const [quadrosAbertos, setQuadrosAbertos] = useState(false);
+  const microBase = useRanking(
+    "microrregiao",
+    "produtividade_ponderada",
+    anoBase,
+    "PB",
+    ehPB && barrasAbertas,
+  );
   const territoriosMicro = useTerritorios("microrregiao", "PB");
+  const rankingInicio = useRanking("uf", "produtividade_ponderada", ANO_DIVISAO_EXPLORATORIA);
+  const malhaMicro = useMalha("microrregiao", "PB");
+  const idsMicro = useMemo(
+    () => (ehPB ? (microAtual.data?.itens ?? []).map((item) => item.territorio_id) : []),
+    [ehPB, microAtual.data],
+  );
+  const seriesMicro = useSeries(idsMicro, "produtividade_t_ha", quadrosAbertos);
   const pares = useMemo(
     () =>
       (territorios.data?.territorios ?? []).map((item) => ({
@@ -154,10 +180,100 @@ export function TelaUF({ sigla, ano, meta }: { sigla: string; ano: number; meta?
     (id: string) => irPara("microrregiao", `/microrregiao/${id.replace("microrregiao:", "")}`),
     [irPara],
   );
+  const maisProdutivas = useMemo(
+    () =>
+      new Set(
+        (microAtual.data?.itens ?? [])
+          .filter((item) => item.valor !== null)
+          .sort((a, b) => (b.valor ?? 0) - (a.valor ?? 0))
+          .slice(0, ROTULOS_NO_MAPA)
+          .map((item) => item.territorio_id),
+      ),
+    [microAtual.data],
+  );
+  const areasMicro = useMemo(
+    () =>
+      areasDoMapa(malhaMicro.data?.areas ?? [], microAtual.data?.itens ?? [], {
+        nomeCurto,
+        rotuloNoMapa: (id, nome) => (maisProdutivas.has(id) ? nome : undefined),
+      }),
+    [malhaMicro.data, microAtual.data, maisProdutivas],
+  );
+  const linhasSlope = linhasDoGrupo(
+    pares,
+    tierDoAlvo,
+    rankingInicio.data?.itens ?? [],
+    ranking.data?.itens ?? [],
+  );
+  const linhaDoAlvo = linhasSlope.find((item) => item.id === territorio);
+  const abrirUFdoGrupo = useCallback(
+    (id: string) => {
+      const sigla = pares.find((par) => par.id === id)?.sigla;
+      if (sigla !== undefined && sigla !== "") irPara("uf", `/uf/${sigla}`);
+    },
+    [pares, irPara],
+  );
+  const paineisMicro = useMemo<PainelMultiplo[]>(
+    () =>
+      idsMicro.flatMap((id, indice) => {
+        const dadosDaSerie = seriesMicro[indice]?.data;
+        const item = microAtual.data?.itens.find((candidato) => candidato.territorio_id === id);
+        if (dadosDaSerie === undefined || item === undefined) return [];
+        if (!dadosDaSerie.pontos.some((ponto) => ponto.valor !== null)) return [];
+        const tendencia = linhasDeInclinacao(dadosDaSerie.tendencias, janela).find(
+          (linha) => linha.id === "com",
+        );
+        return [
+          {
+            id,
+            rotulo: nomeCurto(item.nome),
+            classe: tendencia?.classe ?? "indefinida",
+            pontos: dadosDaSerie.pontos.map((ponto) => ({ ano: ponto.ano, valor: ponto.valor })),
+          },
+        ];
+      }),
+    [idsMicro, seriesMicro, microAtual.data, janela],
+  );
+  const semSerieMicro = useMemo(
+    () =>
+      (microAtual.data?.itens ?? [])
+        .filter((item) => !paineisMicro.some((painel) => painel.id === item.territorio_id))
+        .map((item) => nomeCurto(item.nome)),
+    [microAtual.data, paineisMicro],
+  );
+  const microEmCarga =
+    ehPB &&
+    quadrosAbertos &&
+    (seriesMicro.some((consulta) => consulta.isPending) || microAtual.isPending);
+  const slopePronto = rankingInicio.isSuccess && ranking.isSuccess && territorios.isSuccess;
   const ufInexistente = territorios.isSuccess && alvo === undefined;
-  const consultasDaTela = [territorios, panorama, serie, insights, ...(ehPB ? [microAtual, microBase] : [])];
+  const consultasDaTela = [
+    territorios,
+    panorama,
+    serie,
+    insights,
+    rankingInicio,
+    ...(ehPB ? [microAtual, malhaMicro] : []),
+    ...(ehPB && barrasAbertas ? [microBase] : []),
+    ...(ehPB && quadrosAbertos ? seriesMicro : []),
+  ];
   const emFalha = ufInexistente ? undefined : consultasDaTela.find((consulta) => consulta.isError);
   const sufixoInclinacao = `${janela} anos`;
+  const graficoInclinacao = (
+    <>
+      {serie.isPending && <Carregando altura="grafico" aoTentarDeNovo={tentarDeNovo} />}
+      {serie.isSuccess && (
+        <GraficoInclinacao
+          titulo={`A tendência dos últimos ${sufixoInclinacao} é de alta, ou o intervalo inclui zero?`}
+          subtitulo="Inclinação em t/ha por ano, com intervalo de confiança de 95%. Estável quer dizer que o intervalo inclui zero: não há base para afirmar alta ou queda."
+          alt={`Inclinação da produtividade de ${nome} na janela de ${sufixoInclinacao}: ${linhasInclinacao.map((linha) => `${linha.rotulo}, ${PALAVRA_CLASSE[linha.classe]}`).join("; ")}.`}
+          unidade="t/ha por ano"
+          linhas={linhasInclinacao}
+          fonteTexto={`${FONTE_PAM} Janela escolhida na barra de filtros.`}
+        />
+      )}
+    </>
+  );
   return (
     <Pagina>
       <LinkRota destino="panorama" tamanho="pequeno">
@@ -293,71 +409,164 @@ export function TelaUF({ sigla, ano, meta }: { sigla: string; ano: number; meta?
               </>
             )}
           </Card>
+          {ehPB ? (
+            <Card>
+              {(malhaMicro.isPending || microAtual.isPending) && (
+                <Carregando altura="grafico" aoTentarDeNovo={tentarDeNovo} />
+              )}
+              {malhaMicro.isSuccess && microAtual.isSuccess && (
+                <GraficoMapa
+                  titulo="Onde ficam as microrregiões mais produtivas da Paraíba?"
+                  subtitulo={`Produtividade por microrregião em ${ano} (t/ha). Quanto mais escuro o verde, maior a produtividade.`}
+                  alt={`Mapa das microrregiões da Paraíba colorido pela produtividade em ${ano}. A tabela traz o valor de cada microrregião.`}
+                  unidade="Produtividade (t/ha)"
+                  colunaRotulo="Microrregião"
+                  areas={areasMicro}
+                  cortes={CORTES_PRODUTIVIDADE}
+                  tituloLegenda="Produtividade (t/ha)"
+                  rotuloSemProducao="sem produção de cana"
+                rotuloAusente="sem informação"
+                  aoSelecionar={abrirMicro}
+                  clicavel="Clique em uma microrregião para abrir o detalhe."
+                  fonteTexto={`${FONTE_PAM} ${malhaMicro.data.atribuicao}`}
+                  nota="Por que um mapa: mostra onde a produtividade alta se concentra. Os cinco mais produtivos têm o nome no mapa. Os outros nomes e os valores exatos estão na tabela e no balão ao passar o mouse."
+                  altura={380}
+                />
+              )}
+            </Card>
+          ) : (
+            <Card>{graficoInclinacao}</Card>
+          )}
+        </Grade>
+      </Secao>
+      <Secao rotulo="Comparações">
+        <Grade colunas="pares">
           <Card>
-            {serie.isPending && <Carregando altura="grafico" aoTentarDeNovo={tentarDeNovo} />}
-            {serie.isSuccess && (
-              <GraficoInclinacao
-                titulo={`A tendência dos últimos ${sufixoInclinacao} é de alta, ou o intervalo inclui zero?`}
-                subtitulo="Inclinação em t/ha por ano, com intervalo de confiança de 95%. Estável quer dizer que o intervalo inclui zero: não há base para afirmar alta ou queda."
-                alt={`Inclinação da produtividade de ${nome} na janela de ${sufixoInclinacao}: ${linhasInclinacao.map((linha) => `${linha.rotulo}, ${PALAVRA_CLASSE[linha.classe]}`).join("; ")}.`}
-                unidade="t/ha por ano"
-                linhas={linhasInclinacao}
-                fonteTexto={`${FONTE_PAM} Janela escolhida na barra de filtros.`}
+            {(rankingInicio.isPending || ranking.isPending || territorios.isPending) && (
+              <Carregando altura="grafico" aoTentarDeNovo={tentarDeNovo} />
+            )}
+            {slopePronto && ano <= ANO_DIVISAO_EXPLORATORIA && (
+              <Texto tom="secundario">
+                Escolha um ano depois de {ANO_DIVISAO_EXPLORATORIA} na barra de filtros para ver
+                quem ganhou ou perdeu posição.
+              </Texto>
+            )}
+            {slopePronto && ano > ANO_DIVISAO_EXPLORATORIA && linhasSlope.length === 0 && (
+              <Texto tom="secundario">
+                Esta UF não tem grupo de porte definido, então não há pares para comparar.
+              </Texto>
+            )}
+            {slopePronto && ano > ANO_DIVISAO_EXPLORATORIA && linhasSlope.length > 0 && (
+              <GraficoSlope
+                titulo={`Quem ganhou ou perdeu posição desde ${ANO_DIVISAO_EXPLORATORIA}?`}
+                subtitulo={`Produtividade (t/ha) em ${ANO_DIVISAO_EXPLORATORIA} e em ${ano} entre as UFs de ${rotuloDoGrupo(tierDoAlvo)}. ${nome} tem o traço mais grosso. ${ANO_DIVISAO_EXPLORATORIA} é só uma divisão exploratória para comparar duas épocas.`}
+                alt={`Gráfico de inclinação de ${ANO_DIVISAO_EXPLORATORIA} a ${ano} com ${linhasSlope.length} UFs de ${rotuloDoGrupo(tierDoAlvo)}. ${nome} ${linhaDoAlvo?.posicaoInicio == null || linhaDoAlvo.posicaoFim == null ? "não tem os dois anos" : `foi da ${linhaDoAlvo.posicaoInicio}ª para a ${linhaDoAlvo.posicaoFim}ª posição`}.`}
+                anoInicial={ANO_DIVISAO_EXPLORATORIA}
+                anoFinal={ano}
+                linhas={linhasSlope}
+                destaque={territorio}
+                formatarValor={formatarNumeroCurto}
+                aoSelecionar={abrirUFdoGrupo}
+                clicavel="Clique em uma linha para abrir o detalhe da UF."
+                fonteTexto={FONTE_PAM}
+                nota="Por que este gráfico: compara só dois momentos e mostra quem trocou de lugar. Linhas que se cruzam indicam troca de posição. UFs sem valor em um dos dois anos ficam fora do desenho e aparecem na tabela."
               />
             )}
           </Card>
         </Grade>
-        {ehPB && (
-          <Grade colunas="pares">
-            <Card>
-              {microAtual.isPending && (
-                <Carregando altura="grafico" aoTentarDeNovo={tentarDeNovo} />
-              )}
-              {microAtual.isSuccess && (
-                <GraficoRanking
-                  titulo="Quais microrregiões da Paraíba têm a maior produtividade?"
-                  subtitulo={`Produtividade em ${ano} (t/ha). A linha tracejada marca a Paraíba.`}
-                  alt={`Barras horizontais das microrregiões da Paraíba por produtividade em ${ano}, da maior para a menor. Paraíba: ${formatarProdutividade(produtividade)}.`}
-                  unidade="t/ha"
-                  colunaRotulo="Microrregião"
-                  itens={itensNivel}
-                  cor="marca"
-                  referencia={
-                    produtividade === null
-                      ? undefined
-                      : { valor: produtividade, rotulo: `Paraíba ${formatarProdutividade(produtividade)}` }
-                  }
-                  aoSelecionar={abrirMicro}
-                  clicavel="Clique em uma barra para abrir a microrregião."
-                  fonteTexto={FONTE_PAM}
-                />
-              )}
-            </Card>
-            <Card>
-              {(microAtual.isPending || microBase.isPending) && (
-                <Carregando altura="grafico" aoTentarDeNovo={tentarDeNovo} />
-              )}
-              {microAtual.isSuccess && microBase.isSuccess && (
-                <GraficoRanking
-                  titulo={`Quais microrregiões ganharam ou perderam produtividade desde ${anoBase}?`}
-                  subtitulo={`Diferença em t/ha entre ${anoBase} e ${ano}, janela de ${janela} anos. Um ano isolado pode distorcer a diferença.`}
-                  nota="Ficam fora as microrregiões sem produção ou sem informação em um dos dois anos."
-                  alt={`Barras divergentes da diferença de produtividade das microrregiões da Paraíba entre ${anoBase} e ${ano}. Barras à direita do zero ganharam, à esquerda perderam.`}
-                  unidade="diferença em t/ha"
-                  colunaRotulo="Microrregião"
-                  itens={itensMudanca}
-                  divergente
-                  cor="sinal"
-                  eixo={{ esquerda: "perdeu", direita: "ganhou" }}
-                  aoSelecionar={abrirMicro}
-                  clicavel="Clique em uma barra para abrir a microrregião."
-                  fonteTexto={FONTE_PAM}
-                />
-              )}
-            </Card>
-          </Grade>
-        )}
       </Secao>
+      {ehPB && (
+        <Secao rotulo="Ver mais">
+          <VerMais
+            titulo="Tendência recente da Paraíba"
+            descricao="A inclinação da produtividade nos últimos anos."
+          >
+            {graficoInclinacao}
+          </VerMais>
+          <VerMais
+            titulo="Microrregiões em barras"
+            descricao="Quais produzem mais e quais ganharam ou perderam produtividade."
+            aoAbrir={() => setBarrasAbertas(true)}
+          >
+            <Grade colunas="pares">
+              <Pilha>
+                {microAtual.isPending && (
+                  <Carregando altura="grafico" aoTentarDeNovo={tentarDeNovo} />
+                )}
+                {microAtual.isSuccess && (
+                  <GraficoRanking
+                    titulo="Quais microrregiões da Paraíba têm a maior produtividade?"
+                    subtitulo={`Produtividade em ${ano} (t/ha). A linha tracejada marca a Paraíba.`}
+                    alt={`Barras horizontais das microrregiões da Paraíba por produtividade em ${ano}, da maior para a menor. Paraíba: ${formatarProdutividade(produtividade)}.`}
+                    unidade="t/ha"
+                    colunaRotulo="Microrregião"
+                    itens={itensNivel}
+                    cor="marca"
+                    referencia={
+                      produtividade === null
+                        ? undefined
+                        : { valor: produtividade, rotulo: `Paraíba ${formatarProdutividade(produtividade)}` }
+                    }
+                    aoSelecionar={abrirMicro}
+                    clicavel="Clique em uma barra para abrir a microrregião."
+                    fonteTexto={FONTE_PAM}
+                  />
+                )}
+              </Pilha>
+              <Pilha>
+                {(microAtual.isPending || microBase.isPending) && (
+                  <Carregando altura="grafico" aoTentarDeNovo={tentarDeNovo} />
+                )}
+                {microAtual.isSuccess && microBase.isSuccess && (
+                  <GraficoRanking
+                    titulo={`Quais microrregiões ganharam ou perderam produtividade desde ${anoBase}?`}
+                    subtitulo={`Diferença em t/ha entre ${anoBase} e ${ano}, janela de ${janela} anos. Um ano isolado pode distorcer a diferença.`}
+                    nota="Ficam fora as microrregiões sem produção ou sem informação em um dos dois anos."
+                    alt={`Barras divergentes da diferença de produtividade das microrregiões da Paraíba entre ${anoBase} e ${ano}. Barras à direita do zero ganharam, à esquerda perderam.`}
+                    unidade="diferença em t/ha"
+                    colunaRotulo="Microrregião"
+                    itens={itensMudanca}
+                    divergente
+                    cor="sinal"
+                    eixo={{ esquerda: "perdeu", direita: "ganhou" }}
+                    aoSelecionar={abrirMicro}
+                    clicavel="Clique em uma barra para abrir a microrregião."
+                    fonteTexto={FONTE_PAM}
+                  />
+                )}
+              </Pilha>
+            </Grade>
+          </VerMais>
+          <VerMais
+            titulo="Microrregiões em quadros pequenos"
+            descricao="A linha de cada microrregião ao longo dos anos, todas na mesma escala."
+            aoAbrir={() => setQuadrosAbertos(true)}
+          >
+            <Pilha>
+              {microEmCarga && <Carregando altura="grafico" aoTentarDeNovo={tentarDeNovo} />}
+              {!microEmCarga && microAtual.isSuccess && serie.isSuccess && paineisMicro.length > 0 && (
+                <GraficoMultiplos
+                  titulo="Quais microrregiões ganham ou perdem de forma consistente?"
+                  subtitulo={`Produtividade (t/ha) de cada microrregião, de ${pontos[0]?.ano ?? ANO_MIN_SERIE} a ${pontos[pontos.length - 1]?.ano ?? ano}. Todos os quadros usam a mesma escala. A linha tracejada cinza é a Paraíba e a vertical marca ${ANO_DIVISAO_EXPLORATORIA}, uma divisão exploratória.`}
+                  alt={`${paineisMicro.length} quadros pequenos, um por microrregião da Paraíba, com a produtividade ao longo dos anos na mesma escala. A palavra em cada quadro diz se a tendência dos últimos ${janela} anos sobe, é estável ou cai.`}
+                  unidade="t/ha"
+                  paineis={paineisMicro}
+                  referencia={{ rotulo: "Paraíba", pontos }}
+                  anoInicial={pontos[0]?.ano ?? ANO_MIN_SERIE}
+                  anoFinal={pontos[pontos.length - 1]?.ano ?? ano}
+                  anoMarco={ANO_DIVISAO_EXPLORATORIA}
+                  janela={janela}
+                  formatarValor={formatarProdutividade}
+                  aoSelecionar={abrirMicro}
+                  clicavel="Clique em um quadro para abrir a microrregião."
+                  fonteTexto={`${FONTE_PAM} Janela escolhida na barra de filtros.`}
+                  nota={`Por que quadros pequenos: com a mesma escala em todos, dá para comparar o formato das linhas sem misturar as séries em um só gráfico. Sem produção de cana: ${semSerieMicro.length === 0 ? "nenhuma" : semSerieMicro.join(", ")}.`}
+                />
+              )}
+            </Pilha>
+          </VerMais>
+        </Secao>
+      )}
       <Secao rotulo="Detalhe">
         {ehPB ? (
           <Card espaco="compacto">

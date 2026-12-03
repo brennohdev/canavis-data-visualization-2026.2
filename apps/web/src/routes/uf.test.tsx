@@ -5,6 +5,7 @@ import { createMemoryHistory } from "@tanstack/react-router";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { criarRouter } from "@/router";
 import { respostaDeApi } from "@/test/api-falsa";
+import { abrirVerMais } from "@/test/ver-mais";
 function renderizar(url: string) {
   const router = criarRouter(createMemoryHistory({ initialEntries: [url] }));
   const client = new QueryClient();
@@ -57,23 +58,29 @@ describe("rota /uf/PB", () => {
     expect(
       await screen.findByRole("heading", { level: 2, name: /melhorou entre as fases ou 2023 é um ponto isolado/ }),
     ).toBeInTheDocument();
+    await abrirVerMais(/Tendência recente da Paraíba/);
+    await abrirVerMais(/Microrregiões em barras/);
+    await abrirVerMais(/Microrregiões em quadros pequenos/);
     expect(
-      screen.getByRole("heading", { level: 2, name: /tendência dos últimos 10 anos/ }),
+      await screen.findByRole("heading", { level: 2, name: /tendência dos últimos 10 anos/ }),
     ).toBeInTheDocument();
+    await screen.findByRole("heading", { level: 2, name: /ganham ou perdem de forma consistente/ });
+    await screen.findByRole("heading", { level: 2, name: /ganharam ou perderam/ });
     const imagens = await screen.findAllByRole("img");
-    expect(imagens.length).toBeGreaterThanOrEqual(4);
+    expect(imagens.length).toBeGreaterThanOrEqual(7);
     for (const imagem of imagens) expect(imagem).toHaveAccessibleName();
-    expect(screen.getAllByText("Ver como tabela").length).toBeGreaterThanOrEqual(4);
+    expect(screen.getAllByText("Ver como tabela").length).toBeGreaterThanOrEqual(7);
   });
   it("não confunde zero registrado com sem informação na lista de microrregiões", async () => {
     vi.stubGlobal("fetch", vi.fn(respostaDeApi));
     const { container } = renderizar("/uf/PB");
+    await abrirVerMais(/Microrregiões em barras/);
     await screen.findByRole("heading", { level: 2, name: /maior produtividade/ });
     const tabelas = container.querySelectorAll("figure table");
     const textos = Array.from(tabelas).map((tabela) => tabela.textContent ?? "");
-    const doRanking = textos.find((texto) => texto.includes("Esperança")) ?? "";
-    expect(doRanking).toContain("0 · sem produção");
-    const umbuzeiro = within(container).getByRole("button", { name: "Abrir Umbuzeiro" }).closest("tr");
+    const doRanking = textos.find((texto) => texto.includes("0 · sem produção")) ?? "";
+    expect(doRanking).toContain("Esperança");
+    const umbuzeiro = within(container).getAllByRole("button", { name: "Abrir Umbuzeiro" })[0]?.closest("tr");
     expect(umbuzeiro).toHaveTextContent("sem informação");
     expect(umbuzeiro).not.toHaveTextContent("sem produção");
   });

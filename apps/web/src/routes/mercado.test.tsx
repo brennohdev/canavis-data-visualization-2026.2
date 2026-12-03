@@ -9,6 +9,7 @@ import {
   MERCADO_PAISES,
   respostaDeApi,
 } from "@/test/api-falsa";
+import { abrirVerMais } from "@/test/ver-mais";
 function renderizar(url: string) {
   const router = criarRouter(createMemoryHistory({ initialEntries: [url] }));
   render(
@@ -48,6 +49,10 @@ describe("/mercado", () => {
     expect(
       await screen.findByRole("heading", { name: /ICE açúcar nº 11 \(Yahoo Finance, fonte não oficial\) em reais por tonelada/ }),
     ).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: /Posicionamento COT/ })).toBeInTheDocument();
+    expect(screen.getAllByText("Ver como tabela")).toHaveLength(3);
+    expect(screen.queryByRole("heading", { name: /por país, ano comercial/ })).toBeNull();
+    await abrirVerMais(/Produção e exportação por país/);
     expect(await screen.findByRole("heading", { name: /Produção de açúcar por país, ano comercial 2026/ })).toBeInTheDocument();
     expect(await screen.findByRole("heading", { name: /Exportações de açúcar por país, ano comercial 2026/ })).toBeInTheDocument();
     expect(await screen.findByRole("heading", { name: /Posicionamento COT/ })).toBeInTheDocument();
@@ -116,7 +121,7 @@ describe("/mercado", () => {
       await screen.findByText("O Yahoo Finance está fora do ar. A série mostrada é a mensal do FMI via FRED."),
     ).toBeInTheDocument();
     expect(screen.queryByRole("alert")).toBeNull();
-    expect(screen.getAllByText("Ver como tabela").length).toBeGreaterThanOrEqual(4);
+    expect(screen.getAllByText("Ver como tabela").length).toBeGreaterThanOrEqual(3);
   });
   it("com o câmbio fora do ar mostra o açúcar em US¢/lb e avisa", async () => {
     vi.stubGlobal(
@@ -146,6 +151,7 @@ describe("/mercado", () => {
     renderizar("/mercado");
     expect(await screen.findByRole("alert")).toHaveTextContent("Dados de mercado indisponíveis");
     expect(await screen.findByText("Câmbio: dólar PTAX (venda)")).toBeInTheDocument();
+    await abrirVerMais(/Produção e exportação por país/);
     expect(await screen.findByRole("heading", { name: /Produção de açúcar por país/ })).toBeInTheDocument();
   });
   it("com todos os dados de mercado em 503 a tela de PAM segue funcionando", async () => {
@@ -181,6 +187,7 @@ describe("/mercado", () => {
       ),
     );
     renderizar("/mercado");
+    await abrirVerMais(/Produção e exportação por país/);
     expect(await screen.findByText(/Sem dados de USDA: oferta e demanda de açúcar por país \(anual\) agora/)).toBeInTheDocument();
   });
 });
