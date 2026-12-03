@@ -89,7 +89,7 @@ Antes de gerar uma regra ou texto sobre um território, o consumidor consulta a 
 3. `suprimido`: o valor existe, mas a fonte o omitiu. Recusar a recomendação e dizer que o dado está sob sigilo.
 4. `sem_registro`: não há dado. Recusar a recomendação e nunca tratar como zero.
 
-Um ano acima do `ultimo_ano` da fonte também não tem dado. A CONAB no último ano é previsão e deve ser rotulada assim.
+Um ano acima do `ultimo_ano` da fonte também não tem dado. A CONAB não separa safra realizada de estimada (`situacao_levantamento = PREVISAO` em todas as safras), então toda safra da CONAB é rotulada «estimativa da Conab».
 
 Regerar a matriz: `.venv/bin/python scripts/gerar_matriz_cobertura.py`. O teste `tests/test_cobertura.py` falha se o Parquet ou o Markdown versionado estiver fora de dia.
 
@@ -103,7 +103,7 @@ Regerar a matriz: `.venv/bin/python scripts/gerar_matriz_cobertura.py`. O teste 
 
 Os valores vêm da auditoria das medidas DAX (`docs/entrega-etapa2/auditoria-medidas-dax.md`, seção 6.2), que cita o CONSECANA-SP e a Piracicaba Engenharia. O Manual de Instruções e as circulares do CONSECANA ficam em áreas de assinante, e o PDF do MAPA sobre rendimento de ATR não respondeu na verificação. Só sites secundários repetem os valores. Por isso os fatores continuam como premissa. A alternativa de açúcar VHP, 1,0453, muda o share em menos de 0,5 ponto percentual. Se surgir uma fonte pública primária, trocar `status` para `confirmado` em `config/indicadores.yaml` e citar a URL.
 
-Limitações do share ATR: fatores são premissa, só vale em nível UF, o último ano da CONAB é previsão, e anidro e hidratado entram separados.
+Limitações do share ATR: fatores são premissa, só vale em nível UF, todas as safras da CONAB são estimativa (sem marca de realizado), e anidro e hidratado entram separados.
 
 Limitações da tendência: IC e erro-padrão são nominais (OLS com erros iid), janela curta tem IC largo e o último ano pesa na inclinação. O quantil t de 95% bicaudal vem de tabela para 1 a 30 graus de liberdade e 1,96 acima, sem depender de `scipy`.
 
