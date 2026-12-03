@@ -90,8 +90,8 @@ def ler_meta(c: ContextoMeta, l: Limiares) -> Insight:
 
 def ler_preco(c: ContextoPreco, l: Limiares) -> Insight:
     equivalencia = (
-        f"ICE de {numero(c.ice)} US¢/lb e câmbio de R$ {numero(c.cambio)} por dólar "
-        f"equivalem a {reais(c.reais_por_t)}/t de açúcar"
+        f"o açúcar a {numero(c.ice)} US¢/lb na bolsa de Nova York (ICE) e o dólar a "
+        f"R$ {numero(c.cambio)} equivalem a {reais(c.reais_por_t)}/t"
     )
     variacao = None
     if c.base_reais_por_t is None:
