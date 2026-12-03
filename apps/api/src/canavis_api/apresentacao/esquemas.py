@@ -197,12 +197,14 @@ class IndicadorCatalogoResposta(BaseModel):
     niveis: list[Nivel]
     tratamento_ausencia: str
     limitacoes: list[str]
+    nome_tecnico: str | None = None
 
 
 class LimitacaoGeralResposta(BaseModel):
     id: str
     titulo: str
     texto: str
+    nome_tecnico: str | None = None
 
 
 class GrupoDeFontesResposta(BaseModel):
@@ -294,6 +296,8 @@ class TendenciaResposta(BaseModel):
     ano_final: int | None
     classe: str
     status: str
+    inclinacao_robusta_t_ha_ano: float | None
+    robusta_concorda: bool | None
 
 
 class SerieIndicadorResposta(BaseModel):
@@ -336,6 +340,69 @@ class PontoMixResposta(BaseModel):
 class MixResposta(BaseModel):
     uf: str
     pontos: list[PontoMixResposta]
+
+
+class TendenciaTerritorioResposta(BaseModel):
+    territorio_id: str
+    nome: str
+    status: str
+    classe: Literal["sobe", "estavel", "cai", "indisponivel"]
+    classe_sem_ultimo_ano: str | None
+    inclinacao_t_ha_ano: float | None
+    ic95_inferior: float | None
+    ic95_superior: float | None
+    inclinacao_robusta_t_ha_ano: float | None
+    robusta_concorda: bool | None
+    n: int
+    ano_inicial: int | None
+    ano_final: int | None
+
+
+class TendenciasResposta(BaseModel):
+    nivel: Nivel
+    janela: int
+    itens: list[TendenciaTerritorioResposta]
+
+
+class SafraSensibilidadeResposta(BaseModel):
+    ano: int
+    safra: str
+    share_atr_acucar: float
+    preco_reais_t: float
+
+
+class LeituraSensibilidadeResposta(BaseModel):
+    base: Literal["niveis", "variacoes"]
+    janela_preco: Literal["antes", "durante"]
+    status: str
+    n: int
+    rho: float | None
+    rho_ic95_inferior: float | None
+    rho_ic95_superior: float | None
+    inclinacao: float | None
+    inclinacao_ic95_inferior: float | None
+    inclinacao_ic95_superior: float | None
+    passo_do_preco: float | None
+    p_permutacao: float | None
+    p_ajustado: float | None
+    leitura: Literal["positiva", "negativa", "sem_relacao_clara", "sinal_isolado"] | None
+
+
+class PontoDaFaixaResposta(BaseModel):
+    preco_reais_t: float
+    central: float
+    inferior: float
+    superior: float
+
+
+class SensibilidadeMixResposta(BaseModel):
+    uf: str
+    status: Literal["ok", "dados_insuficientes", "mercado_indisponivel"]
+    fonte_preco: str
+    fonte_cambio: str
+    safras: list[SafraSensibilidadeResposta]
+    leituras: list[LeituraSensibilidadeResposta]
+    faixa: list[PontoDaFaixaResposta]
 
 
 class CoberturaMunicipiosResposta(BaseModel):

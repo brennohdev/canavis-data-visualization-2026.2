@@ -43,6 +43,7 @@ class EngineRegras:
                 t.ic95_inferior,
                 t.ic95_superior,
                 anteriores.get(t.janela),
+                t.robusta_concorda,
             )
             for t in tendencias
             if not t.sem_ultimo_ano and t.ano_final == contexto["ano"]

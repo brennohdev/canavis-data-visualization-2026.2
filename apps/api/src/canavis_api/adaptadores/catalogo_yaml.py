@@ -42,6 +42,7 @@ class CatalogoYaml:
                 niveis=tuple(i["niveis"]),
                 tratamento_ausencia=str(i["tratamento_ausencia"]).strip(),
                 limitacoes=tuple(str(x).strip() for x in i["limitacoes"]),
+                nome_tecnico=_opcional(i, "nome_tecnico"),
             )
             for i in bruto["indicadores"]
         )
@@ -51,6 +52,7 @@ class CatalogoYaml:
                 i["titulo"],
                 str(i["texto"]).strip(),
                 tuple(str(r) for r in i["referencias"]),
+                _opcional(i, "nome_tecnico"),
             )
             for i in bruto.get("limitacoes_gerais", [])
         )

@@ -4,14 +4,18 @@ from fastapi import Query
 from canavis_api.aplicacao.consultar_mix import ConsultarMix
 from canavis_api.aplicacao.consultar_panorama import ConsultarPanorama
 from canavis_api.aplicacao.consultar_ranking import ConsultarRanking
+from canavis_api.aplicacao.consultar_sensibilidade_mix import ConsultarSensibilidadeMix
 from canavis_api.aplicacao.consultar_serie import ConsultarSerie
+from canavis_api.aplicacao.consultar_tendencias import ConsultarTendencias
 from canavis_api.apresentacao.controladores.base import ControladorBase
 from canavis_api.apresentacao.esquemas import (
     ErroResposta,
     MixResposta,
     PanoramaResposta,
     RankingResposta,
+    SensibilidadeMixResposta,
     SerieIndicadorResposta,
+    TendenciasResposta,
 )
 from canavis_api.dominio.indicadores import IndicadorRanking, IndicadorSerie, Nivel, Ordem
 
@@ -39,11 +43,15 @@ class IndicadoresControlador(ControladorBase):
         serie: ConsultarSerie,
         ranking: ConsultarRanking,
         mix: ConsultarMix,
+        tendencias: ConsultarTendencias,
+        sensibilidade: ConsultarSensibilidadeMix,
     ) -> None:
         self._panorama = panorama
         self._serie = serie
         self._ranking = ranking
         self._mix = mix
+        self._tendencias = tendencias
+        self._sensibilidade = sensibilidade
         super().__init__()
 
     def _registrar_rotas(self) -> None:
@@ -52,6 +60,8 @@ class IndicadoresControlador(ControladorBase):
             ("/indicadores/serie", self.serie, SerieIndicadorResposta),
             ("/indicadores/ranking", self.ranking, RankingResposta),
             ("/indicadores/mix", self.mix, MixResposta),
+            ("/indicadores/tendencias", self.tendencias, TendenciasResposta),
+            ("/indicadores/sensibilidade-mix", self.sensibilidade_mix, SensibilidadeMixResposta),
         )
         for caminho, funcao, modelo in rotas:
             self.router.add_api_route(
@@ -92,3 +102,18 @@ class IndicadoresControlador(ControladorBase):
     ) -> MixResposta:
         resultado = self._mix.executar(uf, ano_inicial, ano_final)
         return MixResposta.model_validate(resultado, from_attributes=True)
+
+    def tendencias(
+        self,
+        nivel: Annotated[Nivel, Query()],
+        uf: Annotated[str | None, Query(pattern=PADRAO_UF)] = None,
+        janela: Annotated[int, Query()] = 10,
+    ) -> TendenciasResposta:
+        resultado = self._tendencias.executar(nivel, uf, janela)
+        return TendenciasResposta.model_validate(resultado, from_attributes=True)
+
+    def sensibilidade_mix(
+        self, uf: Annotated[str, Query(pattern=PADRAO_UF)]
+    ) -> SensibilidadeMixResposta:
+        resultado = self._sensibilidade.executar(uf)
+        return SensibilidadeMixResposta.model_validate(resultado, from_attributes=True)

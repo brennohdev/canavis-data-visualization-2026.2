@@ -86,6 +86,8 @@ class Tendencia:
     ano_final: int | None
     classe: str
     status: str
+    inclinacao_robusta_t_ha_ano: float | None = None
+    robusta_concorda: bool | None = None
 
 
 @dataclass(frozen=True)
@@ -111,6 +113,7 @@ class IndicadorCatalogo:
     niveis: tuple[str, ...]
     tratamento_ausencia: str
     limitacoes: tuple[str, ...]
+    nome_tecnico: str | None = None
 
 
 @dataclass(frozen=True)
@@ -119,6 +122,7 @@ class LimitacaoGeral:
     titulo: str
     texto: str
     referencias: tuple[str, ...]
+    nome_tecnico: str | None = None
 
 
 @dataclass(frozen=True)
@@ -375,3 +379,82 @@ class SugestaoFiltro:
 class Sugestao:
     resultados: int
     sugestao: SugestaoFiltro | None
+
+
+JANELAS_DE_TENDENCIA = (5, 10, 21)
+
+
+@dataclass(frozen=True)
+class TendenciaTerritorio:
+    territorio_id: str
+    nome: str
+    status: str
+    classe: str
+    classe_sem_ultimo_ano: str | None
+    inclinacao_t_ha_ano: float | None
+    ic95_inferior: float | None
+    ic95_superior: float | None
+    inclinacao_robusta_t_ha_ano: float | None
+    robusta_concorda: bool | None
+    n: int
+    ano_inicial: int | None
+    ano_final: int | None
+
+
+@dataclass(frozen=True)
+class Tendencias:
+    nivel: Nivel
+    janela: int
+    itens: tuple[TendenciaTerritorio, ...]
+
+
+@dataclass(frozen=True)
+class SafraSensibilidade:
+    ano: int
+    safra: str
+    share_atr_acucar: float
+    preco_reais_t: float
+
+
+@dataclass(frozen=True)
+class LeituraSensibilidade:
+    base: str
+    janela_preco: str
+    status: str
+    n: int
+    rho: float | None = None
+    rho_ic95_inferior: float | None = None
+    rho_ic95_superior: float | None = None
+    inclinacao: float | None = None
+    inclinacao_ic95_inferior: float | None = None
+    inclinacao_ic95_superior: float | None = None
+    passo_do_preco: float | None = None
+    p_permutacao: float | None = None
+    p_ajustado: float | None = None
+    leitura: str | None = None
+
+
+@dataclass(frozen=True)
+class PontoDaFaixa:
+    preco_reais_t: float
+    central: float
+    inferior: float
+    superior: float
+
+
+@dataclass(frozen=True)
+class CalculoSensibilidade:
+    safras: tuple[tuple[int, float, float], ...]
+    leituras: tuple[LeituraSensibilidade, ...]
+    faixa: tuple[PontoDaFaixa, ...]
+
+
+@dataclass(frozen=True)
+class SensibilidadeMix:
+    uf: str
+    status: str
+    fonte_preco: str
+    fonte_cambio: str
+    safras: tuple[SafraSensibilidade, ...]
+    leituras: tuple[LeituraSensibilidade, ...]
+    faixa: tuple[PontoDaFaixa, ...] = ()
