@@ -4,6 +4,7 @@ import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-li
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { criarRouter } from "@/router";
 import { respostaDeApi } from "@/test/api-falsa";
+import { abrirVerMais } from "@/test/ver-mais";
 function renderizar(url: string) {
   const router = criarRouter(createMemoryHistory({ initialEntries: [url] }));
   render(
@@ -73,12 +74,14 @@ describe("Panorama", () => {
 describe("Detalhe da UF", () => {
   it("a janela escolhida decide a linha do gráfico de inclinação", async () => {
     renderizar("/uf/PB?janela=5");
+    await abrirVerMais(/Tendência recente da Paraíba/);
     expect(
       await screen.findByRole("heading", { level: 2, name: /últimos 5 anos/ }),
     ).toBeInTheDocument();
   });
   it("ranking de microrregiões mantém a ordem da API e leva à microrregião", async () => {
     const router = renderizar("/uf/PB?ano=2021");
+    await abrirVerMais(/Microrregiões em barras/);
     await screen.findByRole("heading", { level: 2, name: /maior produtividade/ });
     fireEvent.click(linhasDaTabela(/maior produtividade/).getByRole("button", { name: "Abrir Sapé" }));
     await waitFor(() => expect(router.history.location.pathname).toBe("/microrregiao/25021"));
@@ -86,6 +89,7 @@ describe("Detalhe da UF", () => {
   });
   it("o gráfico de ganho e perda deixa de fora micro sem valor nos dois anos", async () => {
     renderizar("/uf/PB");
+    await abrirVerMais(/Microrregiões em barras/);
     await screen.findByRole("heading", { level: 2, name: /ganharam ou perderam/ });
     const tabela = linhasDaTabela(/ganharam ou perderam/);
     expect(tabela.getByRole("row", { name: /Sapé/ })).toBeInTheDocument();
