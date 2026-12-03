@@ -2,18 +2,18 @@
   "fontes": {
     "bcb_sgs": {
       "arquivo": "bcb_sgs.parquet",
-      "coletado_em": "2026-12-02T02:41:33Z",
+      "coletado_em": "2026-12-03T07:31:05Z",
       "erro": null,
       "licenca": "Dados abertos do Banco Central do Brasil; citar a fonte",
-      "linhas": 6759,
-      "periodo_fim": "2026-12-01",
+      "linhas": 6760,
+      "periodo_fim": "2026-12-02",
       "periodo_ini": "2000-01-03",
-      "sha256": "37d336501f60e66101b6e6d5a10f601a7ee7efa041b37eec26099679314c7a5b",
-      "sha256_bruto": "5248ae817815457676d948d4492073a34d0482b9a8471692e0569bfa1fe545e1",
-      "sha256_dados": "dc0b5d80c9e00d04c45591b74350d4f8dda85c4126c6b17f4a8f8ecf9ebb4f6c",
+      "sha256": "a613f74adf4c4852235a44ca22bd932b9266fb00ad3638e513be9095c24da6d8",
+      "sha256_bruto": "48c33acd2047a0e6a15ee2b10af2ae5aabb3d4fb6ce3eb512bfd62a857161274",
+      "sha256_dados": "0d2402c03cbd385a04943f5dae802f85053088edf9f593d2dc7384221b51ee6e",
       "status": "ok",
       "url": "https://api.bcb.gov.br/dados/serie/bcdata.sgs.1/dados",
-      "versao_fonte": "2026-12-01"
+      "versao_fonte": "2026-12-02"
     },
     "cftc": {
       "arquivo": "cftc.parquet",
@@ -62,35 +62,35 @@
     },
     "worldbank": {
       "arquivo": "worldbank.parquet",
-      "coletado_em": "2026-11-27T13:03:33Z",
+      "coletado_em": "2026-12-03T07:31:06Z",
       "erro": null,
       "licenca": "Creative Commons Attribution 4.0 (CC BY 4.0)",
-      "linhas": 1326,
-      "periodo_fim": "2026-10-01",
+      "linhas": 1329,
+      "periodo_fim": "2026-11-01",
       "periodo_ini": "1990-01-01",
-      "sha256": "9c58c3cc726fa081c4464eb41ea2ecd5562a53e5ad66ca1384cbae5a4dc25fe3",
-      "sha256_bruto": "3c8d9d8dbb48342fdbf24777c39a8ce8964cc2fd0958f72f6779e6e4ad99cde2",
-      "sha256_dados": "82632d91f646c24548687769ea0ddb1fe520330ba81e1ad5b8a039ca7b857050",
+      "sha256": "26528a0fafcb6d6f0512474a5231a9cbc858d8b738e8da5090369b148b80c390",
+      "sha256_bruto": "d7a0549513bec7dc4e3d86973f9ff723082cfd045b2c4a3283b6a4088ecc4e14",
+      "sha256_dados": "26e2ae64c7450add48da18410a87eaa8646b43ac24e35cd6c9912d5952c9ac6e",
       "status": "ok",
       "url": "https://thedocs.worldbank.org/en/doc/74e8be41ceb20fa0da750cda2f6b9e4e-0050012026/related/CMO-Historical-Data-Monthly.xlsx",
-      "versao_fonte": "November 03, 2026"
+      "versao_fonte": "December 02, 2026"
     },
     "yahoo": {
       "arquivo": "yahoo.parquet",
-      "coletado_em": "2026-12-02T02:41:34Z",
+      "coletado_em": "2026-12-03T07:31:07Z",
       "erro": null,
       "licenca": "Fonte não oficial; uso acadêmico, sem garantia; sujeito aos termos do Yahoo Finance",
-      "linhas": 2515,
-      "periodo_fim": "2026-12-01",
-      "periodo_ini": "2016-12-01",
-      "sha256": "97d7e7df73bd8d30e6dbcdc322b4d52a8d76541612ba7659bb7e81b43e1625c4",
-      "sha256_bruto": "201ebaaa101464b81a26d43503c7e45ae0ff3e5e31dd649c14cea9fac1ab55f8",
-      "sha256_dados": "03e0b56154271eac3964d40421db98b2c597a4d8ef9aebd01b5a8841c13ba55b",
+      "linhas": 2514,
+      "periodo_fim": "2026-12-02",
+      "periodo_ini": "2016-12-05",
+      "sha256": "400f6d972c82eaae57f96fea9f5fcec17f0e3457fb1931be0120abb7a76312e2",
+      "sha256_bruto": "c5c7ae4ac5996614ce2a7df5e16d7bb2b41296dde47761d62997a170fb24aea8",
+      "sha256_dados": "499e072aa8aadd5afa1afef8b8992b8c26baf06148d0165ec1c33dd95dc9446b",
       "status": "ok",
       "url": "https://query1.finance.yahoo.com/v8/finance/chart/SB=F?range=10y&interval=1d",
-      "versao_fonte": "2026-12-01"
+      "versao_fonte": "2026-12-03"
     }
   },
-  "gerado_em": "2026-12-02T02:41:41Z",
+  "gerado_em": "2026-12-03T07:31:15Z",
   "versao_manifesto": 1
 }
