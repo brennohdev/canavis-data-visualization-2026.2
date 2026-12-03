@@ -54,10 +54,11 @@ regras:
       "valor fora do padrão histórico"'
   R07:
     funcao: Destacar
-    condicao: As tendências de 5 e 10 anos apontam sentidos diferentes e os dois intervalos de confiança de 95% excluem zero
-    modelo: 'Até {ano}, o ritmo de variação depende da janela: {inclinações e intervalos}.'
-    caso_limite: Com menos de 8 pontos ou intervalo contendo zero, omite. Se o sentido muda ao retirar o
-      último ano, informa que a leitura depende dele.
+    condicao: As tendências de 5 e 10 anos apontam sentidos diferentes e as duas margens de incerteza excluem zero
+    modelo: 'Até {ano}, o ritmo de variação depende da janela: {inclinações e margens de incerteza}.'
+    caso_limite: Com menos de 8 pontos ou margem de incerteza contendo zero, omite. Se o sentido muda ao retirar o
+      último ano, informa que a leitura depende dele. Se a leitura que dá menos peso a anos atípicos
+      (mediana das inclinações entre pares de anos) não confirma o sentido, avisa.
   R08:
     funcao: Destacar
     condicao: Meta ativa acima da produtividade observada

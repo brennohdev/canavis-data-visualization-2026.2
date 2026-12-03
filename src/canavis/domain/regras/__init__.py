@@ -12,6 +12,7 @@ class Tendencia:
     inferior: float | None
     superior: float | None
     classe_sem_ultimo: str | None = None
+    robusta_concorda: bool | None = None
 
     @property
     def direcao(self) -> str | None:
@@ -236,13 +237,23 @@ def comparacoes(c: Contexto, l: Limiares) -> list[Insight]:
         notas = []
         if any(t.classe_sem_ultimo and t.classe_sem_ultimo != t.classe for t in (t5, t10)):
             notas.append(f"A leitura muda sem o dado de {c.ano}.")
+        divergentes = [
+            f"{janela} anos"
+            for janela, t in ((5, t5), (10, t10))
+            if t.robusta_concorda is False
+        ]
+        if divergentes:
+            notas.append(
+                f"Dando menos peso a anos atípicos, o sentido não se confirma nos últimos "
+                f"{' e '.join(divergentes)}."
+            )
         if not c.quebra_confirmada:
             notas.append("Os testes não confirmam uma mudança de patamar na série.")
         texto = (
             f"Até {c.ano}, o ritmo de variação depende da janela: {numero(t5.inclinacao)} t/ha por ano "
-            f"nos últimos 5 anos (intervalo de confiança de 95%: de {numero(t5.inferior)} a "
+            f"nos últimos 5 anos (margem de incerteza: de {numero(t5.inferior)} a "
             f"{numero(t5.superior)}) e {numero(t10.inclinacao)} t/ha por ano nos últimos 10 anos "
-            f"(intervalo de confiança de 95%: de {numero(t10.inferior)} a {numero(t10.superior)})."
+            f"(margem de incerteza: de {numero(t10.inferior)} a {numero(t10.superior)})."
         )
         itens.append(_destaque("R07", texto, {"ano": c.ano}, *notas))
     if len(c.micros) >= l.microrregioes_min:
@@ -276,7 +287,7 @@ def avaliar(c: Contexto, l: Limiares) -> tuple[Insight, ...]:
                 )
             )
         else:
-            situacao = " (previsão)" if c.previsao else ""
+            situacao = " (estimativa da Conab)" if c.previsao else ""
             texto = (
                 f"Na safra {c.safra}{situacao}, o açúcar representa {numero(c.share)}% "
                 f"do ATR de {c.territorio}; mediana das UFs: {numero(mediana)}%."

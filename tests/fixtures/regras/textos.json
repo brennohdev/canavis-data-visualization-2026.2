@@ -25,7 +25,7 @@
     {
       "regra_id": "R03",
       "funcao": "descrever",
-      "texto": "Último período por fonte: IBGE PAM: 2023; CONAB: 2026/27 (previsão).",
+      "texto": "Último período por fonte: IBGE PAM: 2023; CONAB: 2026/27 (estimativa).",
       "severidade": "atencao",
       "evidencias": {
         "defasagem_anos": 3
@@ -72,7 +72,7 @@
     {
       "regra_id": "R07",
       "funcao": "destacar",
-      "texto": "Até 2023, o ritmo de variação depende da janela: 1,00 t/ha por ano nos últimos 5 anos (intervalo de confiança de 95%: de 0,10 a 1,90) e -1,00 t/ha por ano nos últimos 10 anos (intervalo de confiança de 95%: de -1,90 a -0,10).",
+      "texto": "Até 2023, o ritmo de variação depende da janela: 1,00 t/ha por ano nos últimos 5 anos (margem de incerteza: de 0,10 a 1,90) e -1,00 t/ha por ano nos últimos 10 anos (margem de incerteza: de -1,90 a -0,10).",
       "severidade": "atencao",
       "evidencias": {
         "ano": 2023
@@ -225,7 +225,7 @@
     {
       "regra_id": "R03",
       "funcao": "descrever",
-      "texto": "Último período por fonte: IBGE PAM: 2023; CONAB: 2026/27 (previsão). Dados indisponíveis: ICE/PTAX.",
+      "texto": "Último período por fonte: IBGE PAM: 2023; CONAB: 2026/27 (estimativa). Dados indisponíveis: ICE/PTAX.",
       "severidade": "atencao",
       "evidencias": {
         "defasagem_anos": 3
