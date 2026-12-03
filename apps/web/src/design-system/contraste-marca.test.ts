@@ -77,3 +77,42 @@ describe("contraste dos tokens de marca (WCAG 2.1 AA)", () => {
     expect(razao("superficie", "rampa-6")).toBeGreaterThanOrEqual(4.5);
   });
 });
+
+const rampa = [1, 2, 3, 4, 5, 6].map((n) => `rampa-${n}`);
+describe("rampa sequencial do mapa", () => {
+  it("a luminância cai a cada classe, então a ordem se lê sem a cor", () => {
+    const valores = rampa.map((nome) => luminancia(cor(nome)));
+    for (let i = 1; i < valores.length; i += 1) {
+      expect(valores[i]).toBeLessThan(valores[i - 1] as number);
+    }
+  });
+  it.each(rampa.slice(1).map((nome, i) => [rampa[i] as string, nome]))(
+    "%s e %s se distinguem por pelo menos 1,3:1",
+    (anterior, seguinte) => {
+      expect(razao(anterior, seguinte)).toBeGreaterThanOrEqual(1.3);
+    },
+  );
+  it("não usa o par verde e vermelho: o matiz é um só, verde", () => {
+    for (const nome of rampa) {
+      const [r, g, b] = [1, 3, 5].map((i) => parseInt(cor(nome).slice(i, i + 2), 16));
+      expect(g).toBeGreaterThan(r as number);
+      expect(g).toBeGreaterThanOrEqual(b as number);
+    }
+  });
+  it("o contorno das áreas claras e o ausente hachurado ficam acima de 3:1 sobre o fundo branco", () => {
+    expect(razao("contorno-area", "superficie")).toBeGreaterThanOrEqual(3);
+    expect(razao("ausente", "superficie")).toBeGreaterThanOrEqual(3);
+  });
+  it("sem produção em cinza claro se distingue da classe 1, do ausente e tem contorno acima de 3:1", () => {
+    expect(razao("sem-producao", "rampa-1")).toBeGreaterThanOrEqual(1.1);
+    expect(razao("sem-producao", "ausente")).toBeGreaterThanOrEqual(3);
+    expect(razao("contorno-area", "sem-producao")).toBeGreaterThanOrEqual(3);
+    const [r, g, b] = [1, 3, 5].map((i) => parseInt(cor("sem-producao").slice(i, i + 2), 16));
+    expect(Math.max(r as number, g as number, b as number) - Math.min(r as number, g as number, b as number)).toBeLessThanOrEqual(8);
+  });
+  it("a divisa branca entre áreas escuras separa as classes 4 a 6", () => {
+    for (const nome of rampa.slice(3)) {
+      expect(razao("superficie", nome)).toBeGreaterThanOrEqual(3);
+    }
+  });
+});
