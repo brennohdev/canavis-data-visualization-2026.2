@@ -29,7 +29,9 @@ Abra <http://localhost:5173/uf/PB?ano=2021>.
 
 ## Variáveis de ambiente
 
-Copie `.env.example` para `.env` (ignorado pelo git) se quiser alterar algo.
+Nenhuma variável é obrigatória. Se quiser alterar algo, copie `.env.example` para `.env` (ignorado pelo
+git; o Docker Compose lê o arquivo sozinho) e tire o `#` só da linha que quiser mudar. Dentro do
+contêiner os caminhos já estão certos, então não mude as variáveis de pasta ao usar o Docker.
 
 | Variável | Padrão | Uso |
 |---|---|---|
@@ -40,6 +42,7 @@ Copie `.env.example` para `.env` (ignorado pelo git) se quiser alterar algo.
 | `CANAVIS_INTL_LIVE` | `0` | `1` liga o modo ao vivo de `/mercado/cambio` e `/mercado/acucar` |
 | `CANAVIS_SOURCES_FILE` | `config/sources.yaml` | Configuração das fontes lida pelo modo ao vivo |
 | `CANAVIS_CATALOG_FILE` | `config/indicadores.yaml` (`/app/config/indicadores.yaml` na imagem) | Catálogo de indicadores lido por `/metodologia` e `/indicadores/panorama` |
+| `CANAVIS_REGRAS_FILE` | `config/regras.yaml` (`/app/config/regras.yaml` na imagem) | Regras que escrevem os casos prioritários e as sugestões |
 | `CANAVIS_QUERY_TIMEOUT_S` | `5.0` | Tempo máximo de cada consulta ao DuckDB; acima disso a API responde 503 |
 
 A porta é fixa em 7860, no comando do uvicorn no `Dockerfile`; a API não lê variável de porta.
@@ -68,9 +71,13 @@ make build   # build do web
 O `ruff check` usa regras mínimas (erros e pyflakes) e ignora `notebooks/`, para não reescrever
 o código legado do pipeline. O `ruff format --check` vale só para `apps/`.
 
-## Teste e2e do link copiado
+## Testes e2e (link copiado, acessibilidade e teclado)
 O Playwright abre o app no Chromium e confere que o link copiado reabre a mesma visão em um contexto
-limpo e que o botão Voltar restaura os filtros.
+limpo e que o botão Voltar restaura os filtros. Os arquivos `acessibilidade.e2e.ts` (axe-core em todas
+as telas, com todo "Ver mais" aberto, e nos estados vazio, de erro e de UF inexistente; falha com
+violação crítica ou séria, inclusive de contraste) e `teclado.e2e.ts` (atalho para o conteúdo, contorno
+de foco visível em tudo que recebe Tab, tabela equivalente em toda figura, movimento reduzido) cobrem
+a acessibilidade. Rode `pnpm build` antes: o servidor do teste serve `apps/web/dist`.
 ```bash
 cd apps/web
 pnpm install --frozen-lockfile
