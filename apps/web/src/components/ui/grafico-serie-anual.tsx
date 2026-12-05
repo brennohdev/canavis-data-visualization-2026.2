@@ -1,6 +1,8 @@
 import * as Plot from "@observablehq/plot";
 import { useMemo } from "react";
 import { Grafico, HACHURA_AUSENTE } from "@/components/ui/grafico";
+import { LegendaGrafico } from "@/components/ui/legenda-grafico";
+import type { FaixaOscilacao } from "@/lib/faixa";
 import { TabelaEquivalente } from "@/components/ui/tabela-equivalente";
 export interface PontoAno {
   ano: number;
@@ -36,10 +38,12 @@ export interface GraficoSerieAnualProps {
   fonteTexto?: string;
   nota?: string;
   baseZero?: boolean;
+  faixa?: FaixaOscilacao;
 }
 const NUMERO = new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 1 });
 const SEM_INFORMACAO = "sem informação";
 const ROTULO_ALTURA = 16;
+const ALTURA_GRAFICO = 380;
 function espalharRotulos(posicoes: readonly number[], minimo: number): number[] {
   const ordem = posicoes.map((posicao, indice) => ({ posicao, indice })).sort((a, b) => a.posicao - b.posicao);
   const ajustadas = new Array<number>(posicoes.length).fill(0);
@@ -67,10 +71,16 @@ export function GraficoSerieAnual({
   fonteTexto,
   nota,
   baseZero = false,
+  faixa,
 }: GraficoSerieAnualProps) {
   const opcoes = useMemo<Plot.PlotOptions>(() => {
     const todos = [
       ...[...pontos, ...(referencia?.pontos ?? [])].flatMap((p) => (p.valor === null ? [] : [p.valor])),
+      ...(faixa === undefined
+        ? []
+        : faixa.nivel.flatMap((p) =>
+            p.valor === null ? [] : [p.valor - faixa.amplitude, p.valor + faixa.amplitude],
+          )),
       ...metas.map((meta) => meta.valor),
     ];
     const minimo = Math.min(...todos, Number.POSITIVE_INFINITY);
@@ -86,8 +96,24 @@ export function GraficoSerieAnual({
     const fimDaSerie = comValor[comValor.length - 1];
     const fimDaReferencia = referencia?.pontos.filter((p) => p.valor !== null).slice(-1)[0];
     const fasesComMedia = fases.filter((fase) => fase.media !== null);
+    const faixaDesenhada =
+      faixa === undefined
+        ? []
+        : faixa.nivel.flatMap((p) =>
+            p.valor === null
+              ? []
+              : [{ ano: p.ano, de: p.valor - faixa.amplitude, ate: p.valor + faixa.amplitude }],
+          );
     const marcas: Plot.Markish[] = [
       Plot.gridY({ stroke: "var(--color-borda-suave)", strokeOpacity: 1, ticks: 5 }),
+      Plot.areaY(faixaDesenhada, {
+        x: "ano",
+        y1: "de",
+        y2: "ate",
+        curve: "linear",
+        fill: "var(--color-marca)",
+        fillOpacity: 0.2,
+      }),
       Plot.rect(ausentes, {
         x1: (p: PontoAno) => p.ano - 0.5,
         x2: (p: PontoAno) => p.ano + 0.5,
@@ -161,7 +187,7 @@ export function GraficoSerieAnual({
       }
     }
     if (metas.length > 0) {
-      const altura = 320 - 16 - 30;
+      const altura = ALTURA_GRAFICO - 16 - 30;
       const escala = (topo - base) / altura;
       const posicoes = espalharRotulos(
         metas.map((meta) => (topo - meta.valor) / escala),
@@ -256,11 +282,11 @@ export function GraficoSerieAnual({
     for (let ano = primeiro; ano <= ultimo; ano += 5) ticks.push(ano);
     return {
       width: 620,
-      height: 320,
+      height: ALTURA_GRAFICO,
       marginTop: 16,
       marginBottom: 30,
       marginLeft: 48,
-      marginRight: metas.length > 0 ? 190 : referencia === undefined && destaque !== undefined ? 24 : 84,
+      marginRight: metas.length > 0 ? 240 : referencia === undefined && destaque !== undefined ? 24 : 84,
       style: { fontFamily: "var(--font-sans)", fontSize: "13px", background: "transparent" },
       x: {
         domain: [primeiro - 0.5, ultimo + 0.5],
@@ -279,22 +305,38 @@ export function GraficoSerieAnual({
       },
       marks: marcas,
     };
-  }, [pontos, fases, marco, destaque, referencia, metas, rotuloSerie, formatarValor, baseZero]);
+  }, [pontos, fases, marco, destaque, referencia, metas, rotuloSerie, formatarValor, baseZero, faixa]);
   const celula = (p: PontoAno | undefined) => {
     if (p === undefined || p.valor === null) return SEM_INFORMACAO;
     return p.situacao === "sem_producao" ? `${formatarValor(p.valor)} (sem produção)` : formatarValor(p.valor);
   };
-  const colunas = ["Ano", rotuloSerie, ...(referencia === undefined ? [] : [referencia.rotulo])];
+  const colunas = [
+    "Ano",
+    rotuloSerie,
+    ...(referencia === undefined ? [] : [referencia.rotulo]),
+    ...(faixa === undefined ? [] : ["Nível suavizado (média de 3 anos)", "Faixa de oscilação típica"]),
+  ];
+  const celulasDaFaixa = (ano: number): string[] => {
+    if (faixa === undefined) return [];
+    const nivel = faixa.nivel.find((p) => p.ano === ano)?.valor ?? null;
+    if (nivel === null) return [SEM_INFORMACAO, SEM_INFORMACAO];
+    return [
+      formatarValor(nivel),
+      `${formatarValor(nivel - faixa.amplitude)} a ${formatarValor(nivel + faixa.amplitude)}`,
+    ];
+  };
   const linhas = [
     ...pontos.map((p) => [
       String(p.ano),
       celula(p),
       ...(referencia === undefined ? [] : [celula(referencia.pontos.find((r) => r.ano === p.ano))]),
+      ...celulasDaFaixa(p.ano),
     ]),
     ...metas.map((meta) => [
       `Meta: ${meta.rotulo}`,
       formatarValor(meta.valor),
       ...(referencia === undefined ? [] : [SEM_INFORMACAO]),
+      ...(faixa === undefined ? [] : [SEM_INFORMACAO, SEM_INFORMACAO]),
     ]),
   ];
   return (
@@ -306,6 +348,21 @@ export function GraficoSerieAnual({
       opcoes={opcoes}
       fonteTexto={fonteTexto}
       nota={nota}
+      legenda={
+        faixa === undefined ? undefined : (
+          <LegendaGrafico
+            titulo="Como ler a linha e a faixa"
+            itens={[
+              { id: "ano", tom: "serieAnual", rotulo: "Produtividade de cada ano" },
+              {
+                id: "faixa",
+                tom: "faixa",
+                rotulo: `Faixa de oscilação típica (nível suavizado, média de 3 anos, mais ou menos ${formatarValor(faixa.amplitude)})`,
+              },
+            ]}
+          />
+        )
+      }
       tabela={<TabelaEquivalente legenda={`${titulo} (${unidade})`} colunas={colunas} linhas={linhas} />}
     />
   );

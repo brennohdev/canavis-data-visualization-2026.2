@@ -14,6 +14,8 @@ const amostra = cva("inline-block shrink-0 rounded-sm border border-contorno-are
       ganhou: "bg-marca",
       perdeu: "bg-abaixo",
       manteve: "bg-neutro-dado",
+      serieAnual: "bg-marca",
+      faixa: "bg-marca/20",
     },
     forma: {
       quadro: "size-4",
