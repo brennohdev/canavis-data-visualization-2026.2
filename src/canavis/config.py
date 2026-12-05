@@ -74,3 +74,66 @@ def source_config(key: str) -> dict:
     if key not in sources:
         raise KeyError(f"Fonte '{key}' não encontrada em sources.yaml")
     return sources[key]
+
+
+_CHAVES_INDICADOR = (
+    "id", "nome", "definicao", "formula", "unidade", "sentido", "periodicidade", "calculo",
+    "fonte", "niveis", "tratamento_ausencia", "limitacoes",
+)
+_SENTIDOS = {"maior_melhor", "menor_melhor", "neutro"}
+_CALCULOS = {"motor", "tela", "fonte"}
+_CHAVES_PARAMETRO = ("valor", "unidade", "status", "origem")
+
+
+_SECOES_OPCIONAIS = {
+    "grupos_de_fontes": ("id", "titulo", "fontes"),
+    "fontes": ("fonte_id", "licenca", "termos_url", "confirmada"),
+    "fontes_fora_do_app": ("fonte_id", "nome", "url", "licenca", "termos_url", "confirmada"),
+    "limitacoes_gerais": ("id", "titulo", "texto", "referencias"),
+}
+
+
+def _validar_secoes_opcionais(bruto: dict) -> None:
+    for secao, chaves in _SECOES_OPCIONAIS.items():
+        for item in bruto.get(secao, []):
+            faltantes = [c for c in chaves if c not in item]
+            if faltantes:
+                raise ValueError(f"Item de '{secao}' sem as chaves {faltantes}")
+
+
+def _validar_indicadores(bruto: dict) -> dict:
+    for chave in ("versao", "parametros", "indicadores"):
+        if chave not in bruto:
+            raise ValueError(f"Chave '{chave}' ausente em indicadores.yaml")
+    for nome, parametro in bruto["parametros"].items():
+        faltantes = [c for c in _CHAVES_PARAMETRO if c not in parametro]
+        if faltantes:
+            raise ValueError(f"Parâmetro '{nome}' sem as chaves {faltantes}")
+    ids = set()
+    for indicador in bruto["indicadores"]:
+        rotulo = indicador.get("id", "?")
+        faltantes = [c for c in _CHAVES_INDICADOR if c not in indicador]
+        if faltantes:
+            raise ValueError(f"Indicador '{rotulo}' sem as chaves {faltantes}")
+        if indicador["sentido"] not in _SENTIDOS:
+            raise ValueError(f"Indicador '{rotulo}' com sentido inválido: {indicador['sentido']!r}")
+        if indicador["calculo"] not in _CALCULOS:
+            raise ValueError(f"Indicador '{rotulo}' com cálculo inválido: {indicador['calculo']!r}")
+        if (indicador["calculo"] == "motor") != ("funcao" in indicador):
+            raise ValueError(f"Indicador '{rotulo}': só o cálculo «motor» declara a função")
+        if not indicador["limitacoes"]:
+            raise ValueError(f"Indicador '{rotulo}' sem limitações")
+        if rotulo in ids:
+            raise ValueError(f"Indicador '{rotulo}' duplicado")
+        ids.add(rotulo)
+    _validar_secoes_opcionais(bruto)
+    return bruto
+
+
+def carregar_indicadores_de(path: Path) -> dict:
+    return _validar_indicadores(_read_yaml(path))
+
+
+@lru_cache
+def load_indicadores() -> dict:
+    return carregar_indicadores_de(_CONFIG_DIR / "indicadores.yaml")

@@ -13,6 +13,8 @@ wheels/
 # Dados do pipeline: versionamos os parquet (compactos), ignoramos CSV volumoso
 data/**/*.csv
 !data/samples/*.csv
+# Brutos da ingestão internacional (reprocessáveis, não versionados)
+data/raw/intl/
 
 # Artefatos de compilação LaTeX
 *.aux
@@ -27,3 +29,12 @@ data/**/*.csv
 
 # Artefatos de workflow de agentes (review.json, pr.json, etc.)
 .agents/
+
+# Node e artefatos do web
+node_modules/
+apps/web/dist/
+apps/web/test-results/
+apps/web/playwright-report/
+
+# Configuração local (nunca versionar)
+.env

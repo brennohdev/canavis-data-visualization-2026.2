@@ -8,6 +8,12 @@ from canavis import storage
 from canavis.config import load_settings
 from canavis.domain import indicators, texto, tiers
 from canavis.logging import get_logger
+from canavis.pipeline.construcao import (
+    Relogio,
+    agora_utc,
+    ler_coletas,
+    registrar_construcao,
+)
 from canavis.pipeline.industrial import construir_industria, construir_vendas
 from canavis.pipeline.temporal import enriquecer_serie
 
@@ -23,12 +29,12 @@ _REFERENCIA = Path(__file__).resolve().parents[3] / "data/reference/municipios_p
 # Colunas de análise histórica que só fazem sentido em micro/UF (ver temporal.py).
 # O município não recebe série temporal, então sua versão por nível as descarta.
 _COLUNAS_TEMPORAIS = [
-    "tendencia_t_ha", "oscilacao_t_ha", "f_chow", "p_chow",
+    "nivel_suavizado_t_ha", "oscilacao_t_ha", "f_chow", "p_chow",
     "status_chow", "ponto_candidato_quebra", "quebra_confirmada",
 ]
 
 
-def build_all() -> dict[str, Path]:
+def build_all(relogio: Relogio = agora_utc) -> dict[str, Path]:
     """Materializa a estrela anual da PAM na camada gold."""
     settings = load_settings()
     tabelas = construir_estrela(
@@ -64,6 +70,13 @@ def build_all() -> dict[str, Path]:
         destino = storage.write(frame, settings.paths.processed, nome)
         _log.info("gold | %s | %d linhas | %s", nome, len(frame), destino.name)
         escritos[nome] = destino
+    registrar_construcao(
+        settings.paths.processed,
+        escritos,
+        {nome: len(frame) for nome, frame in tabelas.items()},
+        ler_coletas(settings.paths.raw),
+        relogio,
+    )
     return escritos
 
 

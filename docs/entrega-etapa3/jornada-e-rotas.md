@@ -37,7 +37,7 @@ Rotas com parâmetro de caminho: `/uf/:sigla`, `/microrregiao/:cod`, `/municipio
 | `/microrregiao/:cod` | Série e referência da microrregião, municípios | `ano`, `janela` | Clique em microrregião em `/uf/PB` |
 | `/municipios` | Base de cana dos municípios da PB: área, participação e quantidade (só PB) | `ano`, `micro`, `area_min`, `ordem` (`area`\|`participacao`\|`nome`; padrão `area`), `pagina` | Botão em `/uf/PB`; clique na microrregião |
 | `/municipio/:cod` | Retrato e série curta do município, com zero real e suprimido distintos | `ano` | Clique na linha de `/municipios` |
-| `/cenarios` | Parâmetros de hipótese e comparação base x alternativos | `uf`, `ano`, `meta`, `cambio`, `ice`, `janela`, `ref`, `base` | Menu; botão "simular" em `/uf/:sigla` |
+| `/cenarios` | Parâmetros de hipótese e comparação base x alternativos | `uf`, `ano`, `meta`, `cambio`, `ice`, `janela`, `ref` | Menu; botão "simular" em `/uf/:sigla` |
 | `/mercado` | Câmbio, ICE, balanço por país, COT, status das fontes | `periodo` (`3m`\|`12m`\|`5a`), `paises` (lista) | Menu; link no texto de cenário |
 | `/prioridades` | 3 casos prioritários com ação sugerida | `ano`, `uf`, `n` | Menu; abertura recomendada |
 | `/metodologia` | Fontes, definições, limitações, licenças, atualização | `ind` (âncora `#indicador`) | Rodapé de todas as telas e botão "?" na leitura |
@@ -62,6 +62,7 @@ A coluna "Panorama → UF → micro → município" descreve a navegação por d
 | `ind` | Persiste | Reinicia (cenário tem indicador próprio) | Reinicia | Âncora | Evita indicador "preso" |
 | `meta`, `cambio`, `ice` | Persistem na URL em `/uf` e `/cenarios`; reiniciam em `/` | Origem | `cambio` e `ice` persistem | Reinicia | Hipótese não pode vazar para a leitura do realizado sem rótulo |
 | `micro`, `area_min`, `ordem`, `pagina` | Reiniciam ao trocar de nível ou de ano (paginação volta à 1) | Reinicia | Reinicia | Reinicia | Filtros locais valem só para a lista |
+| `periodo` | Reinicia | Reinicia | Origem (só vale em `/mercado`) | Reinicia | Janela de tempo das séries de mercado; não tem sentido nas telas de PAM |
 | Seleção de entidade (`:sigla`, `:cod`) | Muda por clique | Entra como `uf` | Reinicia | Reinicia | O caminho é parte do estado |
 
 Toda tela com parâmetro de cenário ativo mostra o selo "Cenário: meta 65 t/ha" e o botão
@@ -117,16 +118,19 @@ leitura com **Descrever**, **Destacar** e **Sugerir**, antes do gráfico; (3) ev
 ```
 
 ### `/cenarios`
-
 ```
-│ UF [PB▾]  Ano  Referência  Janela                                    │
-│ P1 Meta (t/ha) [──●────] 65     P2 Câmbio [ ] ICE [ ]   Base [▾]     │
-│ Selo: "Cenário ativo"                      [voltar ao realizado]     │
-│ [ Painel de leitura (muda com os parâmetros) ]                       │
-│ Base x alternativos: barras lado a lado │ Tabela 3.2                 │
-│ Aviso fixo: hipóteses de leitura, não previsões                      │
+│ Ano  Referência  Janela  Meta (t/ha)  Câmbio  ICE      [Limpar] [Copiar link] │
+│ Selo: "Cenário: meta 70 t/ha, ..."                    [voltar ao realizado]  │
+│ H1: Paraíba em 2023: faltaram 5,3 t/ha para a meta de 70 t/ha                │
+│ [KPI produtividade] [KPI distância] [KPI anos atingidos] [KPI açúcar em R$]  │
+│ [ Painel de leitura aria-live (muda com os parâmetros) · Por que vejo isto? ] │
+│ COMPARAÇÃO: METAS   [Base] [Alt. 1] [Alt. 2] [Seu cenário]                   │
+│ COMPARAÇÃO: AÇÚCAR EM REAIS (não é previsão)   [Base] [Alt. 1] [Alt. 2] [Seu] │
+│ EVIDÊNCIA   série com linhas de meta │ barras de R$/t por cenário            │
+│ DETALHE     links para /mercado, /prioridades e a UF                         │
 ```
-
+`uf` só entra pela URL (vem de `/uf/:sigla`). A referência "participação" não define meta e cai em
+grupo, com aviso. O botão "Simular cenários" em `/uf/:sigla` leva para cá.
 ### `/prioridades`
 
 ```
@@ -192,9 +196,9 @@ Reproduzível com `python scripts/analise_tendencia_base_municipal.py`.
 
 ### 7.1 Passo 3: o que a tendência sustenta
 
-A coluna `tendencia_t_ha` da gold é uma média móvel centrada de 3 anos. Ela é um nível suavizado,
+A coluna `nivel_suavizado_t_ha` da gold é uma média móvel centrada de 3 anos. Ela é um nível suavizado,
 não uma taxa, e fica vazia em 2003 e 2023. A inclinação em t/ha/ano (função `tendencia_anual`)
-não está na gold e não traz erro-padrão. Para a PB:
+não está na gold e não traz erro-padrão. A coluna se chamava `tendencia_t_ha` e foi renomeada para `nivel_suavizado_t_ha` na Task 5, para não sugerir uma taxa. A inclinação com IC 95% agora é calculada em `canavis.domain.tendencia`. Para a PB:
 
 | Janela | Mínimos quadrados (t/ha/ano) | IC 95% | Theil-Sen | Sem 2023 (mín. quadrados) |
 |---|---|---|---|---|
@@ -252,3 +256,74 @@ Decisão para o app:
 5. O ranking é recusado (R12) quando restam menos de 5 municípios com produção.
 6. A narrativa e o relatório não prometem análise de fornecedores.
 
+
+## 8. Implementação da Task 8
+
+### 8.1 Escopo por rota
+| Rota | Parâmetros no escopo | Controles visíveis | Retidos na URL, sem controle |
+|---|---|---|---|
+| `/` | ano ref tier ind janela | ano ref tier ind janela | nenhum |
+| `/uf/:sigla` | ano ref tier ind janela meta cambio ice | ano ref janela meta | tier ind cambio ice |
+| `/microrregiao/:cod` | ano janela ref tier ind | ano janela | ref tier ind |
+| `/municipio/:cod` | ano janela ref tier ind | ano | janela ref tier ind |
+| `/municipios` | ano janela micro area_min ordem pagina ref tier ind | ano area_min ordem | janela micro pagina ref tier ind |
+| `/cenarios` | uf ano ref tier janela meta cambio ice | ano ref janela meta cambio ice | uf tier |
+| `/prioridades` | uf ano | ano | uf |
+| `/mercado` | periodo cambio ice | periodo cambio ice | nenhum |
+| `/metodologia` | nenhum | nenhum | nenhum (`ind` vira âncora do indicador: produtividade, participação e mix levam a `#produtividade_ponderada`, `#participacao_regional` e `#share_atr_acucar`) |
+
+### 8.2 O que cada controle faz hoje
+| Controle | Efeito nesta entrega | Fica para a #33 |
+|---|---|---|
+| `ano` | Consulta a API e muda KPIs e leitura | |
+| `ref` | Escolhe a medida do gráfico de barras, o título e os textos do painel (`desvio_vs_selecao`, `desvio_vs_grupo`, `participacao_regional`) | |
+| `meta` | Selo "Cenário: meta N t/ha" e KPI de diferença para a meta na UF | Cenários completos |
+| `area_min`, `ordem`, `pagina` | Filtram, ordenam e paginam a lista de `/municipios` no cliente | |
+| `tier`, `ind`, `janela` | Task 9: `tier` filtra as UFs do gráfico e da tabela de pares do `/` (a Paraíba permanece); `ind` escolhe a coluna da tabela de pares (`mix` aponta para a UF); `janela` escolhe a inclinação em `/uf` e `/microrregiao` e o ano-base do ganho/perda por microrregião | |
+| `micro` | Task 9: filtra `/municipios` (API devolve `microrregiao` por item) | |
+| `cambio`, `ice`, `uf` | Só na URL (`uf` sem controle visual) | Telas de mercado e prioridades |
+
+### 8.3 Padrão de ano e interpretações
+- O padrão de `ano` é o último ano da PAM (`ANO_PADRAO = ANO_MAX`, hoje 2023). Antes era 2021. Um
+  teste pytest confere que o valor acompanha `ANO_MAX`.
+- Valores padrão são omitidos da URL e do link copiado.
+- Parâmetro inválido nunca gera erro: a tela usa o padrão e mostra o aviso "Ajustamos o parâmetro
+  X para o padrão (Y)". O aviso some na primeira interação.
+- `ref`, `tier` e `ind` ficam retidos nas rotas abaixo da UF (somem da tela, voltam ao retornar).
+- `meta` só persiste entre `/uf` e `/cenarios`; `cambio` e `ice` entre `/uf`, `/cenarios` e `/mercado`.
+- `micro`, `area_min`, `ordem` e `pagina` reiniciam em qualquer troca de rota; `micro` e `pagina`
+  também ao trocar `ano`. Trocar `area_min` ou `ordem` e "Limpar" zeram `pagina`.
+- Participação da API já vem em % e é exibida com 2 casas.
+
+### 8.4 Suposições de faixa
+Estas faixas não vêm dos dados nem das tabelas 3.1 e 4; são suposições:
+| Parâmetro | Faixa aceita |
+|---|---|
+| `meta` | 1 a 200 t/ha |
+| `cambio` | 1 a 20 R$/US$ |
+| `ice` | 1 a 100 c/lb |
+| `janela` | 5, 10 ou 21 |
+Os tiers aceitos na URL (`grande`, `media`, `pequena`) são conferidos por pytest contra `dim_territorio.parquet`.
+
+## 9. Implementação da Task 12 (`/mercado`)
+### 9.1 Parâmetro `periodo`
+| Item | Valor |
+|---|---|
+| Valores | `3m`, `12m`, `5a` |
+| Padrão | `12m` (omitido da URL e do link copiado) |
+| Inválido | cai em `12m` e a tela avisa "Ajustamos o parâmetro período" |
+| Escopo e controle visível | só `/mercado` |
+| Persistência | `/mercado` para `/mercado` persiste. Para qualquer outra rota reinicia, e de qualquer outra rota para `/mercado` também (tabela da seção 4: o período é local da tela) |
+O período vira `desde` calculado no cliente (hoje menos 3 meses, 12 meses ou 5 anos, com o dia
+ajustado ao fim do mês curto). Em `5a` a API recebe `agregacao=mensal` (média mensal, cerca de
+60 pontos por série); nos outros períodos recebe `bruta`. O balanço por país é anual e ignora o
+período, o que a tela informa.
+### 9.2 Decisões
+| Ponto | Decisão | Motivo |
+|---|---|---|
+| ICE em R$/t | R$/t = ICE (US¢/lb) × 22,0462 × PTAX | Fórmula do planejamento (P2), auditável |
+| Câmbio usado | PTAX do mesmo dia; sem cotação no dia, a última anterior. Em `5a` os dois lados são médias do mesmo mês | A média do período suavizaria o preço e esconderia a variação que o texto descreve |
+| Países e atributos | Brasil, Índia, Tailândia e China; produção e exportações, último ano comercial de cada país | Persona acompanha Índia, Tailândia e China; os dois atributos respondem "quanto produzem e quanto vendem". UE e EUA e os demais atributos existem na API e ficam fora por padrão |
+| Yahoo | Série diária do ICE; título do gráfico e selo dizem "fonte não oficial". Com o Yahoo fora do ar, a tela usa a série mensal do FMI via FRED e avisa | Mantém a tela útil sem esconder a natureza da fonte |
+| Hipótese | `ice` e `cambio` da URL alimentam o KPI "Açúcar em reais no cenário"; o que faltar vem do último dado observado | O selo de cenário já aparece na raiz |
+| Painel de leitura | Texto descritivo gerado no front, com data e fonte e sem verbo causal | Regras R11 e R15 dependem do PR #55 |

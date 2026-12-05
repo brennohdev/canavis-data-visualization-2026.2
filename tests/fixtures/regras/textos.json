@@ -1,0 +1,294 @@
+{
+  "completo": [
+    {
+      "regra_id": "R01",
+      "funcao": "descrever",
+      "texto": "Paraíba, 2023: produtividade de 60,00 t/ha (IBGE, Produção Agrícola Municipal).",
+      "severidade": "info",
+      "evidencias": {
+        "ano": 2023,
+        "territorio": "Paraíba"
+      },
+      "limitacoes": []
+    },
+    {
+      "regra_id": "R02",
+      "funcao": "descrever",
+      "texto": "Em 2023, a referência é a média ponderada da seleção, com 6 UFs com dados.",
+      "severidade": "info",
+      "evidencias": {
+        "pares": 6,
+        "ano": 2023
+      },
+      "limitacoes": []
+    },
+    {
+      "regra_id": "R03",
+      "funcao": "descrever",
+      "texto": "Último período por fonte: IBGE PAM: 2023; CONAB: 2026/27 (estimativa).",
+      "severidade": "atencao",
+      "evidencias": {
+        "defasagem_anos": 3
+      },
+      "limitacoes": []
+    },
+    {
+      "regra_id": "R04",
+      "funcao": "descrever",
+      "texto": "82 de 223 municípios produzem cana em 2023; 140 têm produção zero registrada e 1 estão sem informação (dado não divulgado pelo IBGE).",
+      "severidade": "info",
+      "evidencias": {
+        "ano": 2023,
+        "presente": 82,
+        "sem_producao": 140,
+        "suprimido": 1,
+        "sem_registro": 0
+      },
+      "limitacoes": []
+    },
+    {
+      "regra_id": "R05",
+      "funcao": "destacar",
+      "texto": "Em 2023, a produtividade ficou 12,00% abaixo da média ponderada da seleção.",
+      "severidade": "atencao",
+      "evidencias": {
+        "ano": 2023,
+        "desvio_pct": -12
+      },
+      "limitacoes": []
+    },
+    {
+      "regra_id": "R06",
+      "funcao": "destacar",
+      "texto": "Em 2023, houve queda de 14,29% frente a 2022.",
+      "severidade": "atencao",
+      "evidencias": {
+        "variacao_pct": -14.285714285714286
+      },
+      "limitacoes": [
+        "Valor fora do padrão histórico."
+      ]
+    },
+    {
+      "regra_id": "R07",
+      "funcao": "destacar",
+      "texto": "Até 2023, o ritmo de variação depende da janela: 1,00 t/ha por ano nos últimos 5 anos (margem de incerteza: de 0,10 a 1,90) e -1,00 t/ha por ano nos últimos 10 anos (margem de incerteza: de -1,90 a -0,10).",
+      "severidade": "atencao",
+      "evidencias": {
+        "ano": 2023
+      },
+      "limitacoes": [
+        "A leitura muda sem o dado de 2023.",
+        "Os testes não confirmam uma mudança de patamar na série."
+      ]
+    },
+    {
+      "regra_id": "R08",
+      "funcao": "destacar",
+      "texto": "Em 2023, faltaram 25,00 t/ha (29,41%) para a meta de 85,00 t/ha.",
+      "severidade": "atencao",
+      "evidencias": {
+        "meta_t_ha": 85
+      },
+      "limitacoes": [
+        "Meta acima de qualquer valor observado desde 2014."
+      ]
+    },
+    {
+      "regra_id": "R09",
+      "funcao": "destacar",
+      "texto": "Em 2023, a produtividade das microrregiões da Paraíba variou de 40,00 t/ha (A) a 60,00 t/ha (B, C).",
+      "severidade": "atencao",
+      "evidencias": {
+        "minimo": 40,
+        "maximo": 60
+      },
+      "limitacoes": [
+        "Empate técnico entre B e C."
+      ]
+    },
+    {
+      "regra_id": "R10",
+      "funcao": "destacar",
+      "texto": "Na safra 2023/24, o açúcar representa 27,54% do ATR de Paraíba; mediana das UFs: 40,00%.",
+      "severidade": "atencao",
+      "evidencias": {
+        "share_atr_pct": 27.54,
+        "mediana_pct": 40
+      },
+      "limitacoes": [
+        "Os fatores do CONSECANA usados na conversão para ATR são premissas ainda não confirmadas."
+      ]
+    },
+    {
+      "regra_id": "R11",
+      "funcao": "destacar",
+      "texto": "Até 22/12/2023, o açúcar em reais subiu 15,00% em cerca de 90 dias (ICE a 22,00 US¢/lb e dólar PTAX a R$ 5,00).",
+      "severidade": "atencao",
+      "evidencias": {
+        "variacao_pct": 15
+      },
+      "limitacoes": []
+    },
+    {
+      "regra_id": "R13",
+      "funcao": "sugerir",
+      "texto": "Vale revisar a priorização de área e tratos em Paraíba; confira a área colhida em 2023 (2000,00 ha) antes de decidir.",
+      "severidade": "atencao",
+      "evidencias": {
+        "ano": 2023
+      },
+      "limitacoes": []
+    },
+    {
+      "regra_id": "R14",
+      "funcao": "sugerir",
+      "texto": "Com a alta observada e a participação abaixo da mediana, vale levar à reunião com o comercial uma pergunta sobre o mix da safra 2023/24.",
+      "severidade": "info",
+      "evidencias": {
+        "safra": "2023/24"
+      },
+      "limitacoes": []
+    },
+    {
+      "regra_id": "R15",
+      "funcao": "destacar",
+      "texto": "Na safra 2023/24, o Departamento de Agricultura dos EUA (USDA) estima exportações 10,00% maiores que na safra anterior (país: Índia).",
+      "severidade": "atencao",
+      "evidencias": {
+        "pais": "Índia",
+        "variacao_pct": 10.0
+      },
+      "limitacoes": []
+    },
+    {
+      "regra_id": "R16",
+      "funcao": "destacar",
+      "texto": "A série de produtividade até 2023 aparece dividida em dois patamares a partir de 2013.",
+      "severidade": "atencao",
+      "evidencias": {
+        "ano_candidato": 2013
+      },
+      "limitacoes": [
+        "É uma divisão exploratória: os testes estatísticos não confirmam uma quebra."
+      ]
+    }
+  ],
+  "selecao_vazia": [
+    {
+      "regra_id": "R01",
+      "funcao": "descrever",
+      "texto": "Não há produtividade registrada para este recorte. Tente escolher outro ano ou ampliar a janela.",
+      "severidade": "info",
+      "evidencias": {
+        "ano": 2023,
+        "territorio": "Paraíba"
+      },
+      "limitacoes": []
+    },
+    {
+      "regra_id": "R12",
+      "funcao": "sugerir",
+      "texto": "Dados insuficientes para recomendar nesta combinação: produtividade ausente.",
+      "severidade": "recusa",
+      "evidencias": {
+        "ano": 2023
+      },
+      "limitacoes": []
+    }
+  ],
+  "lacunas": [
+    {
+      "regra_id": "R01",
+      "funcao": "descrever",
+      "texto": "Paraíba, 2023: produtividade de 60,00 t/ha (IBGE, Produção Agrícola Municipal).",
+      "severidade": "info",
+      "evidencias": {
+        "ano": 2023,
+        "territorio": "Paraíba"
+      },
+      "limitacoes": []
+    },
+    {
+      "regra_id": "R02",
+      "funcao": "descrever",
+      "texto": "Em 2023, a referência é a média ponderada da seleção, com 4 UFs com dados.",
+      "severidade": "info",
+      "evidencias": {
+        "pares": 4,
+        "ano": 2023
+      },
+      "limitacoes": [
+        "Grupo com poucas UFs; leitura frágil."
+      ]
+    },
+    {
+      "regra_id": "R03",
+      "funcao": "descrever",
+      "texto": "Último período por fonte: IBGE PAM: 2023; CONAB: 2026/27 (estimativa). Dados indisponíveis: ICE/PTAX.",
+      "severidade": "atencao",
+      "evidencias": {
+        "defasagem_anos": 3
+      },
+      "limitacoes": []
+    },
+    {
+      "regra_id": "R04",
+      "funcao": "descrever",
+      "texto": "4 de 100 municípios produzem cana em 2023; 1 têm produção zero registrada e 1 estão sem informação (dado não divulgado pelo IBGE). Outros 94 não têm registro.",
+      "severidade": "info",
+      "evidencias": {
+        "ano": 2023,
+        "presente": 4,
+        "sem_producao": 1,
+        "suprimido": 1,
+        "sem_registro": 94
+      },
+      "limitacoes": []
+    },
+    {
+      "regra_id": "R05",
+      "funcao": "descrever",
+      "texto": "Em 2023, a produtividade ficou 12,00% abaixo da média ponderada da seleção.",
+      "severidade": "info",
+      "evidencias": {
+        "ano": 2023,
+        "desvio_pct": -12
+      },
+      "limitacoes": []
+    },
+    {
+      "regra_id": "R09",
+      "funcao": "destacar",
+      "texto": "Em 2023, a produtividade das microrregiões da Paraíba variou de 40,00 t/ha (A) a 60,00 t/ha (B, C).",
+      "severidade": "atencao",
+      "evidencias": {
+        "minimo": 40,
+        "maximo": 60
+      },
+      "limitacoes": [
+        "Empate técnico entre B e C."
+      ]
+    },
+    {
+      "regra_id": "R10",
+      "funcao": "descrever",
+      "texto": "Sem dado industrial comparável para Paraíba no recorte de 2023.",
+      "severidade": "info",
+      "evidencias": {
+        "ano": 2023
+      },
+      "limitacoes": []
+    },
+    {
+      "regra_id": "R12",
+      "funcao": "sugerir",
+      "texto": "Dados insuficientes para recomendar nesta combinação: poucas UFs com dados no grupo; poucos municípios produtores para o ranking; cobertura municipal insuficiente; cobertura histórica insuficiente.",
+      "severidade": "recusa",
+      "evidencias": {
+        "ano": 2023
+      },
+      "limitacoes": []
+    }
+  ]
+}

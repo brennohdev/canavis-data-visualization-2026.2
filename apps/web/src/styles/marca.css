@@ -1,0 +1,56 @@
+@theme {
+  --color-creme: #faf7f0;
+  --color-creme-funda: #f0ebdd;
+  --color-borda-suave: #ded7c4;
+  --color-marca-clara: #e4eee6;
+  --color-laranja-marca: #c46c00;
+  --color-sem-producao: #d9dcdf;
+  --container-conteudo: 75rem;
+  --text-titulo: 2rem;
+  --text-destaque: 2.25rem;
+  --radius-painel: 0.75rem;
+  --radius-controle: 0.5rem;
+  --shadow-painel: 0 1px 2px rgb(40 36 20 / 0.06), 0 6px 18px -8px rgb(40 36 20 / 0.14);
+  --shadow-cabecalho: 0 1px 0 rgb(40 36 20 / 0.04), 0 8px 20px -14px rgb(40 36 20 / 0.2);
+}
+:root {
+  --gradiente-faixa: linear-gradient(
+    90deg,
+    var(--color-rampa-6) 0%,
+    var(--color-marca) 62%,
+    var(--color-laranja-marca) 100%
+  );
+}
+body {
+  background-color: var(--color-creme);
+  background-image: radial-gradient(
+    ellipse 80rem 22rem at 50% -6rem,
+    rgb(47 107 60 / 0.07),
+    transparent 70%
+  );
+  background-repeat: no-repeat;
+  -webkit-font-smoothing: antialiased;
+}
+.leitura {
+  border: 1px solid var(--color-borda-suave);
+  border-left: 4px solid var(--color-marca);
+  border-radius: var(--radius-painel);
+  box-shadow: var(--shadow-painel);
+  padding: calc(var(--spacing) * 5) calc(var(--spacing) * 6);
+  font-size: 1.125rem;
+  line-height: 1.65;
+  max-width: 70ch;
+}
+.faixa-marca {
+  background-image: var(--gradiente-faixa);
+}
+.hachura-etanol,
+.hachura-ausente {
+  border-radius: 0.25rem;
+}
+.cabecalho-sombra {
+  box-shadow: var(--shadow-cabecalho);
+}
+summary {
+  list-style-position: inside;
+}

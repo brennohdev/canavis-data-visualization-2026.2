@@ -3,7 +3,8 @@
 Task 3 (issue #27). Tokens em `apps/web/src/styles/tokens.css`. Medições reproduzíveis com
 `python scripts/contraste_paleta.py` (WCAG 2.1 e simulação de daltonismo, sem dependências).
 Parte da paleta da Etapa 2 (`docs/entrega-etapa2/paleta-acessibilidade.md`).
-**Status:** microcopy da seção 6 aprovada pelo time (24/11/2026). Pendente: uso dos tokens no front (Task 4).
+**Status:** microcopy da seção 6 aprovada pelo time (24/11/2026). O front (`apps/web`, Task 4) usa os tokens
+via mini design system: ver `catalogo-componentes.md` e `conformidade-design-system.md`.
 
 ## 1. O que mudou em relação à Etapa 2, e por quê
 
@@ -228,6 +229,61 @@ mensagem. Biblioteca: Observable Plot (ADR 0017).
 
 ## 10. Pendências
 
-- O front ainda não existe (Task 4 cria `apps/web`); "tokens usados pelo front" fecha lá.
-  O arquivo `tokens.css` assume Tailwind v4 (`@theme`) e deve ser importado no CSS de entrada.
+- O front usa os tokens desde a Task 4. `tokens.css` é importado no CSS de entrada, os componentes
+  estão em `catalogo-componentes.md` e o estado de cada regra em `conformidade-design-system.md`.
 - Atualizar o tema do Power BI, se o time quiser coerência com os novos hex.
+
+## 11. Identidade visual da aplicação (acréscimo da Task 12)
+
+As regras das seções 1 a 9 continuam valendo. Esta seção registra o que foi acrescentado, sem
+mexer em `tokens.css`. Os tokens novos ficam em `apps/web/src/styles/marca.css`, importado logo
+depois de `tokens.css`.
+
+### Por que
+O Power BI da Etapa 2 trouxe uma identidade que o time já apresentou: fundo creme, verde da cana,
+laranja de contraste, logo com colmo de cana, títulos que afirmam o achado, rodapé com fontes e
+botão "Metodologia". A tela da Etapa 3 herdou só o cinza neutro e ficou com cara de esqueleto.
+Os acréscimos trazem o espírito do Power BI sem repetir seus problemas: KPIs sem direção,
+filtros soltos e visual de BI genérico.
+
+### Tokens acrescentados
+| Token | Valor | Uso | Contraste medido |
+|---|---|---|---|
+| `creme` | `#FAF7F0` | Fundo da página (substitui `fundo` no `body`) | `texto` 16,3:1; `texto-secundario` 6,9:1; `marca` 6,0:1 |
+| `creme-funda` | `#F0EBDD` | Faixa de filtros, cabeçalho de tabela | `texto-secundario` 6,2:1 |
+| `borda-suave` | `#DED7C4` | Borda de cartão e divisores. Decorativa, nunca única pista | abaixo de 3:1 de propósito (teste confere) |
+| `marca-clara` | `#E4EEE6` | Aba ativa, chip de filtro, hover | `marca` 5,4:1 |
+| `laranja-marca` | `#C46C00` | "Vis" da logo, filete e detalhe da logo | 3,6:1 sobre `creme` (texto grande e forma) |
+| `container-conteudo` | 75 rem | Largura máxima do conteúdo (`max-w-conteudo`) | não se aplica |
+| `text-titulo` | 2 rem (32 px) | h1 de página | não se aplica |
+| `text-destaque` | 2,25 rem (36 px) | Valor do KPI | não se aplica |
+| `radius-painel` | 0,75 rem | Cartões | não se aplica |
+| `radius-controle` | 0,5 rem | Botões, campos, aba | não se aplica |
+| `shadow-painel` | duas camadas, 6% e 14% | Cartões e bloco de leitura | não se aplica |
+| `shadow-cabecalho` | duas camadas | Cabeçalho | não se aplica |
+| `gradiente-faixa` | verde escuro → `marca` → `laranja-marca` | Filete de 4 px no alto do cabeçalho e filete do sobretítulo | decorativo |
+
+Os valores de contraste vêm de `src/design-system/contraste-marca.test.ts`, que calcula a razão
+WCAG a partir dos dois arquivos de tokens e falha abaixo de 4,5:1 (texto) ou 3:1 (forma).
+
+### Regras que mudam ou se somam
+- **Tipografia.** Inter em toda a interface e Source Serif 4 só no bloco de leitura, como antes. Os
+  tamanhos de 14, 16 e 20 px seguem; entram 32 px para o h1 e 36 px para o valor do KPI. O bloco de
+  leitura passa a 18 px, com largura máxima de 70 caracteres.
+- **Direção nunca só por cor.** O KPI com variação mostra seta (▲, ▼, ■), sinal (+ ou -), a palavra
+  para leitor de tela ("Alta de", "Queda de") e a cor. Alta usa `marca`, queda usa `abaixo-texto`.
+- **Hierarquia de tela.** Sobretítulo da seção, h1 que afirma o achado do recorte, subtítulo com o
+  recorte, KPIs, leitura em texto, gráficos em cartões. Seções usam o h2 discreto de 14 px.
+- **Gráficos.** Linhas retas, grade em `borda-suave`, sem linha de eixo, rótulo direto no fim da
+  série e dica ao passar o mouse. Barras com o valor em texto. O Brasil leva `marca`; os demais,
+  `neutro-dado`.
+- **Selo de fonte.** O status completo fica num cartão. Sob cada gráfico há só uma linha com marca,
+  nome, estado e data do dado.
+- **Controle segmentado** para o período (3 opções curtas); `select` continua nos demais filtros.
+
+### Logo
+Três colmos de cana em altura crescente. Cada colmo é cortado em segmentos pelos nós da cana, e a
+ponta do mais alto é laranja. Lido como gráfico, é uma barra por colmo, e a barra laranja é o
+destaque, como a PB nas telas. O topo de cada colmo encosta na linha do nó do colmo seguinte.
+Funciona sozinha a partir de 16 px (favicon em `public/favicon.svg`). O logotipo escreve "Cana" em
+`marca` e "Vis" em `laranja-marca`, como no Power BI.
