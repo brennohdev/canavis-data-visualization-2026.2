@@ -18,6 +18,7 @@ import { GraficoMapa } from "@/components/ui/grafico-mapa";
 import { GraficoMultiplos, type PainelMultiplo } from "@/components/ui/grafico-multiplos";
 import { GraficoRanking, type ItemRanking } from "@/components/ui/grafico-ranking";
 import { GraficoSlope } from "@/components/ui/grafico-slope";
+import { faixaDeOscilacao } from "@/lib/faixa";
 import { GraficoSerieAnual } from "@/components/ui/grafico-serie-anual";
 import { Pagina } from "@/components/ui/pagina";
 import { Pilha } from "@/components/ui/pilha";
@@ -87,6 +88,8 @@ export function TelaUF({ sigla, ano, meta }: { sigla: string; ano: number; meta?
   const panorama = usePanorama(territorio, ano);
   const panoramaPB = usePanorama("uf:25", ano);
   const serie = useSerie(territorio, "produtividade_t_ha");
+  const nivelSuavizado = useSerie(territorio, "nivel_suavizado_t_ha");
+  const oscilacao = useSerie(territorio, "oscilacao_t_ha");
   const ranking = useRanking("uf", "produtividade_ponderada", ano);
   const insights = useInsights(territorio, ano, referencia);
   const microAtual = useRanking("microrregiao", "produtividade_ponderada", ano, "PB");
@@ -126,6 +129,10 @@ export function TelaUF({ sigla, ano, meta }: { sigla: string; ano: number; meta?
   const produtividadePB = valorDoIndicador(panoramaPB.data, "produtividade_ponderada");
   const tierDoAlvo = alvo?.tier ?? null;
   const posicao = posicaoNoGrupo(territorio, tierDoAlvo, ranking.data?.itens ?? [], pares);
+  const faixa = useMemo(
+    () => faixaDeOscilacao(nivelSuavizado.data?.pontos, oscilacao.data?.pontos),
+    [nivelSuavizado.data, oscilacao.data],
+  );
   const pontos = useMemo(
     () => (serie.data?.pontos ?? []).map((ponto) => ({ ano: ponto.ano, valor: ponto.valor, situacao: ponto.situacao })),
     [serie.data],
@@ -439,13 +446,14 @@ export function TelaUF({ sigla, ano, meta }: { sigla: string; ano: number; meta?
                 <GraficoSerieAnual
                   titulo={`A produtividade melhorou entre as fases ou ${ano} é um ponto isolado?`}
                   subtitulo={`Produtividade (t/ha) por ano, ligada por linhas retas, sem suavização. A divisão em ${ANO_DIVISAO_EXPLORATORIA} é exploratória: os testes não confirmam uma quebra.`}
-                  alt={`Linha da produtividade de ${nome} de ${pontos[0]?.ano ?? ""} a ${pontos[pontos.length - 1]?.ano ?? ""}, com a média de cada fase e ${ano} em destaque${pontoAno === null ? "" : `, ${formatarProdutividade(pontoAno)}`}.`}
+                  alt={`Linha da produtividade de ${nome} de ${pontos[0]?.ano ?? ""} a ${pontos[pontos.length - 1]?.ano ?? ""}, com a média de cada fase${faixa === undefined ? "" : ", a faixa de oscilação típica"} e ${ano} em destaque${pontoAno === null ? "" : `, ${formatarProdutividade(pontoAno)}`}.`}
                   unidade="t/ha"
                   rotuloSerie={nome}
                   pontos={pontos}
                   fases={fases}
                   marco={marco}
                   destaque={destaque}
+                  faixa={faixa}
                   formatarValor={formatarProdutividade}
                   fonteTexto={FONTE_PAM}
                   nota={
@@ -488,7 +496,7 @@ export function TelaUF({ sigla, ano, meta }: { sigla: string; ano: number; meta?
         </Grade>
       </Secao>
       <Secao rotulo="Comparações">
-        <Grade colunas="pares">
+        <Grade colunas="fichas">
           <Card>
             {(rankingInicio.isPending || ranking.isPending || territorios.isPending) && (
               <Carregando altura="grafico" aoTentarDeNovo={tentarDeNovo} />
@@ -521,6 +529,35 @@ export function TelaUF({ sigla, ano, meta }: { sigla: string; ano: number; meta?
               />
             )}
           </Card>
+        {ehPB ? (
+          <Card espaco="compacto">
+            <Texto tom="secundario">Abra uma microrregião ou veja onde está a base de cana entre os municípios.</Texto>
+            <ListaFila
+              direcao="coluna"
+              rotulo="Microrregiões da Paraíba"
+              itens={(microAtual.data?.itens ?? []).map((item) => ({
+                id: item.territorio_id,
+                conteudo: (
+                  <LinkRota destino="microrregiao" cod={item.territorio_id.replace("microrregiao:", "")}>
+                    Microrregião de {nomeCurto(nomesMicro.get(item.territorio_id)?.nome ?? item.nome)}
+                  </LinkRota>
+                ),
+              }))}
+            />
+            <LinkRota destino="municipios" variante="contorno">
+              Ver os municípios
+            </LinkRota>
+          </Card>
+        ) : (
+          <Card espaco="compacto">
+            <Texto tom="secundario">
+              Microrregiões e municípios existem só para a Paraíba nesta versão.
+            </Texto>
+            <LinkRota destino="uf" sigla="PB" variante="contorno">
+              Ver a Paraíba
+            </LinkRota>
+          </Card>
+        )}
         </Grade>
       </Secao>
       {ehPB && (
@@ -680,34 +717,6 @@ export function TelaUF({ sigla, ano, meta }: { sigla: string; ano: number; meta?
         </Secao>
       )}
       <Secao rotulo="Detalhe">
-        {ehPB ? (
-          <Card espaco="compacto">
-            <Texto tom="secundario">Abra uma microrregião ou veja onde está a base de cana entre os municípios.</Texto>
-            <ListaFila
-              rotulo="Microrregiões da Paraíba"
-              itens={(microAtual.data?.itens ?? []).map((item) => ({
-                id: item.territorio_id,
-                conteudo: (
-                  <LinkRota destino="microrregiao" cod={item.territorio_id.replace("microrregiao:", "")}>
-                    Microrregião de {nomeCurto(nomesMicro.get(item.territorio_id)?.nome ?? item.nome)}
-                  </LinkRota>
-                ),
-              }))}
-            />
-            <LinkRota destino="municipios" variante="contorno">
-              Ver os municípios
-            </LinkRota>
-          </Card>
-        ) : (
-          <Card espaco="compacto">
-            <Texto tom="secundario">
-              Microrregiões e municípios existem só para a Paraíba nesta versão.
-            </Texto>
-            <LinkRota destino="uf" sigla="PB" variante="contorno">
-              Ver a Paraíba
-            </LinkRota>
-          </Card>
-        )}
         <Card espaco="compacto">
           <Texto tom="secundario">
             Teste uma meta ou o preço do açúcar em reais, ou veja os casos para levar à reunião.

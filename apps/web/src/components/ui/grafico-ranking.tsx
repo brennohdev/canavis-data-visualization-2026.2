@@ -27,9 +27,21 @@ export interface GraficoRankingProps {
   clicavel?: string;
   fonteTexto?: string;
   nota?: string;
+  cortarExtremo?: boolean;
 }
 const NUMERO = new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 1 });
 const COR_NEUTRA = "var(--color-neutro-dado)";
+const FATOR_DESTOANTE = 2;
+const FATOR_TETO = 1.15;
+const MINIMO_ITENS_CORTE = 5;
+function limiteDoCorte(itens: readonly ItemRanking[]): number | null {
+  const valores = itens
+    .flatMap((item) => (item.valor === null || item.ausente === true ? [] : [item.valor]))
+    .sort((a, b) => Math.abs(b) - Math.abs(a));
+  const [primeiro, segundo] = valores;
+  if (valores.length < MINIMO_ITENS_CORTE || primeiro === undefined || segundo === undefined) return null;
+  return Math.abs(primeiro) > Math.abs(segundo) * FATOR_DESTOANTE ? Math.abs(segundo) * FATOR_TETO : null;
+}
 function corDa(item: ItemRanking, divergente: boolean, cor: "neutra" | "marca" | "sinal"): string {
   const negativo = (item.valor ?? 0) < 0;
   if (cor === "sinal") return negativo ? "var(--color-abaixo)" : "var(--color-marca)";
@@ -52,10 +64,28 @@ export function GraficoRanking({
   clicavel,
   fonteTexto,
   nota,
+  cortarExtremo = false,
 }: GraficoRankingProps) {
   const clicavelAtivo = aoSelecionar !== undefined;
+  const teto = useMemo(() => (cortarExtremo ? limiteDoCorte(itens) : null), [itens, cortarExtremo]);
+  const cortados = useMemo(
+    () =>
+      teto === null
+        ? []
+        : itens.filter((item) => item.valor !== null && Math.abs(item.valor) > teto),
+    [itens, teto],
+  );
+  const notaFinal = useMemo(() => {
+    if (cortados.length === 0) return nota;
+    const aviso = `Barra cortada: ${cortados
+      .map((item) => `${item.rotulo} (${item.texto})`)
+      .join(", ")}. O corte evita que as outras barras fiquem achatadas. O valor real está escrito ao lado.`;
+    return nota === undefined ? aviso : `${nota} ${aviso}`;
+  }, [cortados, nota]);
   const opcoes = useMemo<Plot.PlotOptions>(() => {
-    const valores = itens.flatMap((item) => (item.valor === null ? [] : [item.valor]));
+    const limitar = (valor: number) =>
+      teto === null ? valor : Math.max(-teto, Math.min(teto, valor));
+    const valores = itens.flatMap((item) => (item.valor === null ? [] : [limitar(item.valor)]));
     const minimo = Math.min(0, ...valores, referencia?.valor ?? 0);
     const maximo = Math.max(0, ...valores, referencia?.valor ?? 0);
     const amplitude = Math.max(maximo - minimo, 1);
@@ -74,7 +104,9 @@ export function GraficoRanking({
       (item) => item.ausente === true || (item.valor ?? 0) >= 0,
     );
     const negativos = presentes.filter((item) => (item.valor ?? 0) < 0);
-    const posicaoDe = (item: ItemRanking) => (item.ausente === true ? larguraAusente : (item.valor ?? 0));
+    const posicaoDe = (item: ItemRanking) =>
+      item.ausente === true ? larguraAusente : limitar(item.valor ?? 0);
+    const fim = (item: ItemRanking) => limitar(item.valor ?? 0);
     return {
       width: 560,
       height: 70 + itens.length * altura,
@@ -109,7 +141,7 @@ export function GraficoRanking({
         }),
         Plot.barX(presentes, {
           x1: 0,
-          x2: "valor",
+          x2: fim,
           y: "id",
           fill: (item: ItemRanking) => corDa(item, divergente, cor),
           insetTop: 4,
@@ -138,7 +170,7 @@ export function GraficoRanking({
           strokeWidth: 4,
         }),
         Plot.text(negativos, {
-          x: "valor",
+          x: fim,
           y: "id",
           text: "texto",
           dx: -7,
@@ -202,7 +234,7 @@ export function GraficoRanking({
             ]),
       ],
     };
-  }, [itens, divergente, cor, eixo, referencia, formatarTick, clicavelAtivo]);
+  }, [itens, divergente, cor, eixo, referencia, formatarTick, clicavelAtivo, teto]);
   const aoMontar = useCallback(
     (svg: SVGSVGElement | HTMLElement) => {
       const linhas = Array.from(svg.querySelectorAll<SVGRectElement>('.linhas-clicaveis rect'));
@@ -237,7 +269,7 @@ export function GraficoRanking({
       aoMontar={aoMontar}
       clicavel={clicavel}
       fonteTexto={fonteTexto}
-      nota={nota}
+      nota={notaFinal}
       tabela={
         <TabelaEquivalente
           legenda={`${titulo} (${unidade})`}

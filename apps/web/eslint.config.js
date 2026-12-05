@@ -64,6 +64,10 @@ export default tseslint.config(
   },
   { ...jsxA11y.flatConfigs.recommended, files: ["src/**/*.tsx"] },
   {
+    files: ["src/**/*.tsx"],
+    rules: { "jsx-a11y/no-noninteractive-tabindex": ["error", { roles: ["region"] }] },
+  },
+  {
     files: ["src/**/*.{ts,tsx}"],
     rules: { "no-restricted-syntax": ["error", ...regrasDeString] },
   },

@@ -165,9 +165,18 @@ export function TelaMunicipios({
             detalhe={{ rotulo: "Leitura", valor: "dado não divulgado, fora das médias" }}
           />
           <Kpi
-            rotulo={`${grandes.length} maiores na área`}
-            valor={porArea.isSuccess ? formatarPercentual(concentracao) : formatarPercentual(null)}
-            detalhe={{ rotulo: "Base", valor: "área colhida da Paraíba" }}
+            rotulo={porArea.isSuccess && grandes.length === 0 ? "Maiores na área" : `${grandes.length} maiores na área`}
+            valor={
+              porArea.isSuccess && grandes.length === 0
+                ? "nenhum"
+                : porArea.isSuccess
+                  ? formatarPercentual(concentracao)
+                  : formatarPercentual(null)
+            }
+            detalhe={{
+              rotulo: "Base",
+              valor: porArea.isSuccess && grandes.length === 0 ? "nenhum município atende ao filtro" : "área colhida da Paraíba",
+            }}
           />
         </Grade>
       )}

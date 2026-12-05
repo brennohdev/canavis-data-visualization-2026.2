@@ -14,6 +14,7 @@ import { Card } from "@/components/ui/card";
 import { Grade } from "@/components/ui/grade";
 import { GraficoInclinacao, PALAVRA_CLASSE } from "@/components/ui/grafico-inclinacao";
 import { GraficoRanking, type ItemRanking } from "@/components/ui/grafico-ranking";
+import { faixaDeOscilacao } from "@/lib/faixa";
 import { GraficoSerieAnual } from "@/components/ui/grafico-serie-anual";
 import { Pagina } from "@/components/ui/pagina";
 import { Secao } from "@/components/ui/secao";
@@ -56,6 +57,8 @@ export function TelaMicrorregiao({ cod, ano, referencia }: { cod: string; ano: n
   const panorama = usePanorama(territorio, ano);
   const panoramaPB = usePanorama("uf:25", ano);
   const serie = useSerie(territorio, "produtividade_t_ha");
+  const nivelSuavizado = useSerie(territorio, "nivel_suavizado_t_ha");
+  const oscilacao = useSerie(territorio, "oscilacao_t_ha");
   const seriePB = useSerie("uf:25", "produtividade_t_ha");
   const tendencias = useTendencias("microrregiao", "PB", janela);
   const tendenciaDaMicro = tendencias.data?.itens.find((item) => item.territorio_id === territorio);
@@ -72,6 +75,10 @@ export function TelaMicrorregiao({ cod, ano, referencia }: { cod: string; ano: n
   const cobertura = municipios.data?.cobertura;
   const produtores = cobertura?.presente ?? 0;
   const pesoNaAreaPB = itens.reduce((soma, item) => soma + (item.participacao_area_pb ?? 0), 0);
+  const faixa = useMemo(
+    () => faixaDeOscilacao(nivelSuavizado.data?.pontos, oscilacao.data?.pontos),
+    [nivelSuavizado.data, oscilacao.data],
+  );
   const pontos = useMemo(
     () => (serie.data?.pontos ?? []).map((ponto) => ({ ano: ponto.ano, valor: ponto.valor, situacao: ponto.situacao })),
     [serie.data],
@@ -210,12 +217,13 @@ export function TelaMicrorregiao({ cod, ano, referencia }: { cod: string; ano: n
               <GraficoSerieAnual
                 titulo="A produtividade da microrregião acompanha a da Paraíba?"
                 subtitulo="Produtividade (t/ha) por ano, ligada por linhas retas. Anos sem informação ficam hachurados, sem interpolar."
-                alt={`Linha da produtividade de ${nome} e da Paraíba por ano, em t/ha. ${destaque?.rotulo ?? ""}`}
+                alt={`Linha da produtividade de ${nome} e da Paraíba por ano, em t/ha${faixa === undefined ? "" : ", com a faixa de oscilação típica da microrregião"}. ${destaque?.rotulo ?? ""}`}
                 unidade="t/ha"
                 rotuloSerie={nome}
                 pontos={pontos}
                 referencia={linhaPB}
                 destaque={destaque}
+                faixa={faixa}
                 formatarValor={formatarProdutividade}
                 fonteTexto={FONTE_PAM}
               />

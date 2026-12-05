@@ -9,7 +9,7 @@ RUN corepack prepare --activate && pnpm install --frozen-lockfile
 COPY apps/web/ ./
 RUN pnpm build
 
-FROM python:3.13-slim AS final
+FROM python:3.13.13-slim AS final
 COPY --from=ghcr.io/astral-sh/uv:0.11.3 /uv /usr/local/bin/uv
 WORKDIR /app
 ENV UV_COMPILE_BYTECODE=1 UV_LINK_MODE=copy

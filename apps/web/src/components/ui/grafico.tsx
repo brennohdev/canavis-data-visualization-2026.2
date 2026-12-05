@@ -103,7 +103,12 @@ export function Grafico({
       {nota !== undefined && <p className="text-sm text-texto-secundario">{nota}</p>}
       <details className="mt-auto pt-1 text-sm">
         <summary className="cursor-pointer font-semibold text-marca">Ver como tabela</summary>
-        <div className="mt-3 max-h-80 overflow-auto rounded-controle border border-borda-suave">
+        <div
+          role="region"
+          tabIndex={0}
+          aria-label={`Tabela: ${titulo}`}
+          className="mt-3 max-h-80 overflow-auto rounded-controle border border-borda-suave"
+        >
           {tabela}
         </div>
       </details>

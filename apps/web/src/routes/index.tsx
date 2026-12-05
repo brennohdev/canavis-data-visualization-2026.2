@@ -13,9 +13,9 @@ import { Grade } from "@/components/ui/grade";
 import { GraficoMapa } from "@/components/ui/grafico-mapa";
 import { GraficoRanking, type ItemRanking } from "@/components/ui/grafico-ranking";
 import { Pagina } from "@/components/ui/pagina";
-import { Pilha } from "@/components/ui/pilha";
 import { Secao } from "@/components/ui/secao";
 import { Texto } from "@/components/ui/texto";
+import { VerMais } from "@/components/ui/ver-mais";
 import { Titulo } from "@/components/ui/titulo";
 import { ErroApi } from "@/lib/api";
 import { FONTE_PAM } from "@/lib/fontes";
@@ -181,6 +181,11 @@ export function TelaInicio({ ano, referencia }: { ano: number; referencia: Ref }
       : posicaoPB > 0 && grupoMostrado === tierDaPB
         ? `UFs de ${rotuloDoGrupo(grupoMostrado)}: a Paraíba é a ${posicaoPB}ª de ${linhasPar.length} UFs.`
         : `UFs de ${rotuloDoGrupo(grupoMostrado)}: ${linhasPar.length} UFs.`;
+  const mostrarTabelaPares = ind !== "mix" && rankingTabela !== undefined && linhasPar.length > 0;
+  const tituloPares =
+    ind === "participacao"
+      ? "Pares do mesmo porte: participação na produção"
+      : "Pares do mesmo porte: produtividade";
   return (
     <Pagina>
       <CabecalhoPagina
@@ -259,6 +264,8 @@ export function TelaInicio({ ano, referencia }: { ano: number; referencia: Ref }
                 colunaRotulo="UF"
                 itens={itensBarra}
                 divergente={medida.comSinal}
+                cor={medida.comSinal ? "sinal" : "neutra"}
+                cortarExtremo={medida.comSinal}
                 eixo={medida.comSinal ? { esquerda: "abaixo da referência", direita: "acima da referência" } : undefined}
                 aoSelecionar={abrirUF}
                 clicavel="Clique em uma barra para abrir o detalhe da UF. O ano, a referência e a janela são mantidos."
@@ -266,7 +273,6 @@ export function TelaInicio({ ano, referencia }: { ano: number; referencia: Ref }
               />
             )}
           </Card>
-          <Pilha>
           <Card>
             {(malha.isPending || produtividade.isPending) && (
               <Carregando altura="grafico" aoTentarDeNovo={tentarDeNovo} />
@@ -286,16 +292,22 @@ export function TelaInicio({ ano, referencia }: { ano: number; referencia: Ref }
                 aoSelecionar={abrirUF}
                 clicavel="Clique em uma UF para abrir o detalhe. O ano, a referência e a janela são mantidos."
                 fonteTexto={`${FONTE_PAM} ${malha.data.atribuicao}`}
-                altura={400}
+                altura={520}
               />
             )}
           </Card>
+        </Grade>
+        {mostrarTabelaPares ? (
+          <VerMais titulo={tituloPares} descricao={subtituloTabela === "" ? undefined : subtituloTabela}>
+            <TabelaPares
+              legenda={`UFs de ${rotuloDoGrupo(grupoMostrado)} em ${ano}`}
+              colunaValor={ind === "participacao" ? "Participação" : "Produtividade"}
+              linhas={linhasPar}
+            />
+          </VerMais>
+        ) : (
           <Card>
-            <Titulo nivel={2}>
-              {ind === "participacao"
-                ? "Pares do mesmo porte: participação na produção"
-                : "Pares do mesmo porte: produtividade"}
-            </Titulo>
+            <Titulo nivel={2}>{tituloPares}</Titulo>
             {ind === "mix" ? (
               <>
                 <Texto>
@@ -308,31 +320,16 @@ export function TelaInicio({ ano, referencia }: { ano: number; referencia: Ref }
               </>
             ) : (
               <>
-                {subtituloTabela !== "" && (
-                  <Texto tom="secundario" tamanho="pequeno">
-                    {subtituloTabela}
-                  </Texto>
-                )}
-                {consultaTabela.isPending && (
-                  <Carregando aoTentarDeNovo={tentarDeNovo} />
-                )}
+                {consultaTabela.isPending && <Carregando aoTentarDeNovo={tentarDeNovo} />}
                 {tabelaVazia && (
                   <EstadoVazio sugestao={sugestao}>
                     Troque o ano ou remova o filtro de porte na barra de filtros.
                   </EstadoVazio>
                 )}
-                {rankingTabela !== undefined && linhasPar.length > 0 && (
-                  <TabelaPares
-                    legenda={`UFs de ${rotuloDoGrupo(grupoMostrado)} em ${ano}`}
-                    colunaValor={ind === "participacao" ? "Participação" : "Produtividade"}
-                    linhas={linhasPar}
-                  />
-                )}
               </>
             )}
           </Card>
-          </Pilha>
-        </Grade>
+        )}
       </Secao>
       <Secao rotulo="Detalhe">
         <Card espaco="compacto">
