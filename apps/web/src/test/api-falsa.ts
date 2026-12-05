@@ -90,7 +90,18 @@ function serieIndicador(url: URL) {
   const indicador = url.searchParams.get("indicador") ?? "produtividade_t_ha";
   const pontos = Array.from({ length: 21 }, (_, i) => ({
     ano: 2003 + i,
-    valor: i === 20 ? 64.69 : 50 + (i % 4),
+    valor:
+      indicador === "nivel_suavizado_t_ha"
+        ? i === 0 || i === 20
+          ? null
+          : 51.5
+        : indicador === "oscilacao_t_ha"
+          ? i === 0 || i === 20
+            ? null
+            : (i % 2 === 0 ? 1 : -1) * 2
+          : i === 20
+            ? 64.69
+            : 50 + (i % 4),
     situacao: "presente",
   }));
   const tendencia = (janela: number, semUltimo: boolean) => ({

@@ -59,6 +59,7 @@ describe("Panorama", () => {
   });
   it("a tabela de pares mostra o grupo ao lado e destaca a Paraíba", async () => {
     renderizar("/");
+    await waitFor(() => abrirVerMais(/Pares do mesmo porte: produtividade/));
     const tabela = await screen.findByRole("table", { name: /UFs de médio porte em 2023/ });
     expect(within(tabela).getByRole("row", { name: /Paraíba/ })).toHaveAttribute("aria-current", "true");
     expect(within(tabela).getAllByText("médio porte").length).toBeGreaterThan(1);

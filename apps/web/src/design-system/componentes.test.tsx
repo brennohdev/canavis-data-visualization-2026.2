@@ -862,6 +862,44 @@ describe("GraficoRanking", () => {
       screen.getByRole("heading", { level: 2, name: "Quem está acima ou abaixo?" }),
     ).toBeInTheDocument();
   });
+  it("corta a barra que destoa, diz isso em texto e mantém o valor real no rótulo e na tabela", () => {
+    const muitos = [
+      { id: "a", rotulo: "Alfa", valor: 140, texto: "+140,00 %" },
+      { id: "b", rotulo: "Beta", valor: 30, texto: "+30,00 %" },
+      { id: "c", rotulo: "Gama", valor: 10, texto: "+10,00 %" },
+      { id: "d", rotulo: "Delta", valor: -20, texto: "-20,00 %" },
+      { id: "e", rotulo: "Epsilon", valor: -40, texto: "-40,00 %" },
+    ];
+    const { container } = render(
+      <GraficoRanking
+        titulo="Cortado"
+        alt="Barras"
+        unidade="desvio (%)"
+        colunaRotulo="UF"
+        itens={muitos}
+        divergente
+        cor="sinal"
+        cortarExtremo
+      />,
+    );
+    expect(screen.getByText(/Barra cortada: Alfa \(\+140,00 %\)/)).toBeInTheDocument();
+    expect(container.querySelector("svg")).toHaveTextContent("+140,00 %");
+    expect(screen.getByRole("row", { name: /Alfa/ })).toHaveTextContent("+140,00 %");
+  });
+  it("não corta quando nenhuma barra destoa", () => {
+    render(
+      <GraficoRanking
+        titulo="Sem corte"
+        alt="Barras"
+        unidade="desvio (%)"
+        colunaRotulo="UF"
+        itens={itens}
+        divergente
+        cortarExtremo
+      />,
+    );
+    expect(screen.queryByText(/Barra cortada/)).toBeNull();
+  });
   it("ausente aparece hachurado e com texto próprio, e zero registrado continua sendo zero", () => {
     const { container } = render(
       <GraficoRanking
@@ -950,6 +988,35 @@ describe("GraficoSerieAnual", () => {
     expect(svg).toHaveTextContent("marco");
     expect(screen.getByRole("row", { name: /2004/ })).toHaveTextContent("sem informação");
     expect(screen.getByRole("row", { name: /2003/ })).toHaveTextContent("10 t/ha");
+  });
+  it("desenha a faixa de oscilação típica, explica na legenda e põe os valores na tabela", () => {
+    const { container } = render(
+      <GraficoSerieAnual
+        titulo="Série"
+        alt="Linha"
+        unidade="t/ha"
+        rotuloSerie="Paraíba"
+        pontos={[
+          { ano: 2003, valor: 10 },
+          { ano: 2004, valor: 12 },
+          { ano: 2005, valor: 14 },
+        ]}
+        formatarValor={(v) => `${v} t/ha`}
+        faixa={{
+          amplitude: 2,
+          nivel: [
+            { ano: 2003, valor: null },
+            { ano: 2004, valor: 12 },
+            { ano: 2005, valor: 13 },
+          ],
+        }}
+      />,
+    );
+    expect(container.querySelector("svg [fill-opacity='0.2'] path")).not.toBeNull();
+    expect(screen.getByText(/Faixa de oscilação típica \(nível suavizado/)).toBeInTheDocument();
+    expect(screen.getByRole("row", { name: /2004/ })).toHaveTextContent("12 t/ha");
+    expect(screen.getByRole("row", { name: /2004/ })).toHaveTextContent("10 t/ha a 14 t/ha");
+    expect(screen.getByRole("row", { name: /2003/ })).toHaveTextContent("sem informação");
   });
   it("mostra zero registrado como zero na tabela", () => {
     render(
