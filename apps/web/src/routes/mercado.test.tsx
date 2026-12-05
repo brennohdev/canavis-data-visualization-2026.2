@@ -9,6 +9,7 @@ import {
   MERCADO_PAISES,
   respostaDeApi,
 } from "@/test/api-falsa";
+import { abrirVerMais } from "@/test/ver-mais";
 function renderizar(url: string) {
   const router = criarRouter(createMemoryHistory({ initialEntries: [url] }));
   render(
@@ -48,6 +49,10 @@ describe("/mercado", () => {
     expect(
       await screen.findByRole("heading", { name: /ICE açúcar nº 11 \(Yahoo Finance, fonte não oficial\) em reais por tonelada/ }),
     ).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: /Posicionamento COT/ })).toBeInTheDocument();
+    expect(screen.getAllByText("Ver como tabela")).toHaveLength(3);
+    expect(screen.queryByRole("heading", { name: /por país, ano comercial/ })).toBeNull();
+    await abrirVerMais(/Produção e exportação por país/);
     expect(await screen.findByRole("heading", { name: /Produção de açúcar por país, ano comercial 2026/ })).toBeInTheDocument();
     expect(await screen.findByRole("heading", { name: /Exportações de açúcar por país, ano comercial 2026/ })).toBeInTheDocument();
     expect(await screen.findByRole("heading", { name: /Posicionamento COT/ })).toBeInTheDocument();
@@ -55,11 +60,11 @@ describe("/mercado", () => {
     expect(screen.getAllByRole("img").length).toBeGreaterThanOrEqual(5);
     const leitura = document.querySelector(".leitura");
     expect(leitura).toHaveTextContent("30/11/2026");
-    expect(leitura).toHaveTextContent("Banco Central do Brasil, PTAX");
+    expect(leitura).toHaveTextContent("Banco Central do Brasil: dólar PTAX (venda)");
     const fontes = screen.getByRole("list", { name: "Fontes de mercado" });
-    expect(within(fontes).getAllByText("Snapshot").length).toBeGreaterThanOrEqual(3);
+    expect(within(fontes).getAllByText("Cópia salva").length).toBeGreaterThanOrEqual(3);
     expect(within(fontes).getByText("Fonte não oficial")).toBeInTheDocument();
-    expect(within(fontes).getByText(/defasagem de 330 dias/)).toBeInTheDocument();
+    expect(within(fontes).getByText(/330 dias de atraso/)).toBeInTheDocument();
   });
   it.each([
     ["3m", "bruta"],
@@ -116,7 +121,7 @@ describe("/mercado", () => {
       await screen.findByText("O Yahoo Finance está fora do ar. A série mostrada é a mensal do FMI via FRED."),
     ).toBeInTheDocument();
     expect(screen.queryByRole("alert")).toBeNull();
-    expect(screen.getAllByText("Ver como tabela").length).toBeGreaterThanOrEqual(4);
+    expect(screen.getAllByText("Ver como tabela").length).toBeGreaterThanOrEqual(3);
   });
   it("com o câmbio fora do ar mostra o açúcar em US¢/lb e avisa", async () => {
     vi.stubGlobal(
@@ -132,7 +137,7 @@ describe("/mercado", () => {
       await screen.findByText("Sem o câmbio PTAX agora, o açúcar aparece em US¢/lb e não em reais."),
     ).toBeInTheDocument();
     expect(await screen.findByRole("heading", { name: /Posicionamento COT/ })).toBeInTheDocument();
-    expect(screen.getByText(/Sem dados de Banco Central do Brasil, PTAX agora/)).toBeInTheDocument();
+    expect(screen.getByText(/Sem dados de Banco Central do Brasil: dólar PTAX \(venda\) agora/)).toBeInTheDocument();
   });
   it("com um endpoint em 503 mostra o erro e as outras seções seguem", async () => {
     vi.stubGlobal(
@@ -146,6 +151,7 @@ describe("/mercado", () => {
     renderizar("/mercado");
     expect(await screen.findByRole("alert")).toHaveTextContent("Dados de mercado indisponíveis");
     expect(await screen.findByText("Câmbio: dólar PTAX (venda)")).toBeInTheDocument();
+    await abrirVerMais(/Produção e exportação por país/);
     expect(await screen.findByRole("heading", { name: /Produção de açúcar por país/ })).toBeInTheDocument();
   });
   it("com todos os dados de mercado em 503 a tela de PAM segue funcionando", async () => {
@@ -181,6 +187,7 @@ describe("/mercado", () => {
       ),
     );
     renderizar("/mercado");
-    expect(await screen.findByText(/Sem dados de USDA PSD agora/)).toBeInTheDocument();
+    await abrirVerMais(/Produção e exportação por país/);
+    expect(await screen.findByText(/Sem dados de USDA: oferta e demanda de açúcar por país \(anual\) agora/)).toBeInTheDocument();
   });
 });

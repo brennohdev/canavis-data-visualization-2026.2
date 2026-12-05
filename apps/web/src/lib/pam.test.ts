@@ -10,7 +10,7 @@ import {
 describe("tituloDoAchado", () => {
   it("afirma o achado conforme a referência escolhida", () => {
     expect(tituloDoAchado("Paraíba", 2023, "grupo", 3.4071)).toBe(
-      "Paraíba em 2023: produtividade 3,4% acima da média do seu grupo de escala",
+      "Paraíba em 2023: produtividade 3,4% acima da média das UFs de porte parecido",
     );
     expect(tituloDoAchado("Paraíba", 2023, "selecao", -16.9555)).toBe(
       "Paraíba em 2023: produtividade 17,0% abaixo da média das UFs com dados",

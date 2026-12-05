@@ -33,7 +33,7 @@ describe("parâmetros inválidos nas 9 rotas", () => {
       </QueryClientProvider>,
     );
     expect(await screen.findByRole("heading", { level: 1 })).toBeInTheDocument();
-    expect(await screen.findByText("Estado da visão")).toBeInTheDocument();
+    expect(await screen.findByText("Filtros desta tela")).toBeInTheDocument();
     if (caminho !== "/metodologia") {
       expect(screen.getAllByText(/Ajustamos o parâmetro/).length).toBeGreaterThan(0);
     }

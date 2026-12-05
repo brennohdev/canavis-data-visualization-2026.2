@@ -1,10 +1,10 @@
-import { TIERS, type ChaveBusca } from "./busca";
+import { ROTULO_DO_TIER, TIERS, type ChaveBusca, type TierSlug } from "./busca";
 import { formatarDecimal, formatarInteiro } from "./formato";
 
 export const ROTULO_FILTRO: Record<ChaveBusca, string> = {
   ano: "Ano",
   ref: "Referência",
-  tier: "Tier",
+  tier: "Porte das UFs",
   ind: "Indicador",
   janela: "Janela",
   meta: "Meta",
@@ -20,7 +20,7 @@ export const ROTULO_FILTRO: Record<ChaveBusca, string> = {
 
 export const TEXTO_REF: Record<string, string> = {
   selecao: "Seleção",
-  grupo: "Grupo de escala",
+  grupo: "UFs de porte parecido",
   participacao: "Participação regional",
 };
 
@@ -41,7 +41,13 @@ export const TEXTO_PERIODO: Record<string, string> = {
   "12m": "12 meses",
   "5a": "5 anos",
 };
-export const TEXTO_TIER: Record<string, string> = TIERS;
+export const TEXTO_TIER: Record<string, string> = Object.fromEntries(
+  (Object.keys(TIERS) as TierSlug[]).map((slug) => [slug, ROTULO_DO_TIER[slug]]),
+);
+export function rotuloDoGrupo(valor: string | null): string {
+  const slug = (Object.keys(TIERS) as TierSlug[]).find((chave) => TIERS[chave] === valor);
+  return slug === undefined ? "sem grupo" : ROTULO_DO_TIER[slug];
+}
 
 export function textoDoFiltro(chave: ChaveBusca, valor: string | number): string {
   const texto = String(valor);

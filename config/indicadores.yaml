@@ -6,299 +6,673 @@ parametros:
     unidade: kg ATR por kg de açúcar
     status: premissa
     origem: >-
-      docs/entrega-etapa2/auditoria-medidas-dax.md, seção 6.2 (CONSECANA-SP e Piracicaba
-      Engenharia). Alternativa: açúcar VHP 1,0453, que muda o share em menos de 0,5 ponto
-      percentual. Sem fonte pública primária acessível para confirmar.
+      Fator de conversão citado pelo CONSECANA-SP e pela Piracicaba Engenharia. Uma
+      alternativa, o açúcar VHP (1,0453), muda a participação do açúcar em menos de 0,5 ponto
+      percentual. Não há fonte pública primária acessível para confirmar o valor.
   fator_atr_etanol_anidro:
     valor: 1.7651
     unidade: kg ATR por litro de etanol anidro
     status: premissa
     origem: >-
-      docs/entrega-etapa2/auditoria-medidas-dax.md, seção 6.2. Sem fonte pública primária
-      acessível para confirmar.
+      Fator de conversão citado pelo CONSECANA-SP e pela Piracicaba Engenharia. Não há
+      fonte pública primária acessível para confirmar o valor.
   fator_atr_etanol_hidratado:
     valor: 1.6913
     unidade: kg ATR por litro de etanol hidratado
     status: premissa
     origem: >-
-      docs/entrega-etapa2/auditoria-medidas-dax.md, seção 6.2. Sem fonte pública primária
-      acessível para confirmar.
+      Fator de conversão citado pelo CONSECANA-SP e pela Piracicaba Engenharia. Não há
+      fonte pública primária acessível para confirmar o valor.
 
 indicadores:
   - id: produtividade_ponderada
     nome: Produtividade ponderada pela área
-    definicao: Rendimento médio da cana em um recorte, calculado como razão de agregados.
-    formula: soma(quantidade_produzida_t) / soma(area_colhida_ha)
+    definicao: >-
+      Quantidade de cana produzida por hectare colhido em um recorte (UF, microrregião ou
+      município). Soma-se a produção e a área antes de dividir.
+    formula: soma da cana produzida (t) ÷ soma da área colhida (ha)
     unidade: t/ha
     sentido: maior_melhor
+    periodicidade: anual
+    calculo: motor
     fonte:
       fonte_id: ibge_pam_1612
       ultimo_ano: 2023
     niveis: [uf, microrregiao, municipio]
     funcao: canavis.domain.indicators.produtividade_ponderada
     tratamento_ausencia: >-
-      Qualquer parcela ausente devolve vazio. Área somada igual a zero devolve vazio. Zero
-      real entra na soma.
+      Se faltar qualquer parcela, o resultado fica vazio. Se a área somada for zero, também
+      fica vazio. Produção zero registrada entra na soma.
     limitacoes:
-      - A média simples das produtividades dá outro valor e não deve ser usada.
-      - Em município, 62% das linhas não têm produção e há valores suprimidos por sigilo.
+      - A média simples das produtividades de cada município dá outro valor e não deve ser usada.
+      - Nos municípios, a maior parte dos valores ausentes é produção zero registrada, e só uma fração mínima é dado não divulgado pelo IBGE. Os dois casos não se misturam.
     paridade:
       pb_2023: 64.69
       brasil_2023: 77.90
-
   - id: participacao_regional
     nome: Participação regional
-    definicao: Peso da quantidade produzida do território no total do mesmo nível.
-    formula: quantidade_territorio / quantidade_total_do_nivel * 100
+    definicao: Peso da cana produzida pelo território no total do mesmo nível (UF, microrregião ou município).
+    formula: cana produzida pelo território ÷ cana produzida no total do nível × 100
     unidade: "%"
     sentido: neutro
+    periodicidade: anual
+    calculo: motor
     fonte:
       fonte_id: ibge_pam_1612
       ultimo_ano: 2023
     niveis: [uf, microrregiao, municipio]
     funcao: canavis.domain.indicators.participacao
     tratamento_ausencia: >-
-      Quantidade ou total ausente devolve vazio. Total igual a zero devolve vazio.
+      Se a quantidade ou o total faltar, o resultado fica vazio. Total igual a zero também
+      deixa o resultado vazio.
     limitacoes:
-      - Só vale com o nível fixado. Não usar em ranking com níveis misturados.
-      - O total do nível precisa estar completo, sem município suprimido.
+      - Só vale quando o nível está fixado. Não compare UF com município.
+      - O total do nível precisa estar completo, sem município com dado não divulgado.
     paridade:
       pb_2023: 0.90
-
   - id: participacao_municipio_area_pb
     nome: Participação do município na área colhida da Paraíba
-    definicao: Fatia da área colhida do município na área colhida da UF.
-    formula: area_colhida_municipio_ha / area_colhida_uf_ha * 100
+    definicao: Fatia da área colhida do município na área colhida da Paraíba.
+    formula: área colhida do município ÷ área colhida da Paraíba × 100
     unidade: "%"
     sentido: neutro
+    periodicidade: anual
+    calculo: motor
     fonte:
       fonte_id: ibge_pam_1612
       ultimo_ano: 2023
     niveis: [municipio]
     funcao: canavis.domain.indicators.participacao
     tratamento_ausencia: >-
-      Município suprimido devolve vazio, não zero. Município sem produção tem 0%.
+      Município com dado não divulgado fica vazio, não zero. Município sem produção tem 0%.
     limitacoes:
-      - Vale só para a Paraíba, única UF com base municipal.
-      - A soma dos 82 municípios com produção em 2023 dá 100% da área da UF.
+      - Vale só para a Paraíba, a única UF com dados por município neste app.
+      - A soma dos 82 municípios com produção em 2023 dá 100% da área da Paraíba.
     paridade:
       pb_2023_soma_pct: 100.0
-
   - id: desvio_vs_selecao
     nome: Desvio da produtividade contra a seleção
-    definicao: Distância percentual da produtividade do território frente à produtividade ponderada da seleção.
-    formula: (produtividade_territorio - produtividade_selecao) / produtividade_selecao * 100
+    definicao: >-
+      Quanto a produtividade do território está acima ou abaixo da produtividade ponderada da
+      seleção de UFs escolhida.
+    formula: (produtividade do território − produtividade da seleção) ÷ produtividade da seleção × 100
     unidade: "%"
     sentido: maior_melhor
+    periodicidade: anual
+    calculo: motor
     fonte:
       fonte_id: ibge_pam_1612
       ultimo_ano: 2023
     niveis: [uf, microrregiao, municipio]
     funcao: canavis.domain.indicators.desvio_vs_selecao
     tratamento_ausencia: >-
-      Território ou referência ausente devolve vazio. Referência igual a zero devolve vazio.
+      Se o território ou a referência faltar, o resultado fica vazio. Referência igual a zero
+      também deixa o resultado vazio.
     limitacoes:
       - A referência é a seleção escolhida, não o Brasil nem uma média fixa.
       - Mudar a seleção muda o desvio.
     paridade:
       pb_2023: -16.96
-
   - id: desvio_vs_grupo
-    nome: Desvio da produtividade contra o grupo de escala
-    definicao: Distância percentual da produtividade da UF frente às UFs do mesmo tier, incluindo ela mesma.
-    formula: (produtividade_uf - produtividade_tier) / produtividade_tier * 100
+    nome: Desvio da produtividade contra as UFs de porte parecido
+    definicao: >-
+      Quanto a produtividade da UF está acima ou abaixo da produtividade ponderada das UFs de
+      porte parecido (grande, médio ou pequeno porte), incluindo ela mesma.
+    formula: (produtividade da UF − produtividade do grupo) ÷ produtividade do grupo × 100
     unidade: "%"
     sentido: maior_melhor
+    periodicidade: anual
+    calculo: motor
     fonte:
       fonte_id: ibge_pam_1612
       ultimo_ano: 2023
     niveis: [uf]
     funcao: canavis.domain.indicators.desvio_vs_grupo
     tratamento_ausencia: >-
-      UF sem tier devolve vazio. Produtividade ausente devolve vazio.
+      UF sem grupo de porte fica vazia. Produtividade ausente também deixa o resultado vazio.
     limitacoes:
-      - Só nível UF. Microrregião e município não têm tier.
+      - Só vale para UFs. Microrregiões e municípios não têm grupo de porte.
+      - O porte vem da quantidade de cana produzida, pela média dos últimos 5 anos.
       - A UF faz parte do próprio grupo, o que aproxima o desvio de zero em grupos pequenos.
     paridade:
       pb_2023: 3.41
-
   - id: share_atr_acucar
     nome: Participação do açúcar no ATR
-    definicao: Fatia do açúcar no ATR total equivalente de açúcar e etanol.
-    formula: atr_acucar / (atr_acucar + atr_etanol) * 100
+    definicao: >-
+      Fatia do açúcar no ATR (açúcares totais recuperáveis) somado de açúcar e etanol. Indica
+      quanto da cana vai para o açúcar.
+    formula: ATR do açúcar ÷ (ATR do açúcar + ATR do etanol) × 100
     unidade: "%"
     sentido: neutro
+    periodicidade: safra
+    calculo: motor
     fonte:
       fonte_id: conab_cana
       ultimo_ano: 2026
     niveis: [uf]
     funcao: canavis.domain.indicators.share_atr_acucar
     tratamento_ausencia: >-
-      Qualquer insumo ausente devolve vazio. ATR total igual a zero devolve vazio, nunca 0%
-      nem 50/50. Açúcar zero com etanol positivo dá 0%.
+      Se algum dado faltar, o resultado fica vazio. ATR total igual a zero também deixa o
+      resultado vazio, nunca vira 0% nem 50%. Açúcar zero com etanol positivo dá 0%.
     limitacoes:
-      - Os fatores CONSECANA são premissa, não foram confirmados em fonte pública.
-      - Só nível UF.
-      - No último ano, a CONAB é previsão da safra, não realizado.
-      - Anidro e hidratado entram separados, nunca pelo total de etanol.
+      - Os fatores do CONSECANA usados na conversão para ATR são premissa, não foram confirmados em fonte pública.
+      - Só vale para UFs.
+      - Em todas as safras, o número da Conab é estimativa, e a fonte não informa quais já são o realizado.
+      - Etanol anidro e hidratado entram separados, cada um com o seu fator.
     paridade:
       pb_safra_2023_24: 27.54
-
   - id: share_atr_etanol
     nome: Participação do etanol no ATR
-    definicao: Fatia do etanol no ATR total equivalente de açúcar e etanol.
-    formula: atr_etanol / (atr_acucar + atr_etanol) * 100
+    definicao: >-
+      Fatia do etanol no ATR (açúcares totais recuperáveis) somado de açúcar e etanol. Indica
+      quanto da cana vai para o etanol.
+    formula: ATR do etanol ÷ (ATR do açúcar + ATR do etanol) × 100
     unidade: "%"
     sentido: neutro
+    periodicidade: safra
+    calculo: motor
     fonte:
       fonte_id: conab_cana
       ultimo_ano: 2026
     niveis: [uf]
     funcao: canavis.domain.indicators.share_atr_etanol
     tratamento_ausencia: >-
-      Qualquer insumo ausente devolve vazio. ATR total igual a zero devolve vazio.
+      Se algum dado faltar, o resultado fica vazio. ATR total igual a zero também deixa o
+      resultado vazio.
     limitacoes:
-      - Os fatores CONSECANA são premissa, não foram confirmados em fonte pública.
-      - Só nível UF.
-      - No último ano, a CONAB é previsão da safra, não realizado.
+      - Os fatores do CONSECANA usados na conversão para ATR são premissa, não foram confirmados em fonte pública.
+      - Só vale para UFs.
+      - Em todas as safras, o número da Conab é estimativa, e a fonte não informa quais já são o realizado.
     paridade:
       pb_safra_2023_24: 72.46
-
   - id: nivel_suavizado
     nome: Nível suavizado da produtividade
-    definicao: Média móvel centrada de 3 anos da produtividade.
-    formula: media(produtividade[t-1], produtividade[t], produtividade[t+1])
+    definicao: >-
+      Média móvel centrada de 3 anos da produtividade. Reduz as oscilações de um ano para o
+      outro e mostra o patamar em que a produtividade está.
+    formula: média da produtividade do ano anterior, do próprio ano e do ano seguinte
     unidade: t/ha
     sentido: maior_melhor
+    periodicidade: anual
+    calculo: motor
     fonte:
       fonte_id: ibge_pam_1612
       ultimo_ano: 2023
     niveis: [uf, microrregiao]
     funcao: canavis.domain.features.decompor_serie_anual
     tratamento_ausencia: >-
-      Vazio nas bordas (2003 e 2023) e em lacunas. Não interpola.
+      Fica vazio no primeiro e no último ano da série (2003 e 2023) e quando falta algum ano.
+      Não interpola.
     limitacoes:
-      - É um nível, não uma taxa de variação.
-      - Vazio no primeiro e no último ano da série.
+      - É um patamar, não uma taxa de variação.
+      - Fica vazio no primeiro e no último ano da série.
       - Não existe para município.
-
   - id: oscilacao
     nome: Oscilação da produtividade
-    definicao: Diferença entre a produtividade observada e o nível suavizado.
-    formula: produtividade - nivel_suavizado
+    definicao: Quanto a produtividade do ano ficou acima ou abaixo do nível suavizado.
+    formula: produtividade do ano − nível suavizado
     unidade: t/ha
     sentido: neutro
+    periodicidade: anual
+    calculo: motor
     fonte:
       fonte_id: ibge_pam_1612
       ultimo_ano: 2023
     niveis: [uf, microrregiao]
     funcao: canavis.domain.features.decompor_serie_anual
-    tratamento_ausencia: Vazia onde o nível suavizado é vazio.
+    tratamento_ausencia: Fica vazia onde o nível suavizado é vazio.
     limitacoes:
-      - Depende da janela de 3 anos do nível suavizado.
-      - Vazia em 2003 e 2023.
-
+      - Depende da média móvel de 3 anos do nível suavizado.
+      - Fica vazia em 2003 e 2023.
   - id: tendencia_inclinacao_5a
     nome: Tendência da produtividade em 5 anos
-    definicao: Inclinação de mínimos quadrados da produtividade nos últimos 5 anos, com IC 95%.
-    formula: OLS de produtividade sobre ano; sobe ou cai só se o IC 95% exclui zero
-    unidade: t/ha/ano
+    nome_tecnico: Mínimos quadrados com intervalo de 95%
+    definicao: >-
+      Quanto a produtividade aumentou ou diminuiu por ano, em média, nos últimos 5 anos. É a
+      inclinação de uma reta ajustada aos dados, com a margem de incerteza.
+    formula: >-
+      Reta ajustada à produtividade de cada ano (mínimos quadrados). O app só diz que sobe ou
+      cai quando a margem de incerteza não inclui zero.
+    unidade: t/ha por ano
     sentido: maior_melhor
+    periodicidade: anual
+    calculo: motor
     fonte:
       fonte_id: ibge_pam_1612
       ultimo_ano: 2023
     niveis: [uf, microrregiao]
     funcao: canavis.domain.tendencia.tendencia_janela
     tratamento_ausencia: >-
-      Anos não consecutivos ou valor ausente dão status serie_incompleta, sem interpolar.
-      Menos de 4 pontos dão serie_curta.
+      Se faltar algum ano ou valor, a tendência não é calculada, sem interpolar. Com menos de
+      4 pontos, também não é calculada.
     limitacoes:
-      - IC e erro-padrão são nominais, de OLS com erros iid.
-      - Janela curta tem IC largo. Com 5 anos o IC da PB contém zero.
+      - A margem de incerteza é aproximada. Ele supõe que as oscilações de um ano para o outro são independentes e do mesmo tamanho.
+      - Janela curta dá margem de incerteza larga. Com 5 anos, a margem da Paraíba inclui zero, e não dá para afirmar se sobe ou cai.
       - O último ano pesa muito na inclinação.
     paridade:
       pb_inclinacao: 1.808
       pb_ic95: [-1.29, 4.91]
-
   - id: tendencia_inclinacao_10a
     nome: Tendência da produtividade em 10 anos
-    definicao: Inclinação de mínimos quadrados da produtividade nos últimos 10 anos, com IC 95%.
-    formula: OLS de produtividade sobre ano; sobe ou cai só se o IC 95% exclui zero
-    unidade: t/ha/ano
+    nome_tecnico: Mínimos quadrados com intervalo de 95%
+    definicao: >-
+      Quanto a produtividade aumentou ou diminuiu por ano, em média, nos últimos 10 anos. É a
+      inclinação de uma reta ajustada aos dados, com a margem de incerteza.
+    formula: >-
+      Reta ajustada à produtividade de cada ano (mínimos quadrados). O app só diz que sobe ou
+      cai quando a margem de incerteza não inclui zero.
+    unidade: t/ha por ano
     sentido: maior_melhor
+    periodicidade: anual
+    calculo: motor
     fonte:
       fonte_id: ibge_pam_1612
       ultimo_ano: 2023
     niveis: [uf, microrregiao]
     funcao: canavis.domain.tendencia.tendencia_janela
     tratamento_ausencia: >-
-      Anos não consecutivos ou valor ausente dão status serie_incompleta, sem interpolar.
+      Se faltar algum ano ou valor, a tendência não é calculada, sem interpolar.
     limitacoes:
-      - IC e erro-padrão são nominais, de OLS com erros iid.
+      - A margem de incerteza é aproximada. Ele supõe que as oscilações de um ano para o outro são independentes e do mesmo tamanho.
       - O último ano pesa na inclinação.
     paridade:
       pb_inclinacao: 0.490
       pb_ic95: [-0.24, 1.22]
-
   - id: tendencia_inclinacao_21a
     nome: Tendência da produtividade em 21 anos
-    definicao: Inclinação de mínimos quadrados da produtividade na série completa de 2003 a 2023, com IC 95%.
-    formula: OLS de produtividade sobre ano; sobe ou cai só se o IC 95% exclui zero
-    unidade: t/ha/ano
+    nome_tecnico: Mínimos quadrados com intervalo de 95%
+    definicao: >-
+      Quanto a produtividade aumentou ou diminuiu por ano, em média, na série completa de 2003
+      a 2023. É a inclinação de uma reta ajustada aos dados, com a margem de incerteza.
+    formula: >-
+      Reta ajustada à produtividade de cada ano (mínimos quadrados). O app só diz que sobe ou
+      cai quando a margem de incerteza não inclui zero.
+    unidade: t/ha por ano
     sentido: maior_melhor
+    periodicidade: anual
+    calculo: motor
     fonte:
       fonte_id: ibge_pam_1612
       ultimo_ano: 2023
     niveis: [uf, microrregiao]
     funcao: canavis.domain.tendencia.tendencia_janela
     tratamento_ausencia: >-
-      Anos não consecutivos ou valor ausente dão status serie_incompleta, sem interpolar.
+      Se faltar algum ano ou valor, a tendência não é calculada, sem interpolar.
     limitacoes:
-      - IC e erro-padrão são nominais, de OLS com erros iid.
-      - Mistura regimes diferentes e ignora quebra estrutural.
+      - A margem de incerteza é aproximada. Ele supõe que as oscilações de um ano para o outro são independentes e do mesmo tamanho.
+      - A série inteira mistura períodos diferentes e não considera uma possível mudança de patamar.
     paridade:
       pb_inclinacao: 0.396
       pb_ic95: [0.13, 0.66]
-
   - id: tendencia_inclinacao_sem_ultimo_ano
     nome: Tendência da produtividade sem o último ano
-    definicao: Mesma inclinação das janelas de 5 e 10 anos, descartando o último ano da série.
-    formula: OLS sobre a janela terminando no penúltimo ano
-    unidade: t/ha/ano
+    nome_tecnico: Mínimos quadrados com intervalo de 95%, na janela sem o último ano
+    definicao: >-
+      Mesma tendência das janelas de 5 e 10 anos, descartando o último ano da série. Mostra o
+      quanto a conclusão depende do último ano.
+    formula: Reta ajustada à produtividade da janela que termina no penúltimo ano (mínimos quadrados)
+    unidade: t/ha por ano
     sentido: maior_melhor
+    periodicidade: anual
+    calculo: motor
     fonte:
       fonte_id: ibge_pam_1612
       ultimo_ano: 2023
     niveis: [uf, microrregiao]
     funcao: canavis.domain.tendencia.tendencia_janela
     tratamento_ausencia: >-
-      Anos não consecutivos ou valor ausente dão status serie_incompleta, sem interpolar.
+      Se faltar algum ano ou valor, a tendência não é calculada, sem interpolar.
     limitacoes:
-      - IC e erro-padrão são nominais, de OLS com erros iid.
+      - A margem de incerteza é aproximada. Ele supõe que as oscilações de um ano para o outro são independentes e do mesmo tamanho.
       - Serve para medir a sensibilidade da inclinação ao último ano.
     paridade:
       pb_inclinacao_5a: 0.555
       pb_inclinacao_10a: 0.302
-
+  - id: tendencia_leitura_robusta
+    nome: Conferência da tendência com menos peso a anos atípicos
+    nome_tecnico: Theil-Sen (mediana das inclinações entre pares de anos)
+    definicao: >-
+      Refaz a tendência da produtividade de um jeito que dá menos peso a um ou dois anos muito
+      fora do padrão. Serve para conferir se o sentido de «sobe» ou «cai» se mantém.
+    formula: >-
+      Mediana das inclinações entre todos os pares de anos da janela. Se o sentido for o oposto
+      ao da tendência principal, o app avisa que a leitura depende de poucos anos.
+    unidade: t/ha por ano
+    sentido: maior_melhor
+    periodicidade: anual
+    calculo: motor
+    fonte:
+      fonte_id: ibge_pam_1612
+      ultimo_ano: 2023
+    niveis: [uf, microrregiao]
+    funcao: canavis.domain.tendencia.inclinacao_theil_sen
+    tratamento_ausencia: >-
+      Segue a mesma regra da tendência principal: com ano ou valor faltando, não é calculada.
+    limitacoes:
+      - É uma conferência, não substitui a tendência principal nem muda a palavra «sobe», «estável» ou «cai».
+      - A conferência só é feita quando a tendência principal diz «sobe» ou «cai».
+      - Com poucos anos, vários pares de anos dão inclinações parecidas, e a conferência perde poder de detectar problemas.
+  - id: preco_acucar_mundo_reais
+    nome: Açúcar do mundo em reais por tonelada, média da safra
+    definicao: >-
+      Preço mundial do açúcar em reais por tonelada, calculado mês a mês e resumido por safra.
+      A média usa os 12 meses anteriores ao início da safra (setembro a agosto), que é o preço
+      que a usina via ao planejar a safra. Como verificação, o app repete a conta com a média
+      dos sete meses da moagem (setembro a março).
+    formula: >-
+      Preço mensal do açúcar do Banco Mundial (US$/kg) × 1.000 × média mensal do dólar PTAX
+      (R$/US$). Safras ainda em andamento ficam de fora.
+    unidade: R$/t
+    sentido: neutro
+    periodicidade: por safra
+    calculo: motor
+    fonte:
+      fonte_id: worldbank
+    niveis: []
+    funcao: canavis.domain.sensibilidade.tabela_safras
+    tratamento_ausencia: >-
+      Se faltar algum mês da janela de preço, a safra fica fora da conta. Não interpola.
+    limitacoes:
+      - É o preço mundial do açúcar bruto, parecido com a bolsa ICE, mas não é o preço que a usina recebe.
+      - Está em reais de cada época, sem descontar a inflação.
+      - A licença do Banco Mundial permite o uso, e a bolsa ICE e o Yahoo não, por isso a bolsa não entra nesta conta.
+  - id: sensibilidade_mix_preco
+    nome: Relação entre o preço do açúcar e a fatia de açúcar
+    nome_tecnico: Correlação de Spearman e reta simples, com intervalos por reamostragem (bootstrap), probabilidade por permutação e ajuste de Holm
+    definicao: >-
+      Mede se, nas safras em que o açúcar valeu mais em reais, a usina destinou uma fatia maior
+      do ATR ao açúcar. A conta é exploratória: tem cerca de 20 safras e não separa o preço de
+      outros fatores.
+    formula: >-
+      Compara a ordem das safras pelo preço com a ordem pela fatia de açúcar e ajusta uma reta
+      simples. A margem de incerteza vem de 5.000 sorteios com reposição das safras, sempre
+      os mesmos, então o resultado se repete. O app repete a conta com a variação de um ano para o outro e com o
+      preço da moagem, e corrige a probabilidade pelas quatro leituras.
+    unidade: pontos percentuais por R$ 1.000/t
+    sentido: neutro
+    periodicidade: por safra
+    calculo: motor
+    fonte:
+      fonte_id: conab_cana
+    niveis: [uf]
+    funcao: canavis.domain.sensibilidade.sensibilidade_share_preco
+    tratamento_ausencia: >-
+      Safras sem fatia de açúcar ou sem os 12 meses de preço ficam fora. Com menos de 8 safras,
+      não calcula.
+    limitacoes:
+      - Mostra associação entre duas séries, nunca causa. Não diz que o preço faz a usina mudar o mix.
+      - Com cerca de 20 safras, a margem de incerteza é larga e só uma relação forte apareceria.
+      - Preço e fatia de açúcar podem andar juntos por motivos comuns, como câmbio, clima e contratos antigos.
+      - A fatia de açúcar de cada safra é a estimativa da Conab, e a fonte não informa quais já são o realizado.
+      - Resultado sem relação clara é um resultado, não falta de análise.
   - id: situacao_cobertura
     nome: Situação de cobertura do dado
-    definicao: Classifica cada fonte, território e ano em presente, sem_producao, suprimido ou sem_registro.
-    formula: classificar_situacao(quantidade, situacao_quantidade)
-    unidade: categoria
+    definicao: >-
+      Classifica cada fonte, território e ano em uma de quatro situações. Com produção: a fonte
+      informa quantidade positiva. Zero registrado: a fonte informa produção zero. Dado não
+      divulgado: o IBGE omitiu o valor por sigilo. Sem registro: a fonte não tem informação
+      para essa combinação.
+    formula: Classificação da quantidade informada pela fonte, sem cálculo numérico
+    unidade: situação
     sentido: neutro
+    periodicidade: anual
+    calculo: motor
     fonte:
       fonte_id: ibge_pam_1612
       ultimo_ano: 2023
     niveis: [uf, microrregiao, municipio]
     funcao: canavis.domain.cobertura.classificar_situacao
     tratamento_ausencia: >-
-      sem_producao é zero real registrado pela fonte. suprimido é valor omitido por sigilo.
-      sem_registro é combinação sem linha na fonte. Nenhuma das duas últimas vira zero.
+      Dado não divulgado e sem registro nunca viram zero. Só o zero registrado pela fonte entra
+      nas contas como zero.
     limitacoes:
-      - Quantidade ausente com situação presente é inconsistente e gera erro.
-      - Na PB em 2023, são 82 municípios com produção, 140 com zero registrado e 1 suprimido.
+      - Se a fonte informar que há produção mas vier sem quantidade, o app interrompe o cálculo em vez de adivinhar.
+      - Na Paraíba em 2023, são 82 municípios com produção, 140 com zero registrado e 1 com dado não divulgado.
     paridade:
       pb_2023:
         presente: 82
         sem_producao: 140
         suprimido: 1
+  - id: cambio_ptax
+    nome: Dólar PTAX (venda)
+    definicao: >-
+      Taxa de câmbio do dólar americano em reais, na venda, no fechamento do dia, divulgada
+      pelo Banco Central. É a média das taxas das operações do mercado interbancário,
+      ponderada pelo volume de vendas do dia, sem as operações fora do padrão do mercado.
+    formula: Valor publicado pelo Banco Central, sem cálculo no app
+    unidade: R$/US$
+    sentido: neutro
+    periodicidade: diária (dias úteis)
+    calculo: fonte
+    fonte:
+      fonte_id: bcb_sgs
+    niveis: []
+    tratamento_ausencia: >-
+      Fins de semana e feriados ficam sem cotação. Para converter o açúcar em reais, o app usa a
+      última cotação publicada até o dia.
+    limitacoes:
+      - É uma taxa de referência do mercado interbancário, não o valor de uma operação de câmbio da usina.
+      - A tela mostra a data da última coleta. O dado pode estar alguns dias atrás do mercado.
+  - id: preco_ice_acucar
+    nome: Açúcar nº 11 na bolsa ICE
+    definicao: >-
+      Preço de fechamento do contrato de açúcar bruto nº 11 negociado na bolsa ICE Futures U.S.
+      (Nova York), em centavos de dólar por libra-peso.
+    formula: Preço de fechamento copiado do Yahoo Finance, sem cálculo no app
+    unidade: US¢/lb
+    sentido: neutro
+    periodicidade: diária (dias de negociação)
+    calculo: fonte
+    fonte:
+      fonte_id: yahoo
+    niveis: []
+    tratamento_ausencia: >-
+      Dias sem negociação ficam sem preço. Não interpola.
+    limitacoes:
+      - O Yahoo Finance é fonte não oficial, e os termos dele não permitem uso comercial sem autorização.
+      - O app não separa os preços por vencimento do contrato.
+      - Se o Yahoo Finance falhar, a tela mostra o preço mundial mensal do açúcar do FMI, publicado no FRED. É outra medida, uma média mensal, e não substitui o fechamento diário.
+      - O preço não inclui prêmio, frete nem impostos.
+  - id: acucar_em_reais
+    nome: Açúcar em reais por tonelada
+    definicao: >-
+      Preço do açúcar nº 11 da bolsa ICE, em centavos de dólar por libra-peso, convertido para
+      reais por tonelada com o dólar PTAX.
+    formula: preço da ICE (US¢/lb) × 22,0462 × dólar PTAX (R$/US$)
+    unidade: R$/t
+    sentido: neutro
+    periodicidade: diária (dias de negociação)
+    calculo: motor
+    fonte:
+      fonte_id: yahoo
+    niveis: []
+    funcao: canavis_api.dominio.cenarios.reais_por_tonelada
+    tratamento_ausencia: >-
+      Para cada dia de ICE, usa o último dólar PTAX publicado até aquele dia. Se não houver PTAX
+      anterior ao primeiro dia de ICE, não converte. Não interpola.
+    limitacoes:
+      - É uma conversão aritmética, não é previsão.
+      - Não inclui prêmio, frete, impostos nem custo.
+      - O preço da ICE vem do Yahoo Finance, fonte não oficial, com a série mensal do FMI no FRED como alternativa.
+  - id: posicao_liquida_cot
+    nome: Posição líquida dos fundos no açúcar
+    definicao: >-
+      Contratos comprados menos contratos vendidos pelos fundos de investimento no açúcar nº 11,
+      segundo o relatório semanal COT (compromissos dos operadores) da CFTC, órgão regulador
+      dos mercados futuros dos Estados Unidos. A tela mostra também a posição dos produtores.
+    formula: contratos comprados − contratos vendidos, na data do relatório semanal
+    unidade: contratos
+    sentido: neutro
+    periodicidade: semanal
+    calculo: tela
+    fonte:
+      fonte_id: cftc
+    niveis: []
+    tratamento_ausencia: >-
+      Só calcula nas datas em que há compra e venda no mesmo relatório. Não interpola.
+    limitacoes:
+      - O relatório é semanal, refere-se a uma terça-feira e sai alguns dias depois.
+      - Mostra a posição dos fundos, não prevê preço.
+  - id: balanco_acucar_paises
+    nome: Açúcar por país
+    definicao: >-
+      Estimativas anuais do Departamento de Agricultura dos EUA (USDA) para produção,
+      exportações, importações, consumo humano e estoque final de açúcar, para Brasil, Índia,
+      Tailândia, China, União Europeia e Estados Unidos.
+    formula: Valor publicado pelo USDA, sem cálculo no app
+    unidade: mil t
+    sentido: neutro
+    periodicidade: anual
+    calculo: fonte
+    fonte:
+      fonte_id: usda_psd
+    niveis: []
+    tratamento_ausencia: >-
+      País ou ano sem valor no USDA fica sem barra no gráfico. Não interpola.
+    limitacoes:
+      - Os valores do ano mais recente são estimativas e podem mudar quando o USDA publica uma nova versão.
+      - Não há dado por UF nem por mês.
+grupos_de_fontes:
+  - id: producao-e-area
+    titulo: Produção e área
+    fontes: [ibge_pam_1612, conab_cana]
+  - id: precos-e-cambio
+    titulo: Preços e câmbio
+    fontes: [bcb_sgs, yahoo, fred, worldbank, cepea_esalq]
+  - id: mercado-mundial
+    titulo: Mercado mundial
+    fontes: [usda_psd, cftc]
+  - id: outras
+    titulo: Outras
+    fontes: [anp_vendas_etanol]
+fontes:
+  - fonte_id: ibge_pam_1612
+    nome: IBGE, Produção Agrícola Municipal (PAM)
+    licenca: >-
+      Os termos de uso do IBGE para este conjunto de dados não puderam ser confirmados. Veja
+      os termos no site da fonte.
+    termos_url: https://www.ibge.gov.br/acesso-informacao/acoes-e-programas/termos-de-uso.html
+    confirmada: false
+    nota: Produção até 2023, publicada com cerca de um ano de atraso.
+  - fonte_id: conab_cana
+    nome: Conab, série histórica da cana-de-açúcar
+    licenca: >-
+      O site da Conab informa a licença Creative Commons Atribuição-SemDerivações 3.0 para o
+      seu conteúdo. Os termos específicos desta série não foram confirmados; veja o site da
+      fonte.
+    termos_url: https://www.gov.br/conab/pt-br/acesso-a-informacao/dados-abertos
+    confirmada: false
+    nota: Todos os números da série são estimativa da Conab. A fonte não separa o realizado.
+  - fonte_id: anp_vendas_etanol
+    nome: ANP, vendas de etanol hidratado por município
+    licenca: >-
+      Os termos do portal da ANP permitem reproduzir o conteúdo sem fins lucrativos, citando a
+      fonte, e vedam o uso comercial para venda de serviços. O site informa a licença
+      Creative Commons Atribuição-SemDerivações 3.0.
+    termos_url: https://www.gov.br/anp/pt-br/acesso-a-informacao/termos-de-uso-privacidade-e-seguranca-1
+    confirmada: true
+    nota: Mede o consumo (vendas), não a produção.
+  - fonte_id: bcb_sgs
+    licenca: >-
+      Open Data Commons Open Database License (ODbL), conforme o Portal de Dados Abertos do
+      Banco Central. Permite copiar, usar e adaptar a base, citando a fonte. Bases derivadas
+      divulgadas ao público devem usar a mesma licença.
+    termos_url: https://opendatacommons.org/licenses/odbl/summary/
+    confirmada: true
+  - fonte_id: yahoo
+    licenca: >-
+      Os termos do Yahoo não permitem coletar dados por meios automáticos nem usá-los com fins
+      comerciais sem autorização. Os preços são da bolsa ICE Futures U.S., cujo site também
+      restringe a redistribuição.
+    termos_url: https://legal.yahoo.com/us/en/yahoo/terms/otos/index.html
+    confirmada: true
+    nota: Fonte não oficial.
+  - fonte_id: fred
+    licenca: >-
+      A série é do Fundo Monetário Internacional (FMI), com direitos autorais, e aparece no FRED
+      com permissão. Para uso além do pessoal, é preciso pedir permissão ao FMI.
+    termos_url: https://fred.stlouisfed.org/legal/
+    confirmada: true
+  - fonte_id: worldbank
+    licenca: >-
+      Creative Commons Atribuição 4.0 (CC BY 4.0), a licença padrão dos conjuntos de dados do
+      Banco Mundial. Permite o uso, inclusive comercial, citando a fonte.
+    termos_url: https://datacatalog.worldbank.org/public-licenses
+    confirmada: true
+  - fonte_id: cftc
+    licenca: >-
+      Informação do governo dos EUA em domínio público. A CFTC pede que seja citada como fonte.
+    termos_url: https://www.cftc.gov/WebPolicy/index.htm
+    confirmada: true
+  - fonte_id: usda_psd
+    licenca: >-
+      O site do USDA informa que a maior parte do seu conteúdo é de domínio público e pede
+      crédito ao «U.S. Department of Agriculture». O PSD Online não traz um aviso próprio.
+    termos_url: https://www.usda.gov/about-usda/policies-and-links
+    confirmada: false
+fontes_fora_do_app:
+  - fonte_id: cepea_esalq
+    nome: Cepea/Esalq, indicadores de etanol e açúcar
+    url: https://www.cepea.org.br/br/indicador/
+    licenca: >-
+      Creative Commons Atribuição-NãoComercial (CC BY-NC): uso permitido só para fins não
+      comerciais, citando o autor. O Cepea proíbe o uso comercial sem autorização expressa.
+    termos_url: https://www.cepea.org.br/br/licenca-de-uso-de-dados.aspx
+    confirmada: true
+    nota: Não é usada no app, por causa da licença não comercial.
+limitacoes_gerais:
+  - id: zero-registrado-x-nao-divulgado
+    titulo: Zero registrado não é o mesmo que dado não divulgado
+    texto: >-
+      Na Produção Agrícola Municipal (PAM) do IBGE, o traço (-) significa zero registrado, e as
+      marcas «...» e «X» significam dado não divulgado. Em 2023, a Paraíba tem 140 municípios
+      com zero registrado e 1 com dado não divulgado. Entre 2003 e 2023, são 2.860 casos de zero
+      registrado e 26 de dado não divulgado. O zero registrado entra nas contas e nos gráficos
+      como zero. O dado não divulgado aparece como «sem informação» e nunca vira zero. A taxa
+      de 62% de produtividade ausente nos municípios mistura os dois casos.
+    referencias: [ADR 0004 (errata), ADR 0008]
+  - id: produtividade-municipal-poucos-valores
+    titulo: A produtividade municipal tem poucos valores distintos
+    texto: >-
+      Em 2023, os 82 municípios paraibanos com produção têm 13 valores distintos de
+      produtividade, e 39% deles estão em exatamente 65,0 t/ha. Isso combina com uma estimativa
+      arredondada, mas essa explicação é uma hipótese: não foi conferida na documentação do IBGE.
+      A produtividade não diferencia os municípios. A área colhida carrega a informação, e por
+      isso a tela de municípios ordena por área.
+    referencias: [ADR 0004 (errata), jornada-e-rotas.md, seção 7.2]
+  - id: pam-2023
+    titulo: A PAM vai até 2023
+    texto: >-
+      O ano mais recente da Produção Agrícola Municipal (PAM) é 2023, publicado em 2024. Esse é
+      o ano a que o dado se refere, não o ano corrente. As fontes de mercado têm datas próprias,
+      mostradas na tela Mercado.
+    referencias: [ADR 0008]
+  - id: conab-estimativa
+    titulo: A Conab é estimativa em todas as safras
+    texto: >-
+      Todos os números da série da Conab vêm marcados pela própria Conab como estimativa, de 2005/06
+      a 2026/27. A fonte não informa quais safras já têm o número final, por isso o app trata todas
+      como «estimativa da Conab» e não marca nenhuma como realizada. A safra 2023/24 é associada ao ano 2023 por convenção do projeto. Isso
+      não afirma que os períodos sejam iguais, nem distribui a produção por mês. Os fatores de
+      conversão em ATR são premissas, não confirmadas em fonte pública.
+    referencias: [ADR 0008]
+  - id: tendencia-depende-do-ultimo-ano
+    titulo: A tendência depende do último ano
+    texto: >-
+      Sem 2023, a inclinação da Paraíba de 2013 a 2022 cai de +666 para +302 kg/ha por ano. Nas
+      janelas de 5 e 10 anos, a margem de incerteza inclui zero. Por isso o app só diz
+      «sobe» ou «cai» quando essa margem exclui zero, e avisa quando a leitura depende do
+      último ano.
+    referencias: [ADR 0004 (errata)]
+  - id: quebra-nao-confirmada
+    nome_tecnico: Teste de Chow em 2013, busca supF sem ponto fixo e correção por FDR entre as UFs
+    titulo: Mudança de patamar não confirmada
+    texto: >-
+      O app não afirma que houve uma mudança de patamar na produtividade. O ano de 2013 é uma
+      divisão exploratória: o ponto foi escolhido olhando a própria série, são só 21 anos, e os
+      testes estatísticos não confirmam uma quebra. O teste que compara antes e depois de 2013
+      dá probabilidade de 0,032 sem ajuste, e a busca sem ponto fixo não passa do valor crítico.
+      Ao corrigir pelo número de UFs testadas, a Paraíba fica em 0,061 e a divisão não se
+      sustenta. Falta de confirmação não prova que não houve mudança: significa só que não há
+      evidência suficiente.
+    referencias: [ADR 0009, ADR 0011]

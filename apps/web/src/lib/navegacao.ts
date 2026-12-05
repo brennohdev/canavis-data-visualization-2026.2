@@ -1,4 +1,5 @@
 import { useRouter, useRouterState } from "@tanstack/react-router";
+import { useEffect } from "react";
 import { CHAVES, ESCOPO, validarChaves, type Busca, type Rota } from "./busca";
 import { stringifyBuscaCanonica } from "./busca-url";
 import { herdarBusca } from "./persistencia";
@@ -16,6 +17,9 @@ const ROTA_POR_ID: Record<string, Rota> = {
 export function useRotaAtual(): Rota {
   const id = useRouterState({ select: (s) => s.matches[s.matches.length - 1]?.routeId ?? "/" });
   return ROTA_POR_ID[id] ?? "panorama";
+}
+export function useNaoEncontrada(): boolean {
+  return useRouterState({ select: (s) => s.matches.length <= 1 });
 }
 export function useBuscaAtual(): Partial<Busca> {
   const bruto = useRouterState({
@@ -65,4 +69,11 @@ export function useIrPara(): (destino: Rota, caminho: string) => void {
     const herdada = validarChaves(ESCOPO[destino], herdarBusca(atual, origem, destino));
     router.history.push(`${caminho}${stringifyBuscaCanonica(herdada)}`);
   };
+}
+export function useRolarParaAncora(pronto: boolean): void {
+  const ancora = useRouterState({ select: (s) => s.location.hash });
+  useEffect(() => {
+    if (!pronto || ancora === "") return;
+    document.getElementById(ancora)?.scrollIntoView?.();
+  }, [pronto, ancora]);
 }

@@ -24,10 +24,10 @@ test("o link copiado de /mercado com período reabre igual e mostra o selo das f
   await page.goto("/mercado?periodo=5a");
   const original = await resumo(page);
   expect(original.periodo).toBe("5a");
-  expect(original.graficos.length).toBeGreaterThanOrEqual(4);
+  expect(original.graficos).toHaveLength(3);
   expect(original.fontes.length).toBeGreaterThanOrEqual(4);
-  for (const selo of original.selos) expect(selo).toMatch(/Ao vivo|Snapshot|Fora do ar/);
-  await expect(page.getByText(/defasagem de \d+ dias?/).first()).toBeVisible();
+  for (const selo of original.selos) expect(selo).toMatch(/Ao vivo|Cópia salva|Fora do ar/);
+  await expect(page.getByText(/\d+ dias? de atraso/).first()).toBeVisible();
   await page.getByRole("button", { name: "Copiar link" }).click();
   await expect(page.getByText("Link copiado")).toBeVisible();
   const copiado = await page.evaluate(() => navigator.clipboard.readText());

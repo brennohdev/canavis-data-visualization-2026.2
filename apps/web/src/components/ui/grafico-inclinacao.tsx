@@ -39,7 +39,7 @@ export function GraficoInclinacao({
   unidade,
   linhas,
   fonteTexto,
-  nota = "Ponto cheio: janela até o último ano. Ponto vazado: a mesma janela sem o último ano. Só vale subir ou cair quando o intervalo exclui zero.",
+  nota = "Ponto cheio: janela até o último ano. Ponto vazado: a mesma janela sem o último ano. Só vale subir ou cair quando a margem de incerteza exclui zero.",
 }: GraficoInclinacaoProps) {
   const opcoes = useMemo<Plot.PlotOptions>(() => {
     const validas = linhas.filter(
@@ -113,7 +113,7 @@ export function GraficoInclinacao({
       tabela={
         <TabelaEquivalente
           legenda={`${titulo} (${unidade})`}
-          colunas={["Janela", "Inclinação", "Intervalo de 95%", "Leitura"]}
+          colunas={["Janela", "Inclinação", "Margem de incerteza", "Leitura"]}
           linhas={linhas.map((linha) => [
             linha.rotulo,
             linha.valor === null ? "sem informação" : NUMERO.format(linha.valor),

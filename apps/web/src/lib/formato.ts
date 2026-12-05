@@ -57,3 +57,6 @@ export function formatarHectares(valor: number | null): string {
 export function formatarDiferencaProdutividade(valor: number): string {
   return `${comSinal.format(valor)} t/ha`;
 }
+export function formatarNumeroCurto(valor: number): string {
+  return umaCasa.format(valor);
+}

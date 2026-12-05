@@ -4,6 +4,7 @@ from datetime import date, timedelta
 from canavis_api.aplicacao.consultar_fontes import ConsultarFontes
 from canavis_api.aplicacao.consultar_municipios import ConsultarMunicipios
 from canavis_api.aplicacao.consultar_panorama import ConsultarPanorama
+from canavis_api.aplicacao.preco_acucar import preco_de_referencia
 from canavis_api.aplicacao.portas import (
     CalculoIndicadores,
     IndicadoresRepositorio,
@@ -13,8 +14,8 @@ from canavis_api.dominio.erros import MercadoIndisponivel, TerritorioNaoEncontra
 from canavis_api.dominio.indicadores import IndicadorSerie, Nivel, Ordem, OrdenarMunicipios
 from canavis_api.dominio.insights import EngineInsights, Insight, Referencia
 from canavis_api.dominio.mercado import PontoSerie
+from canavis_api.dominio.territorio import rotulo_do_grupo
 
-_SERIES_PRECO = ("acucar_ny11_fechamento", "cambio_usd_brl")
 _PAISES = {"in": "Índia", "th": "Tailândia", "cn": "China"}
 _ATRIBUTOS = {"estoque_final": "estoques finais", "exportacoes": "exportações"}
 _SERIES_PSD = tuple(f"psd_{p}_{a}" for p in _PAISES for a in _ATRIBUTOS)
@@ -101,12 +102,12 @@ class ConsultarInsights:
             )
             contexto.update(
                 pares=pares,
-                referencia=f"referência do grupo {territorio.tier}",
+                referencia=f"média das UFs de porte parecido ({rotulo_do_grupo(territorio.tier)})",
                 desvio=valores.get("desvio_vs_grupo"),
             )
         else:
             contexto.update(
-                referencia="referência ponderada da seleção",
+                referencia="média ponderada da seleção",
                 desvio=valores.get("desvio_vs_selecao"),
             )
         if territorio.uf == "PB":
@@ -156,26 +157,22 @@ class ConsultarInsights:
         except MercadoIndisponivel:
             paises = []
             fontes_fora.append("USDA PSD")
-        try:
-            pontos = self._mercado.pontos(_SERIES_PRECO, hoje - timedelta(days=150), hoje)
-        except MercadoIndisponivel:
-            pontos = []
-        ice = {p.data: p.valor for p in pontos if p.serie_id == _SERIES_PRECO[0] and p.valor > 0}
-        ptax = {p.data: p.valor for p in pontos if p.serie_id == _SERIES_PRECO[1] and p.valor > 0}
-        comuns = sorted(ice.keys() & ptax.keys())
+        preco = preco_de_referencia(self._mercado, hoje)
         contexto = {"paises": _comparacoes_psd(paises, ano)}
-        if not comuns:
+        if preco is None:
             return contexto | {"fontes_fora": (*fontes_fora, "ICE/PTAX")}
-        ultima = comuns[-1]
-        alvo = ultima - timedelta(days=90)
-        base = next((d for d in reversed(comuns) if alvo - timedelta(days=7) <= d <= alvo), None)
-        if base is not None:
-            delta = 100 * (ice[ultima] * ptax[ultima] / (ice[base] * ptax[base]) - 1)
+        if preco.variacao_90_dias is not None:
             atraso = sum(
-                (ultima + timedelta(days=i)).weekday() < 5
-                for i in range(1, (hoje - ultima).days + 1)
+                (preco.data + timedelta(days=i)).weekday() < 5
+                for i in range(1, (hoje - preco.data).days + 1)
             )
-            contexto["mercado"] = (delta, ice[ultima], ptax[ultima], ultima.isoformat(), atraso)
+            contexto["mercado"] = (
+                preco.variacao_90_dias,
+                preco.ice,
+                preco.ptax,
+                preco.data.isoformat(),
+                atraso,
+            )
         return contexto | {"fontes_fora": tuple(fontes_fora)}
 
 

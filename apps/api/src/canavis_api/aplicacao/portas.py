@@ -2,9 +2,11 @@ from datetime import date
 from typing import Protocol
 
 from canavis_api.dominio.indicadores import (
+    Construcao,
     FonteGold,
     IndicadorSerie,
     LinhaIndustria,
+    CalculoSensibilidade,
     LinhaProducao,
     Metodologia,
     Nivel,
@@ -12,6 +14,7 @@ from canavis_api.dominio.indicadores import (
     Tendencia,
     Territorio,
 )
+from canavis_api.dominio.malha import Malha
 from canavis_api.dominio.mercado import FonteMercado, PontoSerie
 from canavis_api.dominio.producao import ProducaoUF
 from canavis_api.dominio.territorio import Uf
@@ -78,7 +81,21 @@ class CalculoIndicadores(Protocol):
         self, anidro_mil_l: float | None, hidratado_mil_l: float | None
     ) -> float | None: ...
     def tendencias(self, anos: list[int], valores: list[float | None]) -> tuple[Tendencia, ...]: ...
+    def sensibilidade_share_preco(
+        self,
+        shares: dict[int, float],
+        preco_usd_kg: list[tuple[date, float]],
+        cambio_brl_usd: list[tuple[date, float]],
+    ) -> CalculoSensibilidade: ...
 
 
 class CatalogoRepositorio(Protocol):
     def carregar(self) -> Metodologia: ...
+
+
+class ConstrucaoRepositorio(Protocol):
+    def carregar(self) -> Construcao | None: ...
+
+
+class MalhaRepositorio(Protocol):
+    def malha(self, nivel: Nivel) -> Malha | None: ...

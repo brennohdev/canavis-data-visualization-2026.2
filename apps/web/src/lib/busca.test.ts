@@ -148,3 +148,27 @@ describe("parâmetro inválido", () => {
     expect(ultimaBusca(router)).toEqual(expect.objectContaining({ ano: ANO_MAX }));
   });
 });
+
+describe("limites dos parâmetros de cenário", () => {
+  it.each([
+    ["meta", "40", 40],
+    ["meta", "100", 100],
+    ["cambio", "2", 2],
+    ["cambio", "10", 10],
+    ["ice", "5", 5],
+    ["ice", "60", 60],
+  ])("aceita %s=%s nos limites", (chave, bruto, esperado) => {
+    expect(validarBusca("cenarios", { [chave]: bruto })).toMatchObject({ [chave]: esperado });
+  });
+  it.each([
+    ["meta", "39.9"],
+    ["meta", "100.1"],
+    ["cambio", "1.99"],
+    ["cambio", "10.01"],
+    ["ice", "4.9"],
+    ["ice", "60.1"],
+  ])("rejeita %s=%s com aviso", (chave, bruto) => {
+    expect(validarBusca("cenarios", { [chave]: bruto })).not.toHaveProperty(chave);
+    expect(avisosDeBusca({ [chave]: bruto }, "cenarios").map((a) => a.parametro)).toEqual([chave]);
+  });
+});

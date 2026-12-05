@@ -37,7 +37,7 @@ Rotas com parâmetro de caminho: `/uf/:sigla`, `/microrregiao/:cod`, `/municipio
 | `/microrregiao/:cod` | Série e referência da microrregião, municípios | `ano`, `janela` | Clique em microrregião em `/uf/PB` |
 | `/municipios` | Base de cana dos municípios da PB: área, participação e quantidade (só PB) | `ano`, `micro`, `area_min`, `ordem` (`area`\|`participacao`\|`nome`; padrão `area`), `pagina` | Botão em `/uf/PB`; clique na microrregião |
 | `/municipio/:cod` | Retrato e série curta do município, com zero real e suprimido distintos | `ano` | Clique na linha de `/municipios` |
-| `/cenarios` | Parâmetros de hipótese e comparação base x alternativos | `uf`, `ano`, `meta`, `cambio`, `ice`, `janela`, `ref`, `base` | Menu; botão "simular" em `/uf/:sigla` |
+| `/cenarios` | Parâmetros de hipótese e comparação base x alternativos | `uf`, `ano`, `meta`, `cambio`, `ice`, `janela`, `ref` | Menu; botão "simular" em `/uf/:sigla` |
 | `/mercado` | Câmbio, ICE, balanço por país, COT, status das fontes | `periodo` (`3m`\|`12m`\|`5a`), `paises` (lista) | Menu; link no texto de cenário |
 | `/prioridades` | 3 casos prioritários com ação sugerida | `ano`, `uf`, `n` | Menu; abertura recomendada |
 | `/metodologia` | Fontes, definições, limitações, licenças, atualização | `ind` (âncora `#indicador`) | Rodapé de todas as telas e botão "?" na leitura |
@@ -118,16 +118,19 @@ leitura com **Descrever**, **Destacar** e **Sugerir**, antes do gráfico; (3) ev
 ```
 
 ### `/cenarios`
-
 ```
-│ UF [PB▾]  Ano  Referência  Janela                                    │
-│ P1 Meta (t/ha) [──●────] 65     P2 Câmbio [ ] ICE [ ]   Base [▾]     │
-│ Selo: "Cenário ativo"                      [voltar ao realizado]     │
-│ [ Painel de leitura (muda com os parâmetros) ]                       │
-│ Base x alternativos: barras lado a lado │ Tabela 3.2                 │
-│ Aviso fixo: hipóteses de leitura, não previsões                      │
+│ Ano  Referência  Janela  Meta (t/ha)  Câmbio  ICE      [Limpar] [Copiar link] │
+│ Selo: "Cenário: meta 70 t/ha, ..."                    [voltar ao realizado]  │
+│ H1: Paraíba em 2023: faltaram 5,3 t/ha para a meta de 70 t/ha                │
+│ [KPI produtividade] [KPI distância] [KPI anos atingidos] [KPI açúcar em R$]  │
+│ [ Painel de leitura aria-live (muda com os parâmetros) · Por que vejo isto? ] │
+│ COMPARAÇÃO: METAS   [Base] [Alt. 1] [Alt. 2] [Seu cenário]                   │
+│ COMPARAÇÃO: AÇÚCAR EM REAIS (não é previsão)   [Base] [Alt. 1] [Alt. 2] [Seu] │
+│ EVIDÊNCIA   série com linhas de meta │ barras de R$/t por cenário            │
+│ DETALHE     links para /mercado, /prioridades e a UF                         │
 ```
-
+`uf` só entra pela URL (vem de `/uf/:sigla`). A referência "participação" não define meta e cai em
+grupo, com aviso. O botão "Simular cenários" em `/uf/:sigla` leva para cá.
 ### `/prioridades`
 
 ```
@@ -267,7 +270,7 @@ Decisão para o app:
 | `/cenarios` | uf ano ref tier janela meta cambio ice | ano ref janela meta cambio ice | uf tier |
 | `/prioridades` | uf ano | ano | uf |
 | `/mercado` | periodo cambio ice | periodo cambio ice | nenhum |
-| `/metodologia` | nenhum | nenhum | nenhum (`ind` vira âncora `#ind`) |
+| `/metodologia` | nenhum | nenhum | nenhum (`ind` vira âncora do indicador: produtividade, participação e mix levam a `#produtividade_ponderada`, `#participacao_regional` e `#share_atr_acucar`) |
 
 ### 8.2 O que cada controle faz hoje
 | Controle | Efeito nesta entrega | Fica para a #33 |

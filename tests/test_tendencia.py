@@ -98,3 +98,28 @@ def test_por_janelas_devolve_com_e_sem_ultimo_ano(serie_pb):
     resultado = tendencia.tendencia_por_janelas(anos, valores)
     assert set(resultado) == {(j, s) for j in (5, 10, 21) for s in (False, True)}
     assert resultado[(10, False)]["inclinacao_t_ha_ano"] == pytest.approx(0.490, abs=0.001)
+
+
+def test_theil_sen_ignora_ponto_atipico_e_sinaliza_divergencia():
+    anos = list(range(2014, 2024))
+    valores = [10, 10, 10, 10, 10, 10, 10, 10, 10, 30]
+    r = tendencia.tendencia_janela(anos, valores, 10)
+    assert r["inclinacao_robusta_t_ha_ano"] == pytest.approx(0.0)
+    assert r["inclinacao_t_ha_ano"] > 0
+    assert tendencia.inclinacao_theil_sen([1, 2, 3, 4], [2, 4, 6, 8]) == pytest.approx(2.0)
+
+
+def test_theil_sen_concorda_em_serie_regular():
+    anos = list(range(2014, 2024))
+    r = tendencia.tendencia_janela(anos, [50 + 2 * i for i in range(10)], 10)
+    assert r["classe"] == "sobe"
+    assert r["robusta_concorda"] is True
+    assert r["inclinacao_robusta_t_ha_ano"] == pytest.approx(2.0)
+
+
+def test_robusta_so_se_aplica_a_sobe_ou_cai(serie_pb):
+    anos, valores = serie_pb
+    r = tendencia.tendencia_janela(anos, valores, 10)
+    assert r["classe"] == "estavel"
+    assert r["robusta_concorda"] is None
+    assert math.isfinite(r["inclinacao_robusta_t_ha_ano"])

@@ -22,7 +22,7 @@ export function TabelaPares({ legenda, colunaValor, linhas }: TabelaParesProps) 
               UF
             </th>
             <th scope="col" className="px-3 py-2 font-semibold">
-              Grupo de escala
+              Porte
             </th>
             <th scope="col" className="px-3 py-2 text-right font-semibold">
               {colunaValor}

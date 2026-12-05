@@ -21,7 +21,7 @@ const selo = cva(
 );
 const ROTULO: Record<EstadoFonte, string> = {
   ao_vivo: "Ao vivo",
-  snapshot: "Snapshot",
+  snapshot: "Cópia salva",
   fora: "Fora do ar",
 };
 const MARCA: Record<EstadoFonte, string> = {

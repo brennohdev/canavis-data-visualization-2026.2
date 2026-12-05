@@ -17,10 +17,10 @@ BASE = Contexto(
     ano=2023,
     produtividade=60,
     area=2000,
-    referencia="referência ponderada da seleção",
+    referencia="média ponderada da seleção",
     desvio=-12,
     pares=6,
-    fontes=(("IBGE PAM", 2023, "2023"), ("CONAB", 2026, "2026/27 (previsão)")),
+    fontes=(("IBGE PAM", 2023, "2023"), ("CONAB", 2026, "2026/27 (estimativa)")),
     municipios=(82, 140, 1, 0),
     serie=tuple((ano, 70.0) for ano in range(2014, 2023)) + ((2023, 60),),
     tendencias={
@@ -55,7 +55,10 @@ CASOS = {
 }
 
 
-@pytest.mark.parametrize("regra", tuple(CATALOGO["regras"]))
+REGRAS_DE_CENARIO = {"R17", "R18"}
+@pytest.mark.parametrize(
+    "regra", [r for r in CATALOGO["regras"] if r not in REGRAS_DE_CENARIO]
+)
 def test_cada_regra_tem_evidencia_e_texto(regra):
     encontrados = [i for c in CASOS.values() for i in avaliar(c, LIMITES) if i.regra_id == regra]
     assert encontrados
@@ -112,8 +115,8 @@ def test_r07_depende_da_sensibilidade_ao_ultimo_ano(classe_sem_ultimo, espera_no
     t5 = replace(BASE.tendencias[5], classe_sem_ultimo=classe_sem_ultimo)
     contexto = replace(BASE, tendencias=BASE.tendencias | {5: t5})
     alerta = next(i for i in avaliar(contexto, LIMITES) if i.regra_id == "R07")
-    assert ("A leitura depende de 2023." in alerta.limitacoes) is espera_nota
-    assert "Sem evidência confirmada de quebra estrutural." in alerta.limitacoes
+    assert ("A leitura muda sem o dado de 2023." in alerta.limitacoes) is espera_nota
+    assert "Os testes não confirmam uma mudança de patamar na série." in alerta.limitacoes
 
 
 def test_selecao_vazia_sugere_afrouxar_e_recusa_acao():
@@ -134,3 +137,17 @@ def test_r03_diferencia_defasagem_informativa_e_alerta(diferenca, severidade):
 def test_r09_informa_empate_no_topo():
     destaque = next(i for i in avaliar(BASE, LIMITES) if i.regra_id == "R09")
     assert "Empate técnico entre B e C." in destaque.limitacoes
+
+
+def test_r07_avisa_quando_a_leitura_robusta_diverge():
+    divergente = replace(
+        BASE,
+        tendencias={
+            5: Tendencia("sobe", 1, 0.1, 1.9, "estavel", False),
+            10: BASE.tendencias[10],
+        },
+    )
+    item = next(i for i in avaliar(divergente, LIMITES) if i.regra_id == "R07")
+    assert any("menos peso a anos atípicos" in nota and "5 anos" in nota for nota in item.limitacoes)
+    padrao = next(i for i in avaliar(BASE, LIMITES) if i.regra_id == "R07")
+    assert not any("atípicos" in nota for nota in padrao.limitacoes)

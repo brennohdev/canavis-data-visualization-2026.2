@@ -2,11 +2,19 @@ import { z } from "zod";
 export const ANO_MIN = 2003;
 export const ANO_MAX = 2023;
 export const ANO_PADRAO = ANO_MAX;
+export const LIMITES_META = { min: 40, max: 100 } as const;
+export const LIMITES_CAMBIO = { min: 2, max: 10 } as const;
+export const LIMITES_ICE = { min: 5, max: 60 } as const;
 export const REFS = ["selecao", "grupo", "participacao"] as const;
 export const TIERS = {
   grande: "grande escala industrial",
   media: "media escala",
   pequena: "pequena/marginal",
+} as const;
+export const ROTULO_DO_TIER = {
+  grande: "grande porte",
+  media: "médio porte",
+  pequena: "pequeno porte",
 } as const;
 export const INDS = ["produtividade", "participacao", "mix"] as const;
 export const JANELAS = [5, 10, 21] as const;
@@ -79,9 +87,9 @@ export const VALIDADORES: { [K in ChaveBusca]-?: z.ZodType<NonNullable<Busca[K]>
   tier: daLista(Object.keys(TIERS) as TierSlug[]),
   ind: daLista(INDS),
   janela: z.preprocess(numeroDe, daLista(JANELAS)),
-  meta: decimal(1, 200),
-  cambio: decimal(1, 20),
-  ice: decimal(1, 100),
+  meta: decimal(LIMITES_META.min, LIMITES_META.max),
+  cambio: decimal(LIMITES_CAMBIO.min, LIMITES_CAMBIO.max),
+  ice: decimal(LIMITES_ICE.min, LIMITES_ICE.max),
   micro: z.string().regex(/^\d{5}$/),
   area_min: inteiro(0),
   ordem: daLista(ORDENS),
