@@ -5,19 +5,19 @@ description = "Benchmarking regional da produção de cana-de-açúcar na Paraí
 readme = "README.md"
 requires-python = ">=3.13"
 dependencies = [
-    "pandas>=3.0.6",
-    "requests>=2.34.2",
-    "pyyaml>=6.0.2",
-    "openpyxl>=3.1.5",
-    "pyarrow>=25.0.1",
+    "pandas==3.0.6",
+    "requests==2.34.2",
+    "pyyaml==6.0.3",
+    "openpyxl==3.1.5",
+    "pyarrow==25.0.1",
 ]
 
 [project.optional-dependencies]
 notebooks = [
-    "jupyter>=1.1.1",
-    "matplotlib>=3.11.2",
-    "statsmodels>=0.14.0",
-    "scipy>=1.11.0",
+    "jupyter==1.1.1",
+    "matplotlib==3.11.2",
+    "statsmodels==0.15.0",
+    "scipy==1.18.1",
 ]
 # API da Etapa 3 (FastAPI + DuckDB). Fica fora de `dependencies` para não
 # contaminar o núcleo do pipeline (ADR 0003, ADR 0018).
@@ -26,7 +26,7 @@ api = [
     "uvicorn[standard]==0.54.0",
     "duckdb==2.0.1",
 ]
-dev = ["pytest>=8.3.0", "ruff==0.17.6", "httpx==0.29.0"]
+dev = ["pytest==9.1.1", "ruff==0.17.6", "httpx==0.29.0"]
 
 [project.scripts]
 canavis-pipeline = "canavis.pipeline.runner:main"
