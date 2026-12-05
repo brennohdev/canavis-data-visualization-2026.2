@@ -11,7 +11,7 @@ export type TabelaMunicipiosProps = Omit<ComponentProps<"table">, "className" | 
 const SITUACOES: Record<string, string> = {
   presente: "Com produção",
   sem_producao: "Sem produção",
-  suprimido: "Dado suprimido",
+  suprimido: "Dado não divulgado",
   sem_registro: "Sem registro",
 };
 function Situacao({ situacao }: { situacao: string }) {

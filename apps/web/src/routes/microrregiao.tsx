@@ -1,6 +1,9 @@
+import { FONTE_PAM } from "@/lib/fontes";
 import { useCallback, useMemo } from "react";
-import { Carregando, ErroCarga } from "@/components/dados/estado-consulta";
+import { Carregando, ErroCarga, EstadoAusente } from "@/components/dados/estado-consulta";
+import { DefinicoesDaTela } from "@/components/dados/definicoes-da-tela";
 import { EstadoDaVisao } from "@/components/dados/estado-da-visao";
+import { InterpretacaoModelo } from "@/components/dados/interpretacao-modelo";
 import { Kpi } from "@/components/dados/kpi";
 import { Legenda, ItemLegenda } from "@/components/dados/legenda";
 import { LinkRota } from "@/components/dados/link-rota";
@@ -18,10 +21,12 @@ import { Texto } from "@/components/ui/texto";
 import { ErroApi } from "@/lib/api";
 import type { Janela, Ref } from "@/lib/busca";
 import {
+  useTentarDeNovo,
   useInsights,
   useMunicipios,
   usePanorama,
   useSerie,
+  useTendencias,
   useTerritorios,
 } from "@/lib/consultas";
 import {
@@ -32,6 +37,7 @@ import {
   formatarProdutividade,
 } from "@/lib/formato";
 import { linhasDeInclinacao } from "@/lib/inclinacao";
+import { lerTendencia } from "@/lib/tendencias";
 import { useBuscaAtual, useIrPara } from "@/lib/navegacao";
 import {
   MINIMO_PRODUTORES,
@@ -39,9 +45,9 @@ import {
   nomeCurto,
   valorDoIndicador,
 } from "@/lib/pam";
-const FONTE = "Fonte: IBGE, Pesquisa Agrícola Municipal (SIDRA 1612). Cálculos CanaVis.";
 export function TelaMicrorregiao({ cod, ano, referencia }: { cod: string; ano: number; referencia: Ref }) {
   const busca = useBuscaAtual();
+  const tentarDeNovo = useTentarDeNovo();
   const irPara = useIrPara();
   const janela: Janela = busca.janela ?? 10;
   const territorio = `microrregiao:${cod}`;
@@ -51,6 +57,10 @@ export function TelaMicrorregiao({ cod, ano, referencia }: { cod: string; ano: n
   const panoramaPB = usePanorama("uf:25", ano);
   const serie = useSerie(territorio, "produtividade_t_ha");
   const seriePB = useSerie("uf:25", "produtividade_t_ha");
+  const tendencias = useTendencias("microrregiao", "PB", janela);
+  const tendenciaDaMicro = tendencias.data?.itens.find((item) => item.territorio_id === territorio);
+  const leituraDaTendencia =
+    tendenciaDaMicro === undefined ? undefined : lerTendencia(tendenciaDaMicro, janela);
   const municipios = useMunicipios(ano, "area_colhida_ha", "desc", cod);
   const insights = useInsights(territorio, ano, referencia);
   const dados = panorama.data;
@@ -104,7 +114,9 @@ export function TelaMicrorregiao({ cod, ano, referencia }: { cod: string; ano: n
     (id: string) => irPara("municipio", `/municipio/${id.replace("municipio:", "")}`),
     [irPara],
   );
-  const emFalha = [panorama, municipios].find((consulta) => consulta.isError);
+  const consultasDaTela = [panorama, serie, seriePB, municipios, insights];
+  const emFalha = consultasDaTela.find((consulta) => consulta.isError);
+  const inexistente = panorama.error instanceof ErroApi && panorama.error.status === 404;
   const titulo =
     produtividade === null
       ? `${nome} em ${ano}: sem dado de produtividade`
@@ -126,10 +138,21 @@ export function TelaMicrorregiao({ cod, ano, referencia }: { cod: string; ano: n
           de cana desta microrregião.
         </p>
       </CabecalhoPagina>
-      {emFalha !== undefined && (
-        <ErroCarga mensagem={emFalha.error instanceof ErroApi ? emFalha.error.message : undefined} />
+      {inexistente && (
+        <EstadoAusente titulo={`Não encontramos a microrregião ${cod}`}>
+          <p>Confira o código no endereço ou escolha a microrregião na tela da Paraíba.</p>
+          <LinkRota destino="uf" sigla="PB">
+            Ver a Paraíba
+          </LinkRota>
+        </EstadoAusente>
       )}
-      {panorama.isPending && <Carregando />}
+      {emFalha !== undefined && !inexistente && (
+        <ErroCarga
+          mensagem={emFalha.error instanceof ErroApi ? emFalha.error.message : undefined}
+          aoTentarDeNovo={tentarDeNovo}
+        />
+      )}
+      {panorama.isPending && <Carregando aoTentarDeNovo={tentarDeNovo} />}
       {dados !== undefined && (
         <Grade colunas="indicadores">
           <Kpi
@@ -172,11 +195,17 @@ export function TelaMicrorregiao({ cod, ano, referencia }: { cod: string; ano: n
           />
         </Grade>
       )}
-      <PainelInsights insights={insights.data} carregando={insights.isPending} />
+      <PainelInsights
+        insights={insights.data}
+        carregando={insights.isPending}
+        aoTentarDeNovo={tentarDeNovo}
+      />
       <Secao rotulo="Evidência">
         <Grade colunas="pares">
           <Card>
-            {(serie.isPending || seriePB.isPending) && <Carregando altura="grafico" />}
+            {(serie.isPending || seriePB.isPending) && (
+              <Carregando altura="grafico" aoTentarDeNovo={tentarDeNovo} />
+            )}
             {serie.isSuccess && seriePB.isSuccess && (
               <GraficoSerieAnual
                 titulo="A produtividade da microrregião acompanha a da Paraíba?"
@@ -188,26 +217,41 @@ export function TelaMicrorregiao({ cod, ano, referencia }: { cod: string; ano: n
                 referencia={linhaPB}
                 destaque={destaque}
                 formatarValor={formatarProdutividade}
-                fonteTexto={FONTE}
+                fonteTexto={FONTE_PAM}
               />
             )}
           </Card>
           <Card>
-            {serie.isPending && <Carregando altura="grafico" />}
+            {serie.isPending && <Carregando altura="grafico" aoTentarDeNovo={tentarDeNovo} />}
             {serie.isSuccess && (
               <GraficoInclinacao
-                titulo={`A tendência dos últimos ${janela} anos é de alta, ou o intervalo inclui zero?`}
-                subtitulo="Inclinação em t/ha por ano, com intervalo de 95%. Estável quer dizer que o intervalo inclui zero."
+                titulo={`A tendência dos últimos ${janela} anos é de alta, ou a margem de incerteza inclui zero?`}
+                subtitulo="Inclinação em t/ha por ano, com a margem de incerteza. Estável quer dizer que a margem inclui zero."
                 alt={`Inclinação da produtividade de ${nome} na janela de ${janela} anos: ${linhasInclinacao.map((linha) => `${linha.rotulo}, ${PALAVRA_CLASSE[linha.classe]}`).join("; ")}.`}
                 unidade="t/ha por ano"
                 linhas={linhasInclinacao}
-                fonteTexto={`${FONTE} Janela escolhida na barra de filtros.`}
+                fonteTexto={`${FONTE_PAM} Janela escolhida na barra de filtros.`}
               />
             )}
           </Card>
         </Grade>
+        {leituraDaTendencia !== undefined && (
+          <Card>
+            <InterpretacaoModelo
+              diz={[`${nome}, últimos ${janela} anos. ${leituraDaTendencia.frase}`]}
+              avisos={leituraDaTendencia.avisos}
+              naoDiz={[
+                "Não diz que a produtividade vai continuar nesse ritmo. O CanaVis não faz previsão.",
+                "Não explica o motivo da subida ou da queda, como clima, variedade ou manejo.",
+                "Estável não é o mesmo que sem mudança: é falta de evidência para afirmar mudança.",
+              ]}
+            />
+          </Card>
+        )}
         <Card>
-          {municipios.isPending && <Carregando altura="grafico" />}
+          {municipios.isPending && (
+            <Carregando altura="grafico" aoTentarDeNovo={tentarDeNovo} />
+          )}
           {municipios.isSuccess && produtores < MINIMO_PRODUTORES && (
             <>
               <Texto role="status">
@@ -221,7 +265,7 @@ export function TelaMicrorregiao({ cod, ano, referencia }: { cod: string; ano: n
             <>
               <GraficoRanking
                 titulo="Quais municípios concentram a área de cana desta microrregião?"
-                subtitulo={`Área colhida em ${ano} (ha) e participação na área da Paraíba. Zero registrado aparece como 0; dado suprimido aparece hachurado.`}
+                subtitulo={`Área colhida em ${ano} (ha) e participação na área da Paraíba. Zero registrado aparece como 0; dado não divulgado aparece hachurado.`}
                 alt={`Barras horizontais de área colhida dos ${itens.length} municípios da microrregião em ${ano}, da maior para a menor.`}
                 unidade="área colhida (ha) e participação"
                 colunaRotulo="Município"
@@ -229,10 +273,10 @@ export function TelaMicrorregiao({ cod, ano, referencia }: { cod: string; ano: n
                 cor="marca"
                 aoSelecionar={abrirMunicipio}
                 clicavel="Clique em uma barra para abrir o município."
-                fonteTexto={FONTE}
+                fonteTexto={FONTE_PAM}
               />
               <Legenda titulo="Como ler a ausência">
-                <ItemLegenda padrao="ausente">Sem informação (dado suprimido): nunca é zero</ItemLegenda>
+                <ItemLegenda padrao="ausente">Sem informação (dado não divulgado): nunca é zero</ItemLegenda>
               </Legenda>
             </>
           )}
@@ -261,6 +305,7 @@ export function TelaMicrorregiao({ cod, ano, referencia }: { cod: string; ano: n
           </LinkRota>
         </Card>
       </Secao>
+      <DefinicoesDaTela rota="microrregiao" />
       <EstadoDaVisao rota="microrregiao" busca={busca} />
     </Pagina>
   );

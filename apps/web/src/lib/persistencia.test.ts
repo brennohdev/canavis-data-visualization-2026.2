@@ -125,7 +125,8 @@ describe("persistência de filtros entre rotas", () => {
     expect(herdarBusca(naMicro, "microrregiao", "uf")).toEqual({ ref: "selecao" });
   });
   it("ind vira âncora só em metodologia", () => {
-    expect(ancoraDeIndicador({ ind: "mix" }, "metodologia")).toBe("mix");
+    expect(ancoraDeIndicador({ ind: "mix" }, "metodologia")).toBe("share_atr_acucar");
+    expect(ancoraDeIndicador({ ind: "produtividade" }, "metodologia")).toBe("produtividade_ponderada");
     expect(ancoraDeIndicador({ ind: "mix" }, "uf")).toBeUndefined();
     expect(ancoraDeIndicador({}, "metodologia")).toBeUndefined();
   });

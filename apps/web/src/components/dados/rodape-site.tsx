@@ -10,12 +10,13 @@ export function RodapeSite() {
           <SimboloCanaVis tamanho="pequeno" />
           <div className="space-y-1 text-sm text-texto-secundario">
             <p>
-              <span className="font-semibold text-texto">Fontes:</span> IBGE PAM (SIDRA 1612), CONAB,
-              ANP, Banco Central (PTAX), ICE açúcar nº 11 via Yahoo Finance e FRED, USDA PSD e CFTC.
+              <span className="font-semibold text-texto">Fontes:</span> IBGE (Produção Agrícola
+              Municipal), Conab, ANP, Banco Central (dólar PTAX), açúcar nº 11 da bolsa ICE (via
+              Yahoo Finance e FRED), USDA e CFTC.
             </p>
             <p>
-              Produção da PAM até {ANO_MAX}. Cada fonte de mercado informa a própria data na tela
-              Mercado. Elaboração: CanaVis, Etapa 3.
+              Produção municipal do IBGE até {ANO_MAX}. Cada fonte de mercado informa a própria
+              data na tela Mercado. Veja licenças e datas na Metodologia.
             </p>
           </div>
         </div>

@@ -1,5 +1,7 @@
+import { FONTE_PAM } from "@/lib/fontes";
 import { useMemo } from "react";
-import { Carregando, ErroCarga } from "@/components/dados/estado-consulta";
+import { Carregando, ErroCarga, EstadoAusente } from "@/components/dados/estado-consulta";
+import { DefinicoesDaTela } from "@/components/dados/definicoes-da-tela";
 import { EstadoDaVisao } from "@/components/dados/estado-da-visao";
 import { Kpi } from "@/components/dados/kpi";
 import { LinkRota } from "@/components/dados/link-rota";
@@ -14,6 +16,7 @@ import { Texto } from "@/components/ui/texto";
 import { ErroApi } from "@/lib/api";
 import type { Ref } from "@/lib/busca";
 import {
+  useTentarDeNovo,
   useInsights,
   useMunicipios,
   usePanorama,
@@ -28,15 +31,15 @@ import {
 } from "@/lib/formato";
 import { useBuscaAtual } from "@/lib/navegacao";
 import { nomeCurto, valorDoIndicador } from "@/lib/pam";
-const FONTE = "Fonte: IBGE, Pesquisa Agrícola Municipal (SIDRA 1612). Cálculos CanaVis.";
 const SITUACAO: Record<string, string> = {
   presente: "Com produção",
   sem_producao: "Zero registrado: sem produção",
-  suprimido: "Sem informação: dado suprimido pelo IBGE",
+  suprimido: "Sem informação: dado não divulgado pelo IBGE",
   sem_registro: "Sem registro no ano",
 };
 export function TelaMunicipio({ cod, ano, referencia }: { cod: string; ano: number; referencia: Ref }) {
   const busca = useBuscaAtual();
+  const tentarDeNovo = useTentarDeNovo();
   const territorio = `municipio:${cod}`;
   const nomes = useTerritorios("municipio", "PB");
   const nome = nomeCurto(
@@ -47,6 +50,9 @@ export function TelaMunicipio({ cod, ano, referencia }: { cod: string; ano: numb
   const municipios = useMunicipios(ano, "area_colhida_ha", "desc");
   const insights = useInsights(territorio, ano, referencia);
   const dados = panorama.data;
+  const consultasDaTela = [panorama, area, municipios, insights];
+  const emFalha = consultasDaTela.find((consulta) => consulta.isError);
+  const inexistente = panorama.error instanceof ErroApi && panorama.error.status === 404;
   const situacao = dados?.situacao ?? "";
   const ehZero = situacao === "sem_producao";
   const semInformacao = situacao === "suprimido" || situacao === "sem_registro";
@@ -63,7 +69,7 @@ export function TelaMunicipio({ cod, ano, referencia }: { cod: string; ano: numb
     return { ano, rotulo: `${ano}: ${formatarHectares(ponto.valor)}` };
   }, [pontos, ano]);
   const titulo = semInformacao
-    ? `${nome} em ${ano}: sem informação, dado suprimido`
+    ? `${nome} em ${ano}: sem informação, dado não divulgado`
     : ehZero
       ? `${nome} em ${ano}: zero registrado, sem produção de cana`
       : `${nome} em ${ano}: ${formatarHectares(dados?.area_colhida_ha ?? null)} de cana, ${formatarPercentual(participacao)} da área da Paraíba`;
@@ -77,12 +83,19 @@ export function TelaMunicipio({ cod, ano, referencia }: { cod: string; ano: numb
           {SITUACAO[situacao] ?? ""}. A área colhida é a medida para comparar municípios.
         </p>
       </CabecalhoPagina>
-      {panorama.isError && (
+      {inexistente && (
+        <EstadoAusente titulo={`Não encontramos o município ${cod}`}>
+          <p>Confira o código no endereço ou escolha o município na lista da Paraíba.</p>
+          <LinkRota destino="municipios">Ver os municípios</LinkRota>
+        </EstadoAusente>
+      )}
+      {emFalha !== undefined && !inexistente && (
         <ErroCarga
-          mensagem={panorama.error instanceof ErroApi ? panorama.error.message : undefined}
+          mensagem={emFalha.error instanceof ErroApi ? emFalha.error.message : undefined}
+          aoTentarDeNovo={tentarDeNovo}
         />
       )}
-      {panorama.isPending && <Carregando />}
+      {panorama.isPending && <Carregando aoTentarDeNovo={tentarDeNovo} />}
       {dados !== undefined && (
         <Grade colunas="indicadores">
           <Kpi
@@ -112,14 +125,18 @@ export function TelaMunicipio({ cod, ano, referencia }: { cod: string; ano: numb
           />
         </Grade>
       )}
-      <PainelInsights insights={insights.data} carregando={insights.isPending} />
+      <PainelInsights
+        insights={insights.data}
+        carregando={insights.isPending}
+        aoTentarDeNovo={tentarDeNovo}
+      />
       <Secao rotulo="Evidência">
         <Card>
-          {area.isPending && <Carregando altura="grafico" />}
+          {area.isPending && <Carregando altura="grafico" aoTentarDeNovo={tentarDeNovo} />}
           {area.isSuccess && (
             <GraficoSerieAnual
               titulo="A área de cana neste município cresceu, ficou estável ou encolheu?"
-              subtitulo="Área colhida (ha) por ano, ligada por linhas retas. Zero registrado aparece como 0; dado suprimido fica hachurado."
+              subtitulo="Área colhida (ha) por ano, ligada por linhas retas. Zero registrado aparece como 0; dado não divulgado fica hachurado."
               alt={`Linha da área colhida de ${nome} por ano, em hectares. ${destaque?.rotulo ?? `Em ${ano}, sem informação.`}`}
               unidade="ha"
               rotuloSerie={nome}
@@ -127,7 +144,7 @@ export function TelaMunicipio({ cod, ano, referencia }: { cod: string; ano: numb
               baseZero
               destaque={destaque}
               formatarValor={formatarHectares}
-              fonteTexto={FONTE}
+              fonteTexto={FONTE_PAM}
             />
           )}
           <Texto tom="secundario" tamanho="pequeno">
@@ -136,6 +153,7 @@ export function TelaMunicipio({ cod, ano, referencia }: { cod: string; ano: numb
           </Texto>
         </Card>
       </Secao>
+      <DefinicoesDaTela rota="municipio" />
       <EstadoDaVisao rota="municipio" busca={busca} />
     </Pagina>
   );

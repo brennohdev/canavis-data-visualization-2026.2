@@ -38,6 +38,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/cenarios/simular": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Simular */
+        get: operations["simular_api_v1_cenarios_simular_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/saude": {
         parameters: {
             query?: never;
@@ -81,6 +98,23 @@ export interface paths {
         };
         /** Territorios */
         get: operations["territorios_api_v1_territorios_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/territorios/malha": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Malha */
+        get: operations["malha_api_v1_territorios_malha_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -174,6 +208,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/indicadores/tendencias": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Tendencias */
+        get: operations["tendencias_api_v1_indicadores_tendencias_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/indicadores/sensibilidade-mix": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Sensibilidade Mix */
+        get: operations["sensibilidade_mix_api_v1_indicadores_sensibilidade_mix_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/municipios": {
         parameters: {
             query?: never;
@@ -183,6 +251,57 @@ export interface paths {
         };
         /** Municipios */
         get: operations["municipios_api_v1_municipios_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/filtros/municipios/sugestao": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Municipios */
+        get: operations["municipios_api_v1_filtros_municipios_sugestao_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/filtros/panorama/sugestao": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Panorama */
+        get: operations["panorama_api_v1_filtros_panorama_sugestao_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/filtros/prioridades/sugestao": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Prioridades */
+        get: operations["prioridades_api_v1_filtros_prioridades_sugestao_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -280,6 +399,68 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** AreaMalhaResposta */
+        AreaMalhaResposta: {
+            /** Territorio Id */
+            territorio_id: string;
+            /** Geometria */
+            geometria: {
+                [key: string]: unknown;
+            };
+        };
+        /** AtualizacaoResposta */
+        AtualizacaoResposta: {
+            /** Periodo De Referencia Ate */
+            periodo_de_referencia_ate: number | null;
+            /** Ultima Coleta */
+            ultima_coleta: string | null;
+            /** Processado Em */
+            processado_em: string | null;
+        };
+        /** CenarioMetaResposta */
+        CenarioMetaResposta: {
+            /**
+             * Id
+             * @enum {string}
+             */
+            id: "base" | "alt1" | "alt2" | "ativo";
+            /** Rotulo */
+            rotulo: string;
+            /** Meta T Ha */
+            meta_t_ha: number;
+            /** Distancia T Ha */
+            distancia_t_ha: number;
+            /** Distancia Pct */
+            distancia_pct: number;
+            /** Anos Atingidos */
+            anos_atingidos: number;
+            /** Anos Total */
+            anos_total: number;
+            leitura: components["schemas"]["InsightResposta"];
+        };
+        /** CenarioPrecoResposta */
+        CenarioPrecoResposta: {
+            /**
+             * Id
+             * @enum {string}
+             */
+            id: "base" | "alt1" | "alt2" | "ativo";
+            /** Rotulo */
+            rotulo: string;
+            /** Ice Us Centavos Lb */
+            ice_us_centavos_lb: number;
+            /** Cambio Reais Por Us */
+            cambio_reais_por_us: number;
+            /** Us Por T */
+            us_por_t: number;
+            /** Reais Por T */
+            reais_por_t: number;
+            /** Variacao Base Pct */
+            variacao_base_pct: number | null;
+            /** Variacao 90 Dias Pct */
+            variacao_90_dias_pct: number | null;
+            leitura: components["schemas"]["InsightResposta"];
+        };
         /** CoberturaMunicipiosResposta */
         CoberturaMunicipiosResposta: {
             /** Presente */
@@ -296,6 +477,11 @@ export interface components {
             /** Detail */
             detail: string;
         };
+        /**
+         * FiltroSugerido
+         * @enum {string}
+         */
+        FiltroSugerido: "area_min" | "micro" | "tier" | "ano" | "uf";
         /** FonteDadosResposta */
         FonteDadosResposta: {
             /** Fonte Id */
@@ -329,6 +515,35 @@ export interface components {
             url: string;
             /** Licenca */
             licenca: string | null;
+        };
+        /** FonteMetodologiaResposta */
+        FonteMetodologiaResposta: {
+            /** Fonte Id */
+            fonte_id: string;
+            /** Nome */
+            nome: string;
+            /** Url */
+            url: string;
+            /** Licenca */
+            licenca: string | null;
+            /** Termos Url */
+            termos_url: string | null;
+            /** Termos Confirmados */
+            termos_confirmados: boolean;
+            /** Nao Oficial */
+            nao_oficial: boolean;
+            /** Em Uso */
+            em_uso: boolean;
+            /** Nota */
+            nota: string | null;
+            /** Grupo Id */
+            grupo_id: string;
+            /** Ultimo Ano */
+            ultimo_ano: number | null;
+            /** Dado Ate */
+            dado_ate: string | null;
+            /** Coletado Em */
+            coletado_em: string | null;
         };
         /** FonteResposta */
         FonteResposta: {
@@ -371,6 +586,13 @@ export interface components {
             /** Fontes */
             fontes: components["schemas"]["FonteDadosResposta"][];
         };
+        /** GrupoDeFontesResposta */
+        GrupoDeFontesResposta: {
+            /** Id */
+            id: string;
+            /** Titulo */
+            titulo: string;
+        };
         /** IndicadorCatalogoResposta */
         IndicadorCatalogoResposta: {
             /** Id */
@@ -385,6 +607,8 @@ export interface components {
             unidade: string;
             /** Sentido */
             sentido: string;
+            /** Periodicidade */
+            periodicidade: string;
             /** Fonte Id */
             fonte_id: string;
             /** Ultimo Ano */
@@ -395,6 +619,8 @@ export interface components {
             tratamento_ausencia: string;
             /** Limitacoes */
             limitacoes: string[];
+            /** Nome Tecnico */
+            nome_tecnico?: string | null;
         };
         /**
          * IndicadorRanking
@@ -486,6 +712,61 @@ export interface components {
             /** Situacao */
             situacao: string;
         };
+        /** LeituraSensibilidadeResposta */
+        LeituraSensibilidadeResposta: {
+            /**
+             * Base
+             * @enum {string}
+             */
+            base: "niveis" | "variacoes";
+            /**
+             * Janela Preco
+             * @enum {string}
+             */
+            janela_preco: "antes" | "durante";
+            /** Status */
+            status: string;
+            /** N */
+            n: number;
+            /** Rho */
+            rho: number | null;
+            /** Rho Ic95 Inferior */
+            rho_ic95_inferior: number | null;
+            /** Rho Ic95 Superior */
+            rho_ic95_superior: number | null;
+            /** Inclinacao */
+            inclinacao: number | null;
+            /** Inclinacao Ic95 Inferior */
+            inclinacao_ic95_inferior: number | null;
+            /** Inclinacao Ic95 Superior */
+            inclinacao_ic95_superior: number | null;
+            /** Passo Do Preco */
+            passo_do_preco: number | null;
+            /** P Permutacao */
+            p_permutacao: number | null;
+            /** P Ajustado */
+            p_ajustado: number | null;
+            /** Leitura */
+            leitura: ("positiva" | "negativa" | "sem_relacao_clara" | "sinal_isolado") | null;
+        };
+        /** LimitacaoGeralResposta */
+        LimitacaoGeralResposta: {
+            /** Id */
+            id: string;
+            /** Titulo */
+            titulo: string;
+            /** Texto */
+            texto: string;
+            /** Nome Tecnico */
+            nome_tecnico?: string | null;
+        };
+        /** MalhaResposta */
+        MalhaResposta: {
+            /** Atribuicao */
+            atribuicao: string;
+            /** Areas */
+            areas: components["schemas"]["AreaMalhaResposta"][];
+        };
         /** MercadoResposta */
         MercadoResposta: {
             /** Fontes */
@@ -499,10 +780,17 @@ export interface components {
         MetodologiaResposta: {
             /** Versao */
             versao: number;
+            atualizacao: components["schemas"]["AtualizacaoResposta"];
             /** Parametros */
             parametros: components["schemas"]["ParametroResposta"][];
             /** Indicadores */
             indicadores: components["schemas"]["IndicadorCatalogoResposta"][];
+            /** Limitacoes */
+            limitacoes: components["schemas"]["LimitacaoGeralResposta"][];
+            /** Grupos De Fontes */
+            grupos_de_fontes: components["schemas"]["GrupoDeFontesResposta"][];
+            /** Fontes */
+            fontes: components["schemas"]["FonteMetodologiaResposta"][];
         };
         /** MixResposta */
         MixResposta: {
@@ -562,6 +850,24 @@ export interface components {
             status: string;
             /** Origem */
             origem: string;
+        };
+        /** PontoAnualResposta */
+        PontoAnualResposta: {
+            /** Ano */
+            ano: number;
+            /** Valor */
+            valor: number;
+        };
+        /** PontoDaFaixaResposta */
+        PontoDaFaixaResposta: {
+            /** Preco Reais T */
+            preco_reais_t: number;
+            /** Central */
+            central: number;
+            /** Inferior */
+            inferior: number;
+            /** Superior */
+            superior: number;
         };
         /** PontoIndicadorResposta */
         PontoIndicadorResposta: {
@@ -636,6 +942,17 @@ export interface components {
              */
             status: "ok" | "base_insuficiente";
         };
+        /** SafraSensibilidadeResposta */
+        SafraSensibilidadeResposta: {
+            /** Ano */
+            ano: number;
+            /** Safra */
+            safra: string;
+            /** Share Atr Acucar */
+            share_atr_acucar: number;
+            /** Preco Reais T */
+            preco_reais_t: number;
+        };
         /** SaudeResposta */
         SaudeResposta: {
             /** Status */
@@ -647,6 +964,26 @@ export interface components {
              * @default []
              */
             fontes: components["schemas"]["FonteSaudeResposta"][];
+        };
+        /** SensibilidadeMixResposta */
+        SensibilidadeMixResposta: {
+            /** Uf */
+            uf: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "ok" | "dados_insuficientes" | "mercado_indisponivel";
+            /** Fonte Preco */
+            fonte_preco: string;
+            /** Fonte Cambio */
+            fonte_cambio: string;
+            /** Safras */
+            safras: components["schemas"]["SafraSensibilidadeResposta"][];
+            /** Leituras */
+            leituras: components["schemas"]["LeituraSensibilidadeResposta"][];
+            /** Faixa */
+            faixa: components["schemas"]["PontoDaFaixaResposta"][];
         };
         /** SerieIndicadorResposta */
         SerieIndicadorResposta: {
@@ -673,6 +1010,49 @@ export interface components {
             /** Pontos */
             pontos: components["schemas"]["PontoResposta"][];
         };
+        /** SimulacaoResposta */
+        SimulacaoResposta: {
+            /** Uf */
+            uf: string;
+            /** Territorio */
+            territorio: string;
+            /** Ano */
+            ano: number;
+            /** Produtividade T Ha */
+            produtividade_t_ha: number;
+            /** Grupo */
+            grupo: string;
+            /** Inicio Janela */
+            inicio_janela: number;
+            /** Fim Janela */
+            fim_janela: number;
+            /** Ativo */
+            ativo: boolean;
+            /** Metas */
+            metas: components["schemas"]["CenarioMetaResposta"][];
+            /** Precos */
+            precos: components["schemas"]["CenarioPrecoResposta"][];
+            /** Serie */
+            serie: components["schemas"]["PontoAnualResposta"][];
+            /** Data Preco */
+            data_preco: string | null;
+            /** Leitura */
+            leitura: components["schemas"]["InsightResposta"][];
+        };
+        /** SugestaoFiltroResposta */
+        SugestaoFiltroResposta: {
+            filtro: components["schemas"]["FiltroSugerido"];
+            /** Resultados */
+            resultados: number;
+            /** Valor */
+            valor: string | null;
+        };
+        /** SugestaoResposta */
+        SugestaoResposta: {
+            /** Resultados */
+            resultados: number;
+            sugestao: components["schemas"]["SugestaoFiltroResposta"] | null;
+        };
         /** TendenciaResposta */
         TendenciaResposta: {
             /** Janela */
@@ -697,6 +1077,50 @@ export interface components {
             classe: string;
             /** Status */
             status: string;
+            /** Inclinacao Robusta T Ha Ano */
+            inclinacao_robusta_t_ha_ano: number | null;
+            /** Robusta Concorda */
+            robusta_concorda: boolean | null;
+        };
+        /** TendenciaTerritorioResposta */
+        TendenciaTerritorioResposta: {
+            /** Territorio Id */
+            territorio_id: string;
+            /** Nome */
+            nome: string;
+            /** Status */
+            status: string;
+            /**
+             * Classe
+             * @enum {string}
+             */
+            classe: "sobe" | "estavel" | "cai" | "indisponivel";
+            /** Classe Sem Ultimo Ano */
+            classe_sem_ultimo_ano: string | null;
+            /** Inclinacao T Ha Ano */
+            inclinacao_t_ha_ano: number | null;
+            /** Ic95 Inferior */
+            ic95_inferior: number | null;
+            /** Ic95 Superior */
+            ic95_superior: number | null;
+            /** Inclinacao Robusta T Ha Ano */
+            inclinacao_robusta_t_ha_ano: number | null;
+            /** Robusta Concorda */
+            robusta_concorda: boolean | null;
+            /** N */
+            n: number;
+            /** Ano Inicial */
+            ano_inicial: number | null;
+            /** Ano Final */
+            ano_final: number | null;
+        };
+        /** TendenciasResposta */
+        TendenciasResposta: {
+            nivel: components["schemas"]["Nivel"];
+            /** Janela */
+            janela: number;
+            /** Itens */
+            itens: components["schemas"]["TendenciaTerritorioResposta"][];
         };
         /** TerritorioResposta */
         TerritorioResposta: {
@@ -829,6 +1253,60 @@ export interface operations {
             };
         };
     };
+    simular_api_v1_cenarios_simular_get: {
+        parameters: {
+            query?: {
+                uf?: string;
+                ano?: number | null;
+                ref?: "selecao" | "grupo";
+                meta?: number | null;
+                cambio?: number | null;
+                ice?: number | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SimulacaoResposta"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroResposta"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroResposta"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroResposta"];
+                };
+            };
+        };
+    };
     saude_api_v1_saude_get: {
         parameters: {
             query?: never;
@@ -906,6 +1384,47 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["TerritoriosResposta"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroResposta"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroResposta"];
+                };
+            };
+        };
+    };
+    malha_api_v1_territorios_malha_get: {
+        parameters: {
+            query: {
+                nivel: components["schemas"]["Nivel"];
+                uf?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MalhaResposta"];
                 };
             };
             /** @description Unprocessable Content */
@@ -1164,6 +1683,106 @@ export interface operations {
             };
         };
     };
+    tendencias_api_v1_indicadores_tendencias_get: {
+        parameters: {
+            query: {
+                nivel: components["schemas"]["Nivel"];
+                uf?: string | null;
+                janela?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TendenciasResposta"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroResposta"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroResposta"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroResposta"];
+                };
+            };
+        };
+    };
+    sensibilidade_mix_api_v1_indicadores_sensibilidade_mix_get: {
+        parameters: {
+            query: {
+                uf: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SensibilidadeMixResposta"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroResposta"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroResposta"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroResposta"];
+                };
+            };
+        };
+    };
     municipios_api_v1_municipios_get: {
         parameters: {
             query?: {
@@ -1186,6 +1805,158 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["MunicipiosResposta"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroResposta"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroResposta"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroResposta"];
+                };
+            };
+        };
+    };
+    municipios_api_v1_filtros_municipios_sugestao_get: {
+        parameters: {
+            query?: {
+                uf?: string;
+                ano?: number | null;
+                micro?: string | null;
+                area_min?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SugestaoResposta"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroResposta"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroResposta"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroResposta"];
+                };
+            };
+        };
+    };
+    panorama_api_v1_filtros_panorama_sugestao_get: {
+        parameters: {
+            query: {
+                ano: number;
+                tier?: ("grande" | "media" | "pequena") | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SugestaoResposta"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroResposta"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroResposta"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroResposta"];
+                };
+            };
+        };
+    };
+    prioridades_api_v1_filtros_prioridades_sugestao_get: {
+        parameters: {
+            query: {
+                ano: number;
+                uf?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SugestaoResposta"];
                 };
             };
             /** @description Not Found */

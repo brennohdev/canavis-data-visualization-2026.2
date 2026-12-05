@@ -3,7 +3,7 @@
     {
       "regra_id": "R01",
       "funcao": "descrever",
-      "texto": "Recorte: Paraíba, 2023. Produtividade de 60,00 t/ha (IBGE PAM, 2023).",
+      "texto": "Paraíba, 2023: produtividade de 60,00 t/ha (IBGE, Produção Agrícola Municipal).",
       "severidade": "info",
       "evidencias": {
         "ano": 2023,
@@ -14,7 +14,7 @@
     {
       "regra_id": "R02",
       "funcao": "descrever",
-      "texto": "Referência em 2023: referência ponderada da seleção, com 6 UFs com dados.",
+      "texto": "Em 2023, a referência é a média ponderada da seleção, com 6 UFs com dados.",
       "severidade": "info",
       "evidencias": {
         "pares": 6,
@@ -25,7 +25,7 @@
     {
       "regra_id": "R03",
       "funcao": "descrever",
-      "texto": "Último período por fonte: IBGE PAM: 2023; CONAB: 2026/27 (previsão).",
+      "texto": "Último período por fonte: IBGE PAM: 2023; CONAB: 2026/27 (estimativa).",
       "severidade": "atencao",
       "evidencias": {
         "defasagem_anos": 3
@@ -49,7 +49,7 @@
     {
       "regra_id": "R05",
       "funcao": "destacar",
-      "texto": "Em 2023, a produtividade ficou 12,00% abaixo de referência ponderada da seleção.",
+      "texto": "Em 2023, a produtividade ficou 12,00% abaixo da média ponderada da seleção.",
       "severidade": "atencao",
       "evidencias": {
         "ano": 2023,
@@ -72,14 +72,14 @@
     {
       "regra_id": "R07",
       "funcao": "destacar",
-      "texto": "Até 2023, as tendências diferem: 1,00 t/ha/ano em 5 anos (IC 95% de 0,10 a 1,90) e -1,00 t/ha/ano em 10 anos (IC 95% de -1,90 a -0,10).",
+      "texto": "Até 2023, o ritmo de variação depende da janela: 1,00 t/ha por ano nos últimos 5 anos (margem de incerteza: de 0,10 a 1,90) e -1,00 t/ha por ano nos últimos 10 anos (margem de incerteza: de -1,90 a -0,10).",
       "severidade": "atencao",
       "evidencias": {
         "ano": 2023
       },
       "limitacoes": [
-        "A leitura depende de 2023.",
-        "Sem evidência confirmada de quebra estrutural."
+        "A leitura muda sem o dado de 2023.",
+        "Os testes não confirmam uma mudança de patamar na série."
       ]
     },
     {
@@ -97,7 +97,7 @@
     {
       "regra_id": "R09",
       "funcao": "destacar",
-      "texto": "Em 2023, a produtividade das microrregiões da PB variou de 40,00 t/ha (A) a 60,00 t/ha (B, C).",
+      "texto": "Em 2023, a produtividade das microrregiões da Paraíba variou de 40,00 t/ha (A) a 60,00 t/ha (B, C).",
       "severidade": "atencao",
       "evidencias": {
         "minimo": 40,
@@ -117,13 +117,13 @@
         "mediana_pct": 40
       },
       "limitacoes": [
-        "Fatores CONSECANA são premissas a confirmar."
+        "Os fatores do CONSECANA usados na conversão para ATR são premissas ainda não confirmadas."
       ]
     },
     {
       "regra_id": "R11",
       "funcao": "destacar",
-      "texto": "Até 2023-12-22, o açúcar em reais subiu 15,00% em cerca de 90 dias (ICE 22,00 US¢/lb; PTAX R$ 5,00).",
+      "texto": "Até 22/12/2023, o açúcar em reais subiu 15,00% em cerca de 90 dias (ICE a 22,00 US¢/lb e dólar PTAX a R$ 5,00).",
       "severidade": "atencao",
       "evidencias": {
         "variacao_pct": 15
@@ -153,7 +153,7 @@
     {
       "regra_id": "R15",
       "funcao": "destacar",
-      "texto": "Na safra 2023/24, o USDA estima exportações de Índia 10,00% maior que na safra anterior.",
+      "texto": "Na safra 2023/24, o Departamento de Agricultura dos EUA (USDA) estima exportações 10,00% maiores que na safra anterior (país: Índia).",
       "severidade": "atencao",
       "evidencias": {
         "pais": "Índia",
@@ -164,13 +164,13 @@
     {
       "regra_id": "R16",
       "funcao": "destacar",
-      "texto": "A série até 2023 tem um ponto candidato a mudança de regime em 2013.",
+      "texto": "A série de produtividade até 2023 aparece dividida em dois patamares a partir de 2013.",
       "severidade": "atencao",
       "evidencias": {
         "ano_candidato": 2013
       },
       "limitacoes": [
-        "Resultado exploratório; sem confirmação estatística."
+        "É uma divisão exploratória: os testes estatísticos não confirmam uma quebra."
       ]
     }
   ],
@@ -178,7 +178,7 @@
     {
       "regra_id": "R01",
       "funcao": "descrever",
-      "texto": "Nenhum registro com produtividade atende ao recorte. Tente escolher outro ano ou ampliar a janela.",
+      "texto": "Não há produtividade registrada para este recorte. Tente escolher outro ano ou ampliar a janela.",
       "severidade": "info",
       "evidencias": {
         "ano": 2023,
@@ -201,7 +201,7 @@
     {
       "regra_id": "R01",
       "funcao": "descrever",
-      "texto": "Recorte: Paraíba, 2023. Produtividade de 60,00 t/ha (IBGE PAM, 2023).",
+      "texto": "Paraíba, 2023: produtividade de 60,00 t/ha (IBGE, Produção Agrícola Municipal).",
       "severidade": "info",
       "evidencias": {
         "ano": 2023,
@@ -212,20 +212,20 @@
     {
       "regra_id": "R02",
       "funcao": "descrever",
-      "texto": "Referência em 2023: referência ponderada da seleção, com 4 UFs com dados.",
+      "texto": "Em 2023, a referência é a média ponderada da seleção, com 4 UFs com dados.",
       "severidade": "info",
       "evidencias": {
         "pares": 4,
         "ano": 2023
       },
       "limitacoes": [
-        "Grupo com poucos pares; leitura frágil."
+        "Grupo com poucas UFs; leitura frágil."
       ]
     },
     {
       "regra_id": "R03",
       "funcao": "descrever",
-      "texto": "Último período por fonte: IBGE PAM: 2023; CONAB: 2026/27 (previsão). Dados indisponíveis: ICE/PTAX.",
+      "texto": "Último período por fonte: IBGE PAM: 2023; CONAB: 2026/27 (estimativa). Dados indisponíveis: ICE/PTAX.",
       "severidade": "atencao",
       "evidencias": {
         "defasagem_anos": 3
@@ -249,7 +249,7 @@
     {
       "regra_id": "R05",
       "funcao": "descrever",
-      "texto": "Em 2023, a produtividade ficou 12,00% abaixo de referência ponderada da seleção.",
+      "texto": "Em 2023, a produtividade ficou 12,00% abaixo da média ponderada da seleção.",
       "severidade": "info",
       "evidencias": {
         "ano": 2023,
@@ -260,7 +260,7 @@
     {
       "regra_id": "R09",
       "funcao": "destacar",
-      "texto": "Em 2023, a produtividade das microrregiões da PB variou de 40,00 t/ha (A) a 60,00 t/ha (B, C).",
+      "texto": "Em 2023, a produtividade das microrregiões da Paraíba variou de 40,00 t/ha (A) a 60,00 t/ha (B, C).",
       "severidade": "atencao",
       "evidencias": {
         "minimo": 40,

@@ -36,12 +36,18 @@ Copie `.env.example` para `.env` (ignorado pelo git) se quiser alterar algo.
 | `CANAVIS_DATA_DIR` | `data/processed` (`/app/data/processed` na imagem) | Pasta dos parquet da gold |
 | `CANAVIS_STATIC_DIR` | `apps/web/dist` (`/app/static` na imagem) | Build do React servido pela API |
 | `CANAVIS_EXTERNAL_DIR` | `data/external` (`/app/data/external` na imagem) | Snapshots das fontes internacionais |
+| `CANAVIS_GEO_DIR` | `data/geo` (`/app/data/geo` na imagem) | Contornos das UFs e das microrregiões da PB usados nos mapas |
 | `CANAVIS_INTL_LIVE` | `0` | `1` liga o modo ao vivo de `/mercado/cambio` e `/mercado/acucar` |
 | `CANAVIS_SOURCES_FILE` | `config/sources.yaml` | Configuração das fontes lida pelo modo ao vivo |
 | `CANAVIS_CATALOG_FILE` | `config/indicadores.yaml` (`/app/config/indicadores.yaml` na imagem) | Catálogo de indicadores lido por `/metodologia` e `/indicadores/panorama` |
 | `CANAVIS_QUERY_TIMEOUT_S` | `5.0` | Tempo máximo de cada consulta ao DuckDB; acima disso a API responde 503 |
 
 A porta é fixa em 7860, no comando do uvicorn no `Dockerfile`; a API não lê variável de porta.
+
+## Malhas dos mapas
+Os contornos já estão versionados em `data/geo/`. Para baixar de novo do IBGE, simplificar e conferir
+os códigos contra `dim_territorio`: `.venv/bin/python scripts/baixar_malhas.py`. O mapa não chama
+nenhum servidor externo: a API serve esses arquivos em `/api/v1/territorios/malha`.
 
 ## Rotas da API
 

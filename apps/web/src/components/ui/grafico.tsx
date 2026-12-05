@@ -23,6 +23,7 @@ export interface GraficoProps extends VariantProps<typeof pergunta> {
   fontes?: readonly FonteMercado[];
   fonteTexto?: string;
   clicavel?: string;
+  legenda?: ReactNode;
   nota?: string;
   aoMontar?: (svg: SVGSVGElement | HTMLElement) => void | (() => void);
 }
@@ -39,6 +40,7 @@ export function Grafico({
   fontes = [],
   fonteTexto,
   clicavel,
+  legenda,
   nota,
   enfase,
   aoMontar,
@@ -91,6 +93,7 @@ export function Grafico({
         )}
       </figcaption>
       <div ref={area} role="img" aria-label={alt} className="w-full text-texto-secundario" />
+      {legenda}
       <RodapeFonte fontes={fontes} />
       {fonteTexto !== undefined && (
         <p className="border-t border-borda-suave pt-3 text-sm text-texto-secundario">

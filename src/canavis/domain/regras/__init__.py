@@ -12,6 +12,7 @@ class Tendencia:
     inferior: float | None
     superior: float | None
     classe_sem_ultimo: str | None = None
+    robusta_concorda: bool | None = None
 
     @property
     def direcao(self) -> str | None:
@@ -30,7 +31,7 @@ class Contexto:
     ano: int
     produtividade: float | None = None
     area: float | None = None
-    referencia: str = "seleção"
+    referencia: str = "média ponderada da seleção"
     pares: int | None = None
     desvio: float | None = None
     fontes: tuple[tuple[str, int, str], ...] = ()
@@ -69,6 +70,7 @@ class Limiares:
     atraso_dias_uteis: int
     variacao_paises: float
     area_min_ha: float
+    dominancia_pct: float
 
     def __post_init__(self) -> None:
         for campo in fields(self):
@@ -97,6 +99,9 @@ def numero(valor: float) -> str:
     return f"{valor:.2f}".replace(".", ",")
 
 
+def data_br(iso: str) -> str:
+    ano, mes, dia = iso[:10].split("-")
+    return f"{dia}/{mes}/{ano}"
 def variacao(atual: float, anterior: float | None) -> float | None:
     return None if anterior is None or anterior <= 0 else 100 * (atual - anterior) / anterior
 
@@ -104,16 +109,16 @@ def variacao(atual: float, anterior: float | None) -> float | None:
 def descrever(c: Contexto, l: Limiares) -> list[Insight]:
     ano = c.ano
     if c.produtividade is None:
-        texto = "Nenhum registro com produtividade atende ao recorte. Tente escolher outro ano ou ampliar a janela."
+        texto = "Não há produtividade registrada para este recorte. Tente escolher outro ano ou ampliar a janela."
     else:
         texto = (
-            f"Recorte: {c.territorio}, {ano}. Produtividade de "
-            f"{numero(c.produtividade)} t/ha (IBGE PAM, {ano})."
+            f"{c.territorio}, {ano}: produtividade de "
+            f"{numero(c.produtividade)} t/ha (IBGE, Produção Agrícola Municipal)."
         )
     itens = [Insight("R01", "descrever", texto, "info", {"ano": ano, "territorio": c.territorio})]
     if c.pares is not None:
-        nota = ("Grupo com poucos pares; leitura frágil.",) if c.pares < l.pares_min else ()
-        texto = f"Referência em {ano}: {c.referencia}, com {c.pares} UFs com dados."
+        nota = ("Grupo com poucas UFs; leitura frágil.",) if c.pares < l.pares_min else ()
+        texto = f"Em {ano}, a referência é a {c.referencia}, com {c.pares} UFs com dados."
         itens.append(
             Insight("R02", "descrever", texto, "info", {"pares": c.pares, "ano": ano}, nota)
         )
@@ -168,11 +173,11 @@ def comparacoes(c: Contexto, l: Limiares) -> list[Insight]:
         d = abs(c.desvio)
         lado = "acima" if c.desvio > 0 else "abaixo"
         if d < l.desvio_alinhado:
-            leitura = "em linha com"
+            leitura = "em linha com a"
         elif d < l.desvio_destaque:
-            leitura = f"{numero(d)}% ligeiramente {lado} de"
+            leitura = f"{numero(d)}% ligeiramente {lado} da"
         else:
-            leitura = f"{numero(d)}% {lado} de"
+            leitura = f"{numero(d)}% {lado} da"
         texto = f"Em {c.ano}, a produtividade ficou {leitura} {c.referencia}."
         forte = d >= l.desvio_destaque and (c.pares is None or c.pares >= l.pares_min)
         itens.append(
@@ -231,14 +236,24 @@ def comparacoes(c: Contexto, l: Limiares) -> list[Insight]:
     ):
         notas = []
         if any(t.classe_sem_ultimo and t.classe_sem_ultimo != t.classe for t in (t5, t10)):
-            notas.append(f"A leitura depende de {c.ano}.")
+            notas.append(f"A leitura muda sem o dado de {c.ano}.")
+        divergentes = [
+            f"{janela} anos"
+            for janela, t in ((5, t5), (10, t10))
+            if t.robusta_concorda is False
+        ]
+        if divergentes:
+            notas.append(
+                f"Dando menos peso a anos atípicos, o sentido não se confirma nos últimos "
+                f"{' e '.join(divergentes)}."
+            )
         if not c.quebra_confirmada:
-            notas.append("Sem evidência confirmada de quebra estrutural.")
+            notas.append("Os testes não confirmam uma mudança de patamar na série.")
         texto = (
-            f"Até {c.ano}, as tendências diferem: {numero(t5.inclinacao)} t/ha/ano em 5 anos "
-            f"(IC 95% de {numero(t5.inferior)} a {numero(t5.superior)}) e "
-            f"{numero(t10.inclinacao)} t/ha/ano em 10 anos "
-            f"(IC 95% de {numero(t10.inferior)} a {numero(t10.superior)})."
+            f"Até {c.ano}, o ritmo de variação depende da janela: {numero(t5.inclinacao)} t/ha por ano "
+            f"nos últimos 5 anos (margem de incerteza: de {numero(t5.inferior)} a "
+            f"{numero(t5.superior)}) e {numero(t10.inclinacao)} t/ha por ano nos últimos 10 anos "
+            f"(margem de incerteza: de {numero(t10.inferior)} a {numero(t10.superior)})."
         )
         itens.append(_destaque("R07", texto, {"ano": c.ano}, *notas))
     if len(c.micros) >= l.microrregioes_min:
@@ -249,7 +264,7 @@ def comparacoes(c: Contexto, l: Limiares) -> list[Insight]:
             base = sorted(n for n, v in c.micros if v == pior)
             notas = (f"Empate técnico entre {' e '.join(topo)}.",) if len(topo) > 1 else ()
             texto = (
-                f"Em {c.ano}, a produtividade das microrregiões da PB variou de "
+                f"Em {c.ano}, a produtividade das microrregiões da Paraíba variou de "
                 f"{numero(pior)} t/ha ({', '.join(base)}) a {numero(melhor)} t/ha "
                 f"({', '.join(topo)})."
             )
@@ -272,7 +287,7 @@ def avaliar(c: Contexto, l: Limiares) -> tuple[Insight, ...]:
                 )
             )
         else:
-            situacao = " (previsão)" if c.previsao else ""
+            situacao = " (estimativa da Conab)" if c.previsao else ""
             texto = (
                 f"Na safra {c.safra}{situacao}, o açúcar representa {numero(c.share)}% "
                 f"do ATR de {c.territorio}; mediana das UFs: {numero(mediana)}%."
@@ -282,7 +297,7 @@ def avaliar(c: Contexto, l: Limiares) -> tuple[Insight, ...]:
                     "R10",
                     texto,
                     {"share_atr_pct": c.share, "mediana_pct": mediana},
-                    "Fatores CONSECANA são premissas a confirmar.",
+                    "Os fatores do CONSECANA usados na conversão para ATR são premissas ainda não confirmadas.",
                 )
             )
     alta = False
@@ -295,10 +310,10 @@ def avaliar(c: Contexto, l: Limiares) -> tuple[Insight, ...]:
                 and data[:4] in (str(c.ano), str(c.ano + 1))
             )
             direcao = "subiu" if delta > 0 else "caiu"
-            notas = (f"Último dado de {data}.",) if atraso > l.atraso_dias_uteis else ()
+            notas = (f"Último dado de {data_br(data)}.",) if atraso > l.atraso_dias_uteis else ()
             texto = (
-                f"Até {data}, o açúcar em reais {direcao} {numero(abs(delta))}% em "
-                f"cerca de 90 dias (ICE {numero(ice)} US¢/lb; PTAX R$ {numero(ptax)})."
+                f"Até {data_br(data)}, o açúcar em reais {direcao} {numero(abs(delta))}% em "
+                f"cerca de 90 dias (ICE a {numero(ice)} US¢/lb e dólar PTAX a R$ {numero(ptax)})."
             )
             itens.append(_destaque("R11", texto, {"variacao_pct": delta}, *notas))
     motivos = []
@@ -360,15 +375,18 @@ def avaliar(c: Contexto, l: Limiares) -> tuple[Insight, ...]:
     for pais, indicador, safra, atual, anterior in c.paises:
         delta = variacao(atual, anterior)
         if delta is not None and abs(delta) >= l.variacao_paises:
-            lado = "maior" if delta > 0 else "menor"
+            lado = "maiores" if delta > 0 else "menores"
             texto = (
-                f"Na safra {safra}, o USDA estima {indicador} de {pais} "
-                f"{numero(abs(delta))}% {lado} que na safra anterior."
+                f"Na safra {safra}, o Departamento de Agricultura dos EUA (USDA) estima "
+                f"{indicador} {numero(abs(delta))}% {lado} que na safra anterior (país: {pais})."
             )
             itens.append(_destaque("R15", texto, {"pais": pais, "variacao_pct": delta}))
     if c.quebra_ano is not None and not c.quebra_confirmada:
-        nota = "Resultado exploratório; sem confirmação estatística."
-        texto = f"A série até {c.ano} tem um ponto candidato a mudança de regime em {c.quebra_ano}."
+        nota = "É uma divisão exploratória: os testes estatísticos não confirmam uma quebra."
+        texto = (
+            f"A série de produtividade até {c.ano} aparece dividida em dois patamares a partir de "
+            f"{c.quebra_ano}."
+        )
         itens.append(_destaque("R16", texto, {"ano_candidato": c.quebra_ano}, nota))
     return tuple(sorted(itens, key=lambda i: i.regra_id))
 

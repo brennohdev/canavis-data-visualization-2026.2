@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 test("o panorama bate com a API e a auditoria: PB 2023", async ({ page }) => {
   await page.goto("/");
   await expect(page.locator("h1")).toHaveText(
-    "Paraíba em 2023: produtividade 3,4% acima da média do seu grupo de escala",
+    "Paraíba em 2023: produtividade 3,4% acima da média das UFs de porte parecido",
   );
   const kpis = (await page.locator("[data-kpi]").allInnerTexts()).join(" | ");
   expect(kpis).toContain("64,69 t/ha");
@@ -44,7 +44,7 @@ test("micro filtra os municípios pela microrregião da URL", async ({ page }) =
 test("o suprimido aparece hachurado como sem informação e o zero registrado como zero", async ({ page }) => {
   await page.goto("/municipios?pagina=12");
   const tabela = page.getByRole("table", { name: /Municípios da Paraíba/ });
-  const suprimido = tabela.getByRole("row", { name: /Dado suprimido/ });
+  const suprimido = tabela.getByRole("row", { name: /Dado não divulgado/ });
   await expect(suprimido).toHaveCount(1);
   await expect(suprimido.locator(".hachura-ausente")).toBeAttached();
   await expect(suprimido).toContainText("dado ausente");

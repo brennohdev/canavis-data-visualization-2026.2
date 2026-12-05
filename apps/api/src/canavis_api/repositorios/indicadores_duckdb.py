@@ -143,11 +143,12 @@ class IndicadoresDuckDB:
         if nivel not in _COM_SUAVIZACAO:
             return None
         sql = (
-            "SELECT ponto_candidato_quebra, quebra_confirmada "
-            f"FROM {_VIEW_FATO[nivel]} WHERE territorio_id = ? AND ano_referencia = ?"
+            "SELECT ano_referencia, quebra_confirmada "
+            f"FROM {_VIEW_FATO[nivel]} WHERE territorio_id = ? AND ponto_candidato_quebra "
+            "ORDER BY ano_referencia LIMIT 1"
         )
-        linhas = self._gold.executar(sql, [territorio_id, ano])
-        if not linhas or linhas[0][0] is None:
+        linhas = self._gold.executar(sql, [territorio_id])
+        if not linhas:
             return None
         candidato, confirmada = linhas[0]
         return (int(candidato), bool(confirmada)) if candidato < ano else None

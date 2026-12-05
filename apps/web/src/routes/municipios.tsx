@@ -1,5 +1,11 @@
 import { useCallback, useMemo } from "react";
-import { Carregando, ErroCarga } from "@/components/dados/estado-consulta";
+import {
+  Carregando,
+  ErroCarga,
+  EstadoAusente,
+  EstadoVazio,
+} from "@/components/dados/estado-consulta";
+import { DefinicoesDaTela } from "@/components/dados/definicoes-da-tela";
 import { EstadoDaVisao } from "@/components/dados/estado-da-visao";
 import { Kpi } from "@/components/dados/kpi";
 import { ItemLegenda, Legenda } from "@/components/dados/legenda";
@@ -16,15 +22,21 @@ import { Pagina } from "@/components/ui/pagina";
 import { Secao } from "@/components/ui/secao";
 import { Texto } from "@/components/ui/texto";
 import { ErroApi } from "@/lib/api";
+import { FONTE_PAM } from "@/lib/fontes";
+import { sugestaoAplicavel } from "@/lib/sugestoes";
 import type { Ordem } from "@/lib/busca";
-import { useMunicipios, useTerritorios } from "@/lib/consultas";
+import {
+  useTentarDeNovo,
+  useMunicipios,
+  useSugestaoMunicipios,
+  useTerritorios,
+} from "@/lib/consultas";
 import { formatarHectares, formatarInteiro, formatarPercentual } from "@/lib/formato";
 import { useAtualizarBusca, useBuscaAtual, useIrPara } from "@/lib/navegacao";
 import { nomeCurto } from "@/lib/pam";
 const POR_PAGINA = 20;
 const NO_GRAFICO = 15;
 const CONCENTRACAO = 5;
-const FONTE = "Fonte: IBGE, Pesquisa Agrícola Municipal (SIDRA 1612). Cálculos CanaVis.";
 const ORDENACAO = {
   area: { ordenar: "area_colhida_ha", ordem: "desc" },
   participacao: { ordenar: "participacao_area_pb", ordem: "desc" },
@@ -45,6 +57,7 @@ export function TelaMunicipios({
   pagina: number;
 }) {
   const busca = useBuscaAtual();
+  const tentarDeNovo = useTentarDeNovo();
   const atualizar = useAtualizarBusca();
   const irPara = useIrPara();
   const micro = busca.micro;
@@ -93,7 +106,15 @@ export function TelaMunicipios({
     (id: string) => irPara("municipio", `/municipio/${id.replace("municipio:", "")}`),
     [irPara],
   );
-  const emFalha = [tabela, porArea].find((consulta) => consulta.isError);
+  const consultasDaTela = [tabela, porArea];
+  const emFalha = consultasDaTela.find((consulta) => consulta.isError);
+  const vazio = tabela.isSuccess && itens.length === 0;
+  const sugestaoDaApi = useSugestaoMunicipios(ano, micro, areaMin, vazio);
+  const sugestao = sugestaoAplicavel(
+    sugestaoDaApi.data?.sugestao,
+    { tela: "municipios", areaMin },
+    atualizar,
+  );
   const local = nomeMicro === undefined ? "na Paraíba" : `na microrregião de ${nomeMicro}`;
   const titulo =
     cobertura === undefined
@@ -109,7 +130,7 @@ export function TelaMunicipios({
           <p>
             {cobertura.sem_producao} {plural(cobertura.sem_producao, "tem", "têm")} zero registrado e{" "}
             {cobertura.suprimido} {plural(cobertura.suprimido, "está", "estão")} sem informação (dado
-            suprimido pelo IBGE). Zero registrado e sem informação são situações diferentes.
+            não divulgado pelo IBGE). Zero registrado e sem informação são situações diferentes.
           </p>
         )}
         {micro !== undefined && (
@@ -124,9 +145,12 @@ export function TelaMunicipios({
         )}
       </CabecalhoPagina>
       {emFalha !== undefined && (
-        <ErroCarga mensagem={emFalha.error instanceof ErroApi ? emFalha.error.message : undefined} />
+        <ErroCarga
+          mensagem={emFalha.error instanceof ErroApi ? emFalha.error.message : undefined}
+          aoTentarDeNovo={tentarDeNovo}
+        />
       )}
-      {tabela.isPending && <Carregando />}
+      {tabela.isPending && <Carregando aoTentarDeNovo={tentarDeNovo} />}
       {cobertura !== undefined && (
         <Grade colunas="indicadores">
           <Kpi
@@ -138,7 +162,7 @@ export function TelaMunicipios({
           <Kpi
             rotulo="Sem informação"
             valor={formatarInteiro(cobertura.suprimido + cobertura.sem_registro)}
-            detalhe={{ rotulo: "Leitura", valor: "dado suprimido, fora das médias" }}
+            detalhe={{ rotulo: "Leitura", valor: "dado não divulgado, fora das médias" }}
           />
           <Kpi
             rotulo={`${grandes.length} maiores na área`}
@@ -154,8 +178,19 @@ export function TelaMunicipios({
       )}
       <Secao rotulo="Evidência">
         <Card>
-          {porArea.isPending && <Carregando altura="grafico" />}
-          {porArea.isSuccess && (
+          {porArea.isPending && (
+            <Carregando altura="grafico" aoTentarDeNovo={tentarDeNovo} />
+          )}
+          {vazio && <EstadoVazio sugestao={sugestao} />}
+          {porArea.isSuccess && !vazio && produtores.length === 0 && (
+            <EstadoAusente titulo="Nenhum município deste recorte produz cana">
+              <p>
+                Todos têm zero registrado ou dado não divulgado. Um zero registrado é produção
+                nula; um dado não divulgado fica como sem informação.
+              </p>
+            </EstadoAusente>
+          )}
+          {porArea.isSuccess && !vazio && produtores.length > 0 && (
             <>
               <GraficoRanking
                 titulo="Quais municípios concentram a base de cana?"
@@ -167,53 +202,56 @@ export function TelaMunicipios({
                 cor="marca"
                 aoSelecionar={abrirMunicipio}
                 clicavel="Clique em uma barra para abrir o município."
-                fonteTexto={FONTE}
+                fonteTexto={FONTE_PAM}
               />
             </>
           )}
         </Card>
       </Secao>
-      <Secao rotulo="Detalhe">
-        <Card>
-          {tabela.isSuccess && (
-            <>
-              <Texto tom="secundario" tamanho="pequeno">
-                Valores municipais tendem a se repetir; use a área para comparar municípios.
-              </Texto>
-              <Legenda titulo="Como ler a ausência">
-                <ItemLegenda padrao="ausente">Sem informação (dado suprimido): nunca é zero</ItemLegenda>
-              </Legenda>
-              <TabelaMunicipios
-                itens={visiveis}
-                legenda={`Municípios da Paraíba em ${ano}`}
-                comProdutividade
-                renderNome={(item) => (
-                  <LinkRota destino="municipio" cod={item.territorio_id.replace("municipio:", "")}>
-                    {nomeCurto(item.nome)}
-                  </LinkRota>
-                )}
-              />
-              <Texto tom="secundario" tamanho="pequeno">
-                Página {atual} de {totalPaginas}, {itens.length} municípios
-              </Texto>
-              <Fila>
-                <Botao
-                  disabled={atual <= 1}
-                  onClick={() => atualizar((anterior) => ({ ...anterior, pagina: atual - 1 }))}
-                >
-                  Página anterior
-                </Botao>
-                <Botao
-                  disabled={atual >= totalPaginas}
-                  onClick={() => atualizar((anterior) => ({ ...anterior, pagina: atual + 1 }))}
-                >
-                  Próxima página
-                </Botao>
-              </Fila>
-            </>
-          )}
-        </Card>
-      </Secao>
+      {!vazio && (
+        <Secao rotulo="Detalhe">
+          <Card>
+            {tabela.isSuccess && (
+              <>
+                <Texto tom="secundario" tamanho="pequeno">
+                  Valores municipais tendem a se repetir; use a área para comparar municípios.
+                </Texto>
+                <Legenda titulo="Como ler a ausência">
+                  <ItemLegenda padrao="ausente">Sem informação (dado não divulgado): nunca é zero</ItemLegenda>
+                </Legenda>
+                <TabelaMunicipios
+                  itens={visiveis}
+                  legenda={`Municípios da Paraíba em ${ano}`}
+                  comProdutividade
+                  renderNome={(item) => (
+                    <LinkRota destino="municipio" cod={item.territorio_id.replace("municipio:", "")}>
+                      {nomeCurto(item.nome)}
+                    </LinkRota>
+                  )}
+                />
+                <Texto tom="secundario" tamanho="pequeno">
+                  Página {atual} de {totalPaginas}, {itens.length} municípios
+                </Texto>
+                <Fila>
+                  <Botao
+                    disabled={atual <= 1}
+                    onClick={() => atualizar((anterior) => ({ ...anterior, pagina: atual - 1 }))}
+                  >
+                    Página anterior
+                  </Botao>
+                  <Botao
+                    disabled={atual >= totalPaginas}
+                    onClick={() => atualizar((anterior) => ({ ...anterior, pagina: atual + 1 }))}
+                  >
+                    Próxima página
+                  </Botao>
+                </Fila>
+              </>
+            )}
+          </Card>
+        </Secao>
+      )}
+      <DefinicoesDaTela rota="municipios" />
       <EstadoDaVisao rota="municipios" busca={busca} />
     </Pagina>
   );

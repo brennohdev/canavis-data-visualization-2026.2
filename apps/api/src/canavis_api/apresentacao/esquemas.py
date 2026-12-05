@@ -1,9 +1,9 @@
 from datetime import date
-from typing import Literal
+from typing import Any, Literal
 
 from pydantic import BaseModel
 
-from canavis_api.dominio.indicadores import IndicadorRanking, IndicadorSerie, Nivel
+from canavis_api.dominio.indicadores import FiltroSugerido, IndicadorRanking, IndicadorSerie, Nivel
 
 
 class InsightResposta(BaseModel):
@@ -19,6 +19,58 @@ class InsightResposta(BaseModel):
 
 class InsightsResposta(BaseModel):
     itens: tuple[InsightResposta, ...]
+
+
+class CenarioMetaResposta(BaseModel):
+    model_config = {"from_attributes": True}
+
+    id: Literal["base", "alt1", "alt2", "ativo"]
+    rotulo: str
+    meta_t_ha: float
+    distancia_t_ha: float
+    distancia_pct: float
+    anos_atingidos: int
+    anos_total: int
+    leitura: InsightResposta
+
+
+class CenarioPrecoResposta(BaseModel):
+    model_config = {"from_attributes": True}
+
+    id: Literal["base", "alt1", "alt2", "ativo"]
+    rotulo: str
+    ice_us_centavos_lb: float
+    cambio_reais_por_us: float
+    us_por_t: float
+    reais_por_t: float
+    variacao_base_pct: float | None
+    variacao_90_dias_pct: float | None
+    leitura: InsightResposta
+
+
+class PontoAnualResposta(BaseModel):
+    model_config = {"from_attributes": True}
+
+    ano: int
+    valor: float
+
+
+class SimulacaoResposta(BaseModel):
+    model_config = {"from_attributes": True}
+
+    uf: str
+    territorio: str
+    ano: int
+    produtividade_t_ha: float
+    grupo: str
+    inicio_janela: int
+    fim_janela: int
+    ativo: bool
+    metas: tuple[CenarioMetaResposta, ...]
+    precos: tuple[CenarioPrecoResposta, ...]
+    serie: tuple[PontoAnualResposta, ...]
+    data_preco: date | None
+    leitura: tuple[InsightResposta, ...]
 
 
 class ProducaoUFResposta(BaseModel):
@@ -114,6 +166,16 @@ class TerritoriosResposta(BaseModel):
     territorios: list[TerritorioResposta]
 
 
+class AreaMalhaResposta(BaseModel):
+    territorio_id: str
+    geometria: dict[str, Any]
+
+
+class MalhaResposta(BaseModel):
+    atribuicao: str
+    areas: list[AreaMalhaResposta]
+
+
 class ParametroResposta(BaseModel):
     id: str
     valor: float
@@ -129,17 +191,68 @@ class IndicadorCatalogoResposta(BaseModel):
     formula: str
     unidade: str
     sentido: str
+    periodicidade: str
     fonte_id: str
     ultimo_ano: int | None
     niveis: list[Nivel]
     tratamento_ausencia: str
     limitacoes: list[str]
+    nome_tecnico: str | None = None
+
+
+class LimitacaoGeralResposta(BaseModel):
+    id: str
+    titulo: str
+    texto: str
+    nome_tecnico: str | None = None
+
+
+class GrupoDeFontesResposta(BaseModel):
+    id: str
+    titulo: str
+
+
+class FonteMetodologiaResposta(BaseModel):
+    fonte_id: str
+    nome: str
+    url: str
+    licenca: str | None
+    termos_url: str | None
+    termos_confirmados: bool
+    nao_oficial: bool
+    em_uso: bool
+    nota: str | None
+    grupo_id: str
+    ultimo_ano: int | None
+    dado_ate: str | None
+    coletado_em: str | None
+
+
+class AtualizacaoResposta(BaseModel):
+    periodo_de_referencia_ate: int | None
+    ultima_coleta: str | None
+    processado_em: str | None
 
 
 class MetodologiaResposta(BaseModel):
     versao: int
+    atualizacao: AtualizacaoResposta
     parametros: list[ParametroResposta]
     indicadores: list[IndicadorCatalogoResposta]
+    limitacoes: list[LimitacaoGeralResposta]
+    grupos_de_fontes: list[GrupoDeFontesResposta]
+    fontes: list[FonteMetodologiaResposta]
+
+
+class SugestaoFiltroResposta(BaseModel):
+    filtro: FiltroSugerido
+    resultados: int
+    valor: str | None
+
+
+class SugestaoResposta(BaseModel):
+    resultados: int
+    sugestao: SugestaoFiltroResposta | None
 
 
 class IndicadorValorResposta(BaseModel):
@@ -183,6 +296,8 @@ class TendenciaResposta(BaseModel):
     ano_final: int | None
     classe: str
     status: str
+    inclinacao_robusta_t_ha_ano: float | None
+    robusta_concorda: bool | None
 
 
 class SerieIndicadorResposta(BaseModel):
@@ -225,6 +340,69 @@ class PontoMixResposta(BaseModel):
 class MixResposta(BaseModel):
     uf: str
     pontos: list[PontoMixResposta]
+
+
+class TendenciaTerritorioResposta(BaseModel):
+    territorio_id: str
+    nome: str
+    status: str
+    classe: Literal["sobe", "estavel", "cai", "indisponivel"]
+    classe_sem_ultimo_ano: str | None
+    inclinacao_t_ha_ano: float | None
+    ic95_inferior: float | None
+    ic95_superior: float | None
+    inclinacao_robusta_t_ha_ano: float | None
+    robusta_concorda: bool | None
+    n: int
+    ano_inicial: int | None
+    ano_final: int | None
+
+
+class TendenciasResposta(BaseModel):
+    nivel: Nivel
+    janela: int
+    itens: list[TendenciaTerritorioResposta]
+
+
+class SafraSensibilidadeResposta(BaseModel):
+    ano: int
+    safra: str
+    share_atr_acucar: float
+    preco_reais_t: float
+
+
+class LeituraSensibilidadeResposta(BaseModel):
+    base: Literal["niveis", "variacoes"]
+    janela_preco: Literal["antes", "durante"]
+    status: str
+    n: int
+    rho: float | None
+    rho_ic95_inferior: float | None
+    rho_ic95_superior: float | None
+    inclinacao: float | None
+    inclinacao_ic95_inferior: float | None
+    inclinacao_ic95_superior: float | None
+    passo_do_preco: float | None
+    p_permutacao: float | None
+    p_ajustado: float | None
+    leitura: Literal["positiva", "negativa", "sem_relacao_clara", "sinal_isolado"] | None
+
+
+class PontoDaFaixaResposta(BaseModel):
+    preco_reais_t: float
+    central: float
+    inferior: float
+    superior: float
+
+
+class SensibilidadeMixResposta(BaseModel):
+    uf: str
+    status: Literal["ok", "dados_insuficientes", "mercado_indisponivel"]
+    fonte_preco: str
+    fonte_cambio: str
+    safras: list[SafraSensibilidadeResposta]
+    leituras: list[LeituraSensibilidadeResposta]
+    faixa: list[PontoDaFaixaResposta]
 
 
 class CoberturaMunicipiosResposta(BaseModel):

@@ -1,6 +1,6 @@
 import { LinkRota } from "@/components/dados/link-rota";
 import type { Rota } from "@/lib/busca";
-import { useRotaAtual } from "@/lib/navegacao";
+import { useNaoEncontrada, useRotaAtual } from "@/lib/navegacao";
 
 type Secao = "panorama" | "cenarios" | "mercado" | "prioridades" | "metodologia";
 
@@ -25,13 +25,14 @@ const ITENS: readonly { destino: Secao; rotulo: string }[] = [
 ];
 
 export function NavegacaoPrincipal() {
+  const naoEncontrada = useNaoEncontrada();
   const secao = SECAO_DA_ROTA[useRotaAtual()];
   return (
     <nav aria-label="Principal">
       <ul className="flex items-center gap-1">
         {ITENS.map((item) => (
           <li key={item.destino}>
-            <LinkRota destino={item.destino} variante="navegacao" atual={item.destino === secao}>
+            <LinkRota destino={item.destino} variante="navegacao" atual={!naoEncontrada && item.destino === secao}>
               {item.rotulo}
             </LinkRota>
           </li>
