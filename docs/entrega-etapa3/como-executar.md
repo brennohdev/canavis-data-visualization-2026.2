@@ -97,7 +97,7 @@ O botão "Copiar link" grava o endereço sem os valores padrão. Por exemplo, a 
 ## Publicação no Render
 
 App publicado: <https://canavis.onrender.com/uf/PB?ano=2021>. Um único Web Service roda o contêiner
-inteiro (API e front). O deploy é disparado por workflow, não pelo Render (seção "Deploy controlado no Render").
+inteiro (API e front). O Render acompanha a branch `main` e publica automaticamente cada commit.
 
 Configuração do serviço (Settings, seção Build & Deploy), para recriar do zero:
 
@@ -110,7 +110,9 @@ Configuração do serviço (Settings, seção Build & Deploy), para recriar do z
 | Docker Build Context Directory | `.` (a pasta raiz; com `./Dockerfile` aqui o build falha com "not a directory") |
 | Instance Type | Free |
 | Health Check Path | `/api/v1/saude` |
+| Auto-Deploy | `On Commit` |
 | Variável de ambiente | `PORT=7860`, para o Render procurar a porta certa (o padrão dele é 10000) |
+| Variável de ambiente | `CANAVIS_INTL_LIVE=1`, para BCB e Yahoo ao vivo com fallback para snapshots |
 
 Limites do plano Free: o serviço dorme após 15 minutos sem acesso e leva cerca de 1 minuto para
 acordar; a instância tem 0,1 CPU e 512 MB. Abra a URL alguns minutos antes da demonstração.
@@ -118,32 +120,33 @@ acordar; a instância tem 0,1 CPU e 512 MB. Abra a URL alguns minutos antes da d
 O Hugging Face Spaces foi descartado: Spaces com SDK Docker exigem plano PRO em contas pessoais
 (ADR 0018).
 
-## Deploy controlado no Render
+## Deploy automático no Render
 
-O Render não publica sozinho. Quem dispara o deploy é um workflow do GitHub, por meio do Deploy
-Hook do serviço. Há dois gatilhos: o job `deploy` de `.github/workflows/ci.yml` (push na `main`
-com CI verde) e o último passo de `.github/workflows/atualizar-dados.yml` (só quando a
-atualização diária commitou dados novos).
+O serviço fica conectado ao repositório e à branch `main`, com Auto-Deploy em *On Commit*. Não há
+Deploy Hook, segredo de deploy nem etapa de publicação nos workflows do GitHub. O CI continua
+validando o código, enquanto o Render observa os commits da `main` diretamente.
 
-Passo a passo (nomes de campos conforme <https://render.com/docs/deploy-hooks> e
-<https://render.com/docs/deploys>; confira o painel, que pode mudar):
+Fluxos:
 
-1. **Criar o segredo do GitHub antes de qualquer merge na `main`.** Sem ele o job `deploy` do CI
-   falha com URL vazia.
-2. No Render Dashboard, abra o serviço, página *Settings*, seção *Deploy > Deploy Hook*, e copie a
-   URL. Ela é secreta; se vazar, use *Regenerate hook* e atualize o segredo do GitHub.
-3. No GitHub, repositório, *Settings*, *Secrets and variables > Actions*, *New repository secret*.
-   Nome `RENDER_DEPLOY_HOOK_URL`, valor a URL copiada.
-4. No Render, na página *Settings* do serviço, em *Auto-Deploy*, escolha *Off*. As opções são *On
-   Commit* (padrão de serviço novo), *After CI Checks Pass* e *Off*. Com *Off*, só o Deploy Hook (ou
-   um deploy manual) publica.
-5. Teste: em *Actions*, rode "Atualizar dados internacionais" (*Run workflow*) ou faça um push na
-   `main` e confira a página *Deploys* do serviço. Resposta 200 do hook indica deploy iniciado; 202
-   indica que já havia um deploy em andamento.
-6. Para o modo ao vivo, crie `CANAVIS_INTL_LIVE=1` nas variáveis de ambiente do serviço no Render.
+- merge ou push na `main`: o Render detecta o commit e inicia o build;
+- atualização diária com dados novos: o workflow valida, grava somente `data/external/`, envia o
+  commit para a `main` e o Render inicia outro build;
+- atualização diária sem mudança: não há commit nem deploy;
+- pull request: executa o CI, mas não publica antes do merge.
 
-Se a `main` ganhar proteção de branch, o push do bot da atualização diária passa a falhar (ver
-ADR 0018).
+Passo a passo no Render:
+
+1. Abra o serviço, página *Settings*, seção *Build & Deploy*.
+2. Confirme `Branch=main` e `Auto-Deploy=On Commit`.
+3. Em *Environment*, configure `PORT=7860` e `CANAVIS_INTL_LIVE=1`.
+4. Faça um push ou merge na `main` e confira o novo evento na página *Deploys*.
+5. Para validar a atualização diária, rode "Atualizar dados internacionais" em *GitHub Actions*.
+   O deploy só ocorre se alguma fonte gerar um commit novo.
+
+Não é necessário criar `RENDER_DEPLOY_HOOK_URL` no GitHub. A opção *On Commit* é usada em vez de
+*After CI Checks Pass* porque commits enviados pelo robô com o `GITHUB_TOKEN` não iniciam outro
+workflow do GitHub Actions. Se a `main` ganhar proteção de branch, o push do robô passa a falhar
+(ver ADR 0018).
 
 ## Modo ao vivo (BCB e Yahoo)
 
