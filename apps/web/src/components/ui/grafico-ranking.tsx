@@ -1,13 +1,15 @@
 import * as Plot from "@observablehq/plot";
-import { useCallback, useMemo } from "react";
+import { useCallback, useMemo, type ReactNode } from "react";
 import { Botao } from "@/components/ui/botao";
-import { Grafico, HACHURA_AUSENTE } from "@/components/ui/grafico";
+import { ESTILO_GRAFICO, Grafico, HACHURA_AUSENTE } from "@/components/ui/grafico";
 import { TabelaEquivalente } from "@/components/ui/tabela-equivalente";
 export interface ItemRanking {
   id: string;
   rotulo: string;
   valor: number | null;
   texto: string;
+  textoAcessivel?: string;
+  sentido?: "acima" | "abaixo" | "igual";
   destaque?: boolean;
   ausente?: boolean;
 }
@@ -26,13 +28,20 @@ export interface GraficoRankingProps {
   aoSelecionar?: (id: string) => void;
   clicavel?: string;
   fonteTexto?: string;
+  legenda?: ReactNode;
   nota?: string;
 }
 const NUMERO = new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 1 });
 const COR_NEUTRA = "var(--color-neutro-dado)";
 function corDa(item: ItemRanking, divergente: boolean, cor: "neutra" | "marca" | "sinal"): string {
   const negativo = (item.valor ?? 0) < 0;
-  if (cor === "sinal") return negativo ? "var(--color-abaixo)" : "var(--color-marca)";
+  if (cor === "sinal") {
+    if (item.sentido === "abaixo" || (item.sentido === undefined && negativo)) {
+      return "var(--color-abaixo)";
+    }
+    if (item.sentido === "igual") return COR_NEUTRA;
+    return "var(--color-marca)";
+  }
   if (item.destaque === true) return divergente && negativo ? "var(--color-abaixo)" : "var(--color-marca)";
   return cor === "marca" ? "var(--color-marca)" : COR_NEUTRA;
 }
@@ -51,6 +60,7 @@ export function GraficoRanking({
   aoSelecionar,
   clicavel,
   fonteTexto,
+  legenda,
   nota,
 }: GraficoRankingProps) {
   const clicavelAtivo = aoSelecionar !== undefined;
@@ -82,7 +92,7 @@ export function GraficoRanking({
       marginBottom: 30,
       marginLeft: Math.min(200, Math.round(maiorRotulo * 7.6 + 14)),
       marginRight: 28,
-      style: { fontFamily: "var(--font-sans)", fontSize: "13px", background: "transparent" },
+      style: ESTILO_GRAFICO,
       x: {
         domain: dominio,
         axis: "bottom",
@@ -197,7 +207,8 @@ export function GraficoRanking({
                 fill: "var(--color-marca)",
                 fillOpacity: 0,
                 className: "linhas-clicaveis",
-                title: (item: ItemRanking) => `${item.rotulo}: ${item.texto}`,
+                title: (item: ItemRanking) =>
+                  `${item.rotulo}: ${item.textoAcessivel ?? item.texto}`,
               }),
             ]),
       ],
@@ -237,6 +248,7 @@ export function GraficoRanking({
       aoMontar={aoMontar}
       clicavel={clicavel}
       fonteTexto={fonteTexto}
+      legenda={legenda}
       nota={nota}
       tabela={
         <TabelaEquivalente
@@ -255,7 +267,7 @@ export function GraficoRanking({
                 {item.rotulo}
               </Botao>
             ),
-            item.texto,
+            item.textoAcessivel ?? item.texto,
           ])}
         />
       }

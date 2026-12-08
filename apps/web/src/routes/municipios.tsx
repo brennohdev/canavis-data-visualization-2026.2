@@ -127,21 +127,21 @@ export function TelaMunicipios({
       </LinkRota>
       <CabecalhoPagina sobretitulo="Onde está a base de cana" titulo={titulo}>
         {cobertura !== undefined && (
-          <p>
+          <Texto>
             {cobertura.sem_producao} {plural(cobertura.sem_producao, "tem", "têm")} zero registrado e{" "}
             {cobertura.suprimido} {plural(cobertura.suprimido, "está", "estão")} sem informação (dado
             não divulgado pelo IBGE). Zero registrado e sem informação são situações diferentes.
-          </p>
+          </Texto>
         )}
         {micro !== undefined && (
-          <p>
+          <Texto>
             <Botao
               variante="discreto"
               onClick={() => atualizar((anterior) => ({ ...anterior, micro: undefined, pagina: 1 }))}
             >
               Ver a Paraíba inteira
             </Botao>
-          </p>
+          </Texto>
         )}
       </CabecalhoPagina>
       {emFalha !== undefined && (
@@ -184,10 +184,10 @@ export function TelaMunicipios({
           {vazio && <EstadoVazio sugestao={sugestao} />}
           {porArea.isSuccess && !vazio && produtores.length === 0 && (
             <EstadoAusente titulo="Nenhum município deste recorte produz cana">
-              <p>
+              <Texto>
                 Todos têm zero registrado ou dado não divulgado. Um zero registrado é produção
                 nula; um dado não divulgado fica como sem informação.
-              </p>
+              </Texto>
             </EstadoAusente>
           )}
           {porArea.isSuccess && !vazio && produtores.length > 0 && (

@@ -105,11 +105,15 @@ describe("index.html", () => {
       "<title>CanaVis · Comparação regional da cana-de-açúcar</title>",
     );
   });
-  it("o favicon existe e usa o símbolo de colmos", () => {
+  it("o favicon copia o símbolo final para os assets de runtime", () => {
     const svg = readFileSync(
       path.resolve(import.meta.dirname, "../../public/favicon.svg"),
       "utf8",
     );
-    expect(svg.match(/<path /g)).toHaveLength(6);
+    const final = readFileSync(
+      path.resolve(import.meta.dirname, "../../../../docs/icons/Cana.svg"),
+      "utf8",
+    );
+    expect(svg).toBe(final);
   });
 });

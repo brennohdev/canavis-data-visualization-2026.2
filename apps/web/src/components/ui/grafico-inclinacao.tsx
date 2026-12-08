@@ -1,6 +1,6 @@
 import * as Plot from "@observablehq/plot";
 import { useMemo } from "react";
-import { Grafico } from "@/components/ui/grafico";
+import { ESTILO_GRAFICO, Grafico } from "@/components/ui/grafico";
 import { TabelaEquivalente } from "@/components/ui/tabela-equivalente";
 export type ClasseInclinacao = "sobe" | "estavel" | "cai" | "indefinida";
 export interface LinhaInclinacao {
@@ -54,7 +54,7 @@ export function GraficoInclinacao({
       marginBottom: 34,
       marginLeft: 170,
       marginRight: 24,
-      style: { fontFamily: "var(--font-sans)", fontSize: "13px", background: "transparent" },
+      style: ESTILO_GRAFICO,
       x: {
         domain: [-limite, limite],
         label: null,

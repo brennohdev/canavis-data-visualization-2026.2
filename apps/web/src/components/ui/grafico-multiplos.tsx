@@ -1,7 +1,7 @@
 import * as Plot from "@observablehq/plot";
 import { useCallback, useMemo } from "react";
 import { Botao } from "@/components/ui/botao";
-import { Grafico } from "@/components/ui/grafico";
+import { ESTILO_GRAFICO, Grafico } from "@/components/ui/grafico";
 import { PALAVRA_CLASSE, type ClasseInclinacao } from "@/components/ui/grafico-inclinacao";
 import { LegendaGrafico } from "@/components/ui/legenda-grafico";
 import { TabelaEquivalente } from "@/components/ui/tabela-equivalente";
@@ -125,7 +125,7 @@ export function GraficoMultiplos({
       marginRight: 14,
       marginTop: 4,
       marginBottom: 26,
-      style: { fontFamily: "var(--font-sans)", fontSize: "11px", background: "transparent" },
+      style: ESTILO_GRAFICO,
       x: { domain: [anoInicial, anoFinal], ticks: [anoInicial, anoMarco, anoFinal], tickFormat: (ano: number) => `’${String(ano).slice(-2)}`, label: null, tickSize: 3 },
       y: { domain: [0, topo], ticks: 3, label: null, tickSize: 0, grid: true },
       fx: { domain: Array.from({ length: colunas }, (_, i) => i), axis: null, padding: 0.16 },

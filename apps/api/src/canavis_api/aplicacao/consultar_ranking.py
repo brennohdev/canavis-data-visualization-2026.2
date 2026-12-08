@@ -51,6 +51,19 @@ class ConsultarRanking:
             if produtores < self._minimo_produtores():
                 return Ranking(nivel, indicador, ano, (), "base_insuficiente")
         valores = self._valores(linhas, indicador)
+        completas = [
+            linha
+            for linha in linhas
+            if linha.quantidade_produzida_t is not None and linha.area_colhida_ha is not None
+        ]
+        referencia_produtividade = (
+            self._calculo.produtividade_ponderada(
+                [linha.quantidade_produzida_t for linha in completas],
+                [linha.area_colhida_ha for linha in completas],
+            )
+            if nivel is Nivel.UF and indicador is IndicadorRanking.PRODUTIVIDADE_PONDERADA
+            else None
+        )
         itens = [(linha, valores[linha.territorio_id]) for linha in selecao]
         com_valor = [par for par in itens if par[1] is not None]
         sem_valor = [par for par in itens if par[1] is None]
@@ -70,6 +83,7 @@ class ConsultarRanking:
                 )
                 for posicao, (linha, valor) in enumerate(escolhidos, start=1)
             ),
+            referencia_produtividade_t_ha=referencia_produtividade,
         )
 
     def _valores(

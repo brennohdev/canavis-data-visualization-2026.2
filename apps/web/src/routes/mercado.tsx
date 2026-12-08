@@ -186,11 +186,11 @@ export function TelaMercado() {
         sobretitulo="Mercado internacional"
         titulo={tituloDoRecorte(reais, periodo)}
       >
-        <p>
+        <Texto>
           Recorte de {TEXTO_PERIODO[periodo]}, desde {formatarData(desde)}. Câmbio PTAX, açúcar nº 11
           da ICE e os países que disputam o mercado: Brasil, Índia, Tailândia e China.
-        </p>
-        <p>Os dados internacionais não alteram as telas de produção da PAM.</p>
+        </Texto>
+        <Texto>Os dados internacionais não alteram as telas de produção da PAM.</Texto>
       </CabecalhoPagina>
       {emCenario && cenarioIce !== undefined && cenarioCambio !== undefined && (
         <Kpi

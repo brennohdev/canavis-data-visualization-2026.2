@@ -33,7 +33,6 @@ describe("cada controle muda a URL", () => {
   it.each([
     ["/", "Ano", "2021", "?ano=2021"],
     ["/", "Referência", "selecao", "?ref=selecao"],
-    ["/", "Janela", "5", "?janela=5"],
     ["/", "Porte das UFs", "grande", "?tier=grande"],
     ["/", "Indicador", "mix", "?ind=mix"],
     ["/uf/PB", "Ano", "2020", "?ano=2020"],
@@ -67,7 +66,7 @@ describe("cada controle muda a URL", () => {
 
 describe("barra de filtros por rota", () => {
   it.each([
-    ["/", ["Ano", "Referência", "Porte das UFs", "Indicador", "Janela"]],
+    ["/", ["Ano", "Referência", "Porte das UFs", "Indicador"]],
     ["/uf/PB", ["Ano", "Referência", "Janela", "Meta (t/ha)"]],
     ["/microrregiao/25021", ["Ano", "Janela"]],
     ["/municipio/2507507", ["Ano"]],
@@ -165,7 +164,7 @@ describe("persistência pela interface", () => {
 });
 
 describe("números vindos da API", () => {
-  it("/ muda o título e a barra conforme a referência", async () => {
+  it("/ muda o título e o resumo conforme a referência", async () => {
     renderizar("/");
     expect(
       await screen.findByRole("heading", { level: 1, name: /produtividade 3,4% acima da média das UFs de porte parecido/ }),

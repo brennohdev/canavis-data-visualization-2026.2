@@ -5,6 +5,11 @@ import { RodapeFonte } from "@/components/dados/selo-fonte";
 import { Titulo } from "@/components/ui/titulo";
 import type { FonteMercado } from "@/lib/api-mercado";
 export const HACHURA_AUSENTE = "url(#hachura-ausente)";
+export const ESTILO_GRAFICO = {
+  fontFamily: "var(--font-sans)",
+  fontSize: "var(--text-sm)",
+  background: "transparent",
+};
 const pergunta = cva("", {
   variants: {
     enfase: {

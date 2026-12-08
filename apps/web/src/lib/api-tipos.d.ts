@@ -941,6 +941,11 @@ export interface components {
              * @enum {string}
              */
             status: "ok" | "base_insuficiente";
+            /**
+             * Referencia Produtividade T Ha
+             * @description Produtividade do Brasil: produção somada dividida pela área colhida somada das UFs com os dois valores disponíveis. Só acompanha o ranking de produtividade por UF.
+             */
+            referencia_produtividade_t_ha: number | null;
         };
         /** SafraSensibilidadeResposta */
         SafraSensibilidadeResposta: {

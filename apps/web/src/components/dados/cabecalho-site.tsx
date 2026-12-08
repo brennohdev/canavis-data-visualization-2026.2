@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { LinkRota } from "@/components/dados/link-rota";
 import { NavegacaoPrincipal } from "@/components/dados/navegacao-principal";
 import { Logo } from "@/components/marca/logo";
+import { Texto } from "@/components/ui/texto";
 
 export function CabecalhoSite({ children }: { children?: ReactNode }) {
   return (
@@ -12,13 +13,12 @@ export function CabecalhoSite({ children }: { children?: ReactNode }) {
           <LinkRota destino="panorama" variante="marca">
             <Logo tamanho="medio" />
           </LinkRota>
-          <span
-            aria-hidden="true"
-            className="hidden h-7 w-px bg-borda-suave xl:block"
-          />
-          <p className="hidden text-sm text-texto-secundario xl:block">
-            Comparação regional da cana-de-açúcar
-          </p>
+          <div aria-hidden="true" className="hidden h-7 w-px bg-borda-suave xl:block" />
+          <div className="hidden xl:block">
+            <Texto tamanho="pequeno" tom="secundario">
+              Comparação regional da cana-de-açúcar
+            </Texto>
+          </div>
         </div>
         <NavegacaoPrincipal />
       </div>

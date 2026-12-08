@@ -1,6 +1,6 @@
 import * as Plot from "@observablehq/plot";
 import { useMemo } from "react";
-import { Grafico, HACHURA_AUSENTE } from "@/components/ui/grafico";
+import { ESTILO_GRAFICO, Grafico, HACHURA_AUSENTE } from "@/components/ui/grafico";
 import { TabelaEquivalente } from "@/components/ui/tabela-equivalente";
 export interface PontoAno {
   ano: number;
@@ -261,7 +261,7 @@ export function GraficoSerieAnual({
       marginBottom: 30,
       marginLeft: 48,
       marginRight: metas.length > 0 ? 190 : referencia === undefined && destaque !== undefined ? 24 : 84,
-      style: { fontFamily: "var(--font-sans)", fontSize: "13px", background: "transparent" },
+      style: ESTILO_GRAFICO,
       x: {
         domain: [primeiro - 0.5, ultimo + 0.5],
         ticks,

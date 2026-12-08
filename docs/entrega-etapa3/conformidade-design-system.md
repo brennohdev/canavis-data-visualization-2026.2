@@ -36,10 +36,11 @@ GitHub: #28 Task 4, #30 Task 6, #32 Task 8, #35 Task 11, #37 Task 13, #38 Task 1
 ## Tipografia e espaçamento (§8)
 | Regra | Estado |
 |---|---|
-| Inter e Source Serif 4 auto-hospedadas por Fontsource, sem CDN | Implementada (`src/styles/index.css`, `package.json`) |
-| Escala de 14, 16, 20 e 28 px | Implementada (tokens `--text-*`) |
+| Inter auto-hospedada por Fontsource, sem CDN | Implementada (`src/styles/index.css`, `package.json`) |
+| Família Inter herdada por leitura, conteúdo da API, controles, tabelas, `summary` e SVG | Coberta por teste (`src/design-system/conformidade.test.ts`, `src/design-system/componentes.test.tsx`) |
+| Escala semântica de 14, 16, 20 e 28 px em `Texto` e `Titulo` | Implementada (`components/ui/texto.tsx`, `components/ui/titulo.tsx`) |
+| Componentes de dados sem família, tamanho, peso, entrelinha ou espaçamento ad hoc | Imposta por ESLint e coberta por teste (`src/design-system/conformidade.test.ts`) |
 | Números tabulares (`.num`, `[data-kpi]`) | Implementada (`Kpi`) |
-| Source Serif 4 só no painel de leitura | Implementada (`PainelLeitura`) |
 | Espaçamento em múltiplos de 4 px | Implementada (`--spacing`) |
 ## Acessibilidade (§9, paleta-acessibilidade.md)
 | Regra | Estado |
@@ -62,6 +63,7 @@ GitHub: #28 Task 4, #30 Task 6, #32 Task 8, #35 Task 11, #37 Task 13, #38 Task 1
 |---|---|
 | Rotas sem `className`, `style`, `cn`, `clsx`, `cva` ou `tailwind-merge` | Coberta por teste (`src/design-system/conformidade.test.ts`) |
 | Componentes sem `className` e `style` públicos | Coberta por teste (`src/design-system/componentes.test.tsx`, tipos) |
+| Componentes de dados compõem `Texto`/`Titulo` e não definem tipografia ou `style` diretamente | Imposta pelo lint e coberta por teste (`src/design-system/conformidade.test.ts`) |
 | Zero comentários em `src` (exceto `tokens.css`) | Coberta por teste (`src/test/sem-comentarios.test.ts`) |
 ## Fora de escopo (§9)
 Celular, WCAG AAA, tema escuro e alto contraste, leitor de tela completo nos gráficos e

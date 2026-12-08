@@ -1,9 +1,10 @@
 import { cva, type VariantProps } from "class-variance-authority";
 import { useEffect, useState, type ReactNode } from "react";
 import { Botao } from "@/components/ui/botao";
+import { Texto } from "@/components/ui/texto";
 export const LIMITE_DEMORA_MS = 8000;
 export const TEXTO_VAZIO = "Nenhum registro atende a esta combinação de filtros";
-const carregando = cva("text-sm text-texto-secundario", {
+const carregando = cva("", {
   variants: {
     altura: {
       linha: "flex flex-wrap items-center gap-3",
@@ -40,7 +41,9 @@ export function Carregando({
     >
       {altura === "grafico" ? (
         <>
-          <p>Carregando dados…</p>
+          <Texto tamanho="pequeno" tom="secundario">
+            Carregando dados…
+          </Texto>
           <div aria-hidden="true" className="space-y-3">
             {BARRAS.map((largura) => (
               <div
@@ -56,12 +59,16 @@ export function Carregando({
             aria-hidden="true"
             className="size-3 animate-pulse rounded-full bg-marca motion-reduce:animate-none"
           />
-          Carregando dados…
+          <Texto como="span" tamanho="pequeno" tom="secundario">
+            Carregando dados…
+          </Texto>
         </>
       )}
       {demorou && (
         <div className="flex flex-wrap items-center gap-3">
-          <p>Está demorando mais do que o normal. Os dados ainda podem chegar.</p>
+          <Texto tamanho="pequeno" tom="secundario">
+            Está demorando mais do que o normal. Os dados ainda podem chegar.
+          </Texto>
           {aoTentarDeNovo !== undefined && <Botao onClick={aoTentarDeNovo}>Tentar de novo</Botao>}
         </div>
       )}
@@ -76,10 +83,14 @@ export function ErroCarga({ mensagem, aoTentarDeNovo }: ErroCargaProps) {
   return (
     <div
       role="alert"
-      className="flex flex-wrap items-start gap-x-3 gap-y-2 rounded-controle border border-dashed border-abaixo-texto bg-superficie p-3 text-sm text-abaixo-texto"
+      className="flex flex-wrap items-start gap-x-3 gap-y-2 rounded-controle border border-dashed border-abaixo-texto bg-superficie p-3 text-abaixo-texto"
     >
       <span aria-hidden="true">▲</span>
-      <p className="flex-1">{mensagem ?? "Não foi possível carregar estes dados."}</p>
+      <div className="flex-1">
+        <Texto tamanho="pequeno" tom="erro">
+          {mensagem ?? "Não foi possível carregar estes dados."}
+        </Texto>
+      </div>
       {aoTentarDeNovo !== undefined && <Botao onClick={aoTentarDeNovo}>Tentar de novo</Botao>}
     </div>
   );
@@ -100,11 +111,17 @@ export function EstadoVazio({ sugestao, children }: EstadoVazioProps) {
       data-estado="vazio"
       className="space-y-2 rounded-controle border border-dashed border-eixo bg-creme p-5"
     >
-      <p className="font-semibold text-texto">{TEXTO_VAZIO}</p>
-      {children !== undefined && <p className="text-sm text-texto-secundario">{children}</p>}
+      <Texto peso="seminegrito">{TEXTO_VAZIO}</Texto>
+      {children !== undefined && (
+        <Texto como="div" tamanho="pequeno" tom="secundario">
+          {children}
+        </Texto>
+      )}
       {sugestao !== undefined && (
-        <div className="flex flex-wrap items-center gap-3 text-sm text-texto-secundario">
-          <p>{sugestao.texto}</p>
+        <div className="flex flex-wrap items-center gap-3">
+          <Texto tamanho="pequeno" tom="secundario">
+            {sugestao.texto}
+          </Texto>
           <Botao onClick={sugestao.aoAplicar}>{sugestao.acao}</Botao>
         </div>
       )}
@@ -122,9 +139,11 @@ export function EstadoAusente({ titulo, children }: EstadoAusenteProps) {
       data-estado="ausente"
       className="space-y-2 rounded-controle border border-dashed border-eixo bg-creme p-5"
     >
-      <p className="font-semibold text-texto">{titulo}</p>
+      <Texto peso="seminegrito">{titulo}</Texto>
       {children !== undefined && (
-        <div className="space-y-2 text-sm text-texto-secundario">{children}</div>
+        <Texto como="div" tamanho="pequeno" tom="secundario">
+          {children}
+        </Texto>
       )}
     </div>
   );

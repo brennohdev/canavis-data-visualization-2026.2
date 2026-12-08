@@ -331,16 +331,16 @@ export function TelaUF({ sigla, ano, meta }: { sigla: string; ano: number; meta?
         sobretitulo="Detalhe da UF"
         titulo={tituloDoAchado(nome, ano, referencia, valorRef)}
       >
-        <p>
+        <Texto>
           {dados?.quantidade_produzida_t === null || dados === undefined
             ? ""
             : `Produção de ${formatarInteiro(dados.quantidade_produzida_t)} t em ${formatarInteiro(dados.area_colhida_ha)} ha colhidos. `}
           Medida em uso: {medida.eixo}.
-        </p>
+        </Texto>
       </CabecalhoPagina>
       {ufInexistente && (
         <EstadoAusente titulo={`Não encontramos a UF ${sigla}`}>
-          <p>Confira a sigla no endereço ou escolha a UF no gráfico do Panorama.</p>
+          <Texto>Confira a sigla no endereço ou escolha a UF no gráfico do Panorama.</Texto>
           <LinkRota destino="panorama">Ir para o Panorama</LinkRota>
         </EstadoAusente>
       )}

@@ -31,10 +31,10 @@ export function TelaMetodologia() {
         sobretitulo="Metodologia"
         titulo="De onde vêm os dados, como cada indicador é calculado e o que o CanaVis não afirma"
       >
-        <p>
+        <Texto>
           Aqui estão as fontes e as licenças, como cada número é calculado e quais são os limites
           dos dados.
-        </p>
+        </Texto>
       </CabecalhoPagina>
       {consulta.isError && (
         <ErroCarga
@@ -89,7 +89,7 @@ export function TelaMetodologia() {
             comoTitulo
           >
             <IndiceIndicadores indicadores={dados.indicadores} />
-            <Grade colunas="fichas">
+            <Grade colunas="fichas-longas">
               {dados.indicadores.map((indicador) => (
                 <FichaIndicador
                   key={indicador.id}

@@ -1,14 +1,13 @@
 import { Botao } from "@/components/ui/botao";
 import { Faixa } from "@/components/ui/faixa";
+import { Texto } from "@/components/ui/texto";
 import { textoDoFiltro } from "@/lib/rotulos";
-
 export interface SeloCenarioProps {
   meta?: number;
   cambio?: number;
   ice?: number;
   onVoltar: () => void;
 }
-
 export function SeloCenario({ meta, cambio, ice, onVoltar }: SeloCenarioProps) {
   const partes = [
     meta === undefined ? null : `meta ${textoDoFiltro("meta", meta)}`,
@@ -19,9 +18,11 @@ export function SeloCenario({ meta, cambio, ice, onVoltar }: SeloCenarioProps) {
     <Faixa>
       <div
         data-cenario="ativo"
-        className="flex w-fit items-center gap-3 rounded-controle bg-superficie px-4 py-2 text-sm"
+        className="flex w-fit items-center gap-3 rounded-controle bg-superficie px-4 py-2"
       >
-        <span className="font-semibold">Cenário: {partes.join(", ")}</span>
+        <Texto como="span" tamanho="pequeno" peso="seminegrito">
+          Cenário: {partes.join(", ")}
+        </Texto>
         <Botao variante="discreto" onClick={onVoltar}>
           voltar ao realizado
         </Botao>

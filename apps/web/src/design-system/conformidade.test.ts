@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import path from "node:path";
 import { ESLint } from "eslint";
 import { describe, expect, it } from "vitest";
@@ -15,6 +16,7 @@ async function mensagens(codigo: string, arquivo: string) {
 
 const rota = "src/routes/x.tsx";
 const componente = "src/components/ui/x.tsx";
+const componenteDinamico = "src/components/dados/x.tsx";
 
 describe("regras de padronização em rotas", () => {
   it("rejeita className", async () => {
@@ -72,5 +74,47 @@ describe("regras de padronização em componentes", () => {
   it("continua rejeitando cor fora dos tokens", async () => {
     const achados = await mensagens('export const c = "bg-red-500";', componente);
     expect(achados.join("\n")).toContain("Cor da paleta padrão do Tailwind");
+  });
+});
+
+describe("tipografia de componentes de dados", () => {
+  it.each(["text-sm", "font-semibold", "font-serif", "leading-tight", "tracking-wide"])(
+    "rejeita a classe %s",
+    async (classe) => {
+      const achados = await mensagens(
+        `export const A = () => <p className="${classe}">a</p>;`,
+        componenteDinamico,
+      );
+      expect(achados.join("\n")).toContain(
+        "Componentes de dados usam variantes de Texto ou Titulo",
+      );
+    },
+  );
+
+  it("rejeita style em texto dinâmico", async () => {
+    const achados = await mensagens(
+      "export const A = () => <p style={{ fontFamily: 'serif' }}>a</p>;",
+      componenteDinamico,
+    );
+    expect(achados.join("\n")).toContain("Componentes de dados não recebem style");
+  });
+
+  it("aceita variantes semânticas de Texto e Titulo", async () => {
+    expect(
+      await mensagens(
+        'export const A = () => <><Titulo nivel={3}>t</Titulo><Texto tamanho="leitura" peso="seminegrito">a</Texto></>;',
+        componenteDinamico,
+      ),
+    ).toEqual([]);
+  });
+});
+
+describe("família tipográfica global", () => {
+  const css = readFileSync(path.join(raiz, "src/styles/marca.css"), "utf8");
+
+  it("mantém leitura, controles, tabelas e summary na família canônica", () => {
+    expect(css).toContain(":where(button, input, select, textarea, table, summary)");
+    expect(css).toMatch(/\.leitura\s*\{[^}]*font-family:\s*inherit/s);
+    expect(css).toMatch(/svg text\s*\{[^}]*font-family:\s*var\(--font-sans\)/s);
   });
 });

@@ -1,14 +1,11 @@
-import { cva } from "class-variance-authority";
 import { Card } from "@/components/ui/card";
-import { Texto } from "@/components/ui/texto";
-
+import { Texto, type TextoProps } from "@/components/ui/texto";
 export interface VariacaoKpi {
   valor: number;
   texto: string;
   contexto: string;
   palavra?: string;
 }
-
 export interface KpiProps {
   rotulo: string;
   valor: string;
@@ -18,28 +15,19 @@ export interface KpiProps {
   variacao?: VariacaoKpi;
   marcado?: string;
 }
-
 type Direcao = "alta" | "queda" | "estavel";
-
-const direcao = cva("flex items-center gap-1.5 text-sm font-semibold", {
-  variants: {
-    sentido: {
-      alta: "text-marca",
-      queda: "text-abaixo-texto",
-      estavel: "text-neutro-dado-texto",
-    },
-  },
-});
-
 const SETA: Record<Direcao, string> = { alta: "▲", queda: "▼", estavel: "■" };
 const PALAVRA: Record<Direcao, string> = { alta: "Alta de", queda: "Queda de", estavel: "Estável," };
-
+const TOM: Record<Direcao, TextoProps["tom"]> = {
+  alta: "marca",
+  queda: "erro",
+  estavel: "neutro",
+};
 function sentidoDe(valor: number): Direcao {
   if (valor > 0) return "alta";
   if (valor < 0) return "queda";
   return "estavel";
 }
-
 export function Kpi({ rotulo, valor, unidade, detalhe, outros = [], variacao, marcado }: KpiProps) {
   const sentido = variacao === undefined ? undefined : sentidoDe(variacao.valor);
   return (
@@ -48,22 +36,40 @@ export function Kpi({ rotulo, valor, unidade, detalhe, outros = [], variacao, ma
         {rotulo}
       </Texto>
       <div className="flex flex-wrap items-baseline gap-x-2">
-        <p data-kpi className="text-destaque leading-none font-bold tracking-tight">
+        <Texto data-kpi tamanho="destaque" peso="negrito">
           {valor}
-        </p>
+        </Texto>
         {unidade !== undefined && (
-          <span className="text-sm text-texto-secundario">{unidade}</span>
+          <Texto como="span" tamanho="pequeno" tom="secundario">
+            {unidade}
+          </Texto>
         )}
       </div>
       {variacao !== undefined && sentido !== undefined && (
-        <p data-direcao={sentido} className={direcao({ sentido })}>
-          <span aria-hidden="true" className="text-xs">
+        <div data-direcao={sentido} className="flex items-center gap-1.5">
+          <Texto
+            como="span"
+            tamanho="pequeno"
+            peso="seminegrito"
+            tom={TOM[sentido]}
+            aria-hidden="true"
+          >
             {SETA[sentido]}
-          </span>
+          </Texto>
           <span className="sr-only">{variacao.palavra ?? PALAVRA[sentido]}</span>
-          <span className="num">{variacao.texto}</span>
-          <span className="font-normal text-texto-secundario">{variacao.contexto}</span>
-        </p>
+          <Texto
+            como="span"
+            tamanho="pequeno"
+            peso="seminegrito"
+            tom={TOM[sentido]}
+            numerico
+          >
+            {variacao.texto}
+          </Texto>
+          <Texto como="span" tamanho="pequeno" tom="secundario">
+            {variacao.contexto}
+          </Texto>
+        </div>
       )}
       {marcado !== undefined && (
         <Texto tamanho="pequeno" tom="secundario">

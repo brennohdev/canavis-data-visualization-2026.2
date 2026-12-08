@@ -21,11 +21,14 @@ export function CartaoCenario({
   return (
     <Card realce={ativo ? "ativo" : "nenhum"} data-cartao={ativo ? "ativo" : "comparado"}>
       <Titulo nivel={2}>
-        <span className="font-semibold text-marca">{etiqueta}</span> · {rotulo}
+        <Texto como="span" tamanho="herdado" peso="seminegrito" tom="marca">
+          {etiqueta}
+        </Texto>{" "}
+        · {rotulo}
       </Titulo>
-      <p data-valor className="text-destaque leading-none font-bold tracking-tight">
+      <Texto data-valor tamanho="destaque" peso="negrito" numerico>
         {valor}
-      </p>
+      </Texto>
       {detalhes.map((linha) => (
         <Texto key={linha.rotulo} tom="secundario" tamanho="pequeno">
           {linha.rotulo}: <span className="num">{linha.valor}</span>
@@ -33,9 +36,11 @@ export function CartaoCenario({
       ))}
       <Texto tamanho="pequeno">{leitura.texto}</Texto>
       {leitura.limitacoes.length > 0 && (
-        <ul className="list-disc space-y-1 pl-5 text-sm text-texto-secundario">
+        <ul className="list-disc space-y-1 pl-5">
           {leitura.limitacoes.map((nota) => (
-            <li key={nota}>{nota}</li>
+            <Texto como="li" key={nota} tamanho="pequeno" tom="secundario">
+              {nota}
+            </Texto>
           ))}
         </ul>
       )}

@@ -3691,6 +3691,18 @@
               "base_insuficiente"
             ],
             "title": "Status"
+          },
+          "referencia_produtividade_t_ha": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Referencia Produtividade T Ha",
+            "description": "Produtividade do Brasil: produção somada dividida pela área colhida somada das UFs com os dois valores disponíveis. Só acompanha o ranking de produtividade por UF."
           }
         },
         "type": "object",
@@ -3699,7 +3711,8 @@
           "indicador",
           "ano",
           "itens",
-          "status"
+          "status",
+          "referencia_produtividade_t_ha"
         ],
         "title": "RankingResposta"
       },

@@ -1,6 +1,6 @@
 import * as Plot from "@observablehq/plot";
 import { useMemo } from "react";
-import { Grafico } from "@/components/ui/grafico";
+import { ESTILO_GRAFICO, Grafico } from "@/components/ui/grafico";
 import { TabelaEquivalente } from "@/components/ui/tabela-equivalente";
 import type { FonteMercado } from "@/lib/api-mercado";
 import { ausente } from "@/lib/formato";
@@ -87,7 +87,7 @@ export function GraficoSerie({
       marginBottom: 28,
       marginLeft: 70,
       marginRight: unica ? 96 : 90,
-      style: { fontFamily: "var(--font-sans)", fontSize: "13px", background: "transparent" },
+      style: ESTILO_GRAFICO,
       x: { type: "utc", label: null, ticks: 5, tickSize: 0, tickFormat: (d: Date) => MES.format(d) },
       y: { label: null, ticks: 5, tickSize: 0, nice: true, tickFormat: (n: number) => NUMERO.format(n) },
       marks: [

@@ -1,7 +1,7 @@
 import * as Plot from "@observablehq/plot";
 import { useCallback, useMemo } from "react";
 import { Botao } from "@/components/ui/botao";
-import { Grafico, HACHURA_AUSENTE } from "@/components/ui/grafico";
+import { ESTILO_GRAFICO, Grafico, HACHURA_AUSENTE } from "@/components/ui/grafico";
 import { LegendaGrafico, type TomLegenda } from "@/components/ui/legenda-grafico";
 import { TabelaEquivalente } from "@/components/ui/tabela-equivalente";
 import { classeDaRampa, rotulosDaRampa, type ClasseDaRampa } from "@/lib/mapa";
@@ -167,7 +167,7 @@ export function GraficoMapa({
       width: LARGURA,
       height: altura,
       margin: 4,
-      style: { fontFamily: "var(--font-sans)", fontSize: "11px", background: "transparent" },
+      style: ESTILO_GRAFICO,
       projection: { type: "mercator", domain: { type: "FeatureCollection", features } as never },
       marks: [
         ...CLASSES.map((classe) =>

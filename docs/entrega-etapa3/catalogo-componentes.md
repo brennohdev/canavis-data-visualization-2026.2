@@ -27,11 +27,11 @@ Primitivos genéricos em `components/ui/`; componentes do domínio em `component
 |---|---|---|---|
 | `Pagina` | `ui/pagina.tsx` | nenhuma | Raiz de toda rota. `<main id="conteudo">` em grade de uma coluna, largura máxima `max-w-conteudo` (75 rem) e espaçamento de 32 px entre blocos |
 | `Titulo` | `ui/titulo.tsx` | `nivel` 1 (h1, 32 px, negrito, `text-balance`) 2 (h2, 14 px, secundário) ou 3 (h3, 18 px, ficha de metodologia) | Título da tela e de seções |
-| `Texto` | `ui/texto.tsx` | `tom` padrao, secundario, erro; `tamanho` base, pequeno | Parágrafo comum. `erro` usa `text-abaixo-texto` |
+| `Texto` | `ui/texto.tsx` | `tom` padrao, secundario, erro, marca ou neutro; `tamanho` herdado, base, pequeno, leitura ou destaque; `peso` herdado, normal, medio, seminegrito ou negrito; `como` p, span, li, div, summary, dt, dd ou caption | Fonte canônica Inter e escala semântica para todo texto informativo, inclusive conteúdo dinâmico. Também centraliza entrelinha, peso, números tabulares e estado interativo |
 | `LinkTexto` | `ui/link-texto.tsx` | `variante` texto, navegacao (aba com estado `aria-current`), marca (envolve a logo), contorno (pílula, usada em "Metodologia" no rodapé); `tamanho` base, pequeno | Link interno. Usa `createLink` do TanStack Router e mantém o tipo de `to`, `params` e `search` |
 | `Card` | `ui/card.tsx` | `espaco` padrao (24 px), compacto (20 px) | Painel branco com borda suave, raio `rounded-painel` e sombra `shadow-painel` |
 | `Kpi` | `dados/kpi.tsx` | direção da `variacao`: alta (▲, marca), queda (▼, abaixo-texto), estável (■, neutro) | Rótulo, valor em 36 px (`data-kpi`, tabular), `unidade` opcional, `variacao` opcional (sinal, seta e texto "Alta de" para leitor de tela, além da cor) e detalhe com `.num` |
-| `PainelLeitura` | `dados/painel-leitura.tsx` | `variante` texto (parágrafo `.leitura`) e completo (`itens`: texto e limitações visíveis, `visiveis` padrão 2) | Texto dinâmico em Source Serif 4. As duas variantes são `aria-live="polite"`, a região fica no componente. O completo traz o "Por que vejo isto?" |
+| `PainelLeitura` | `dados/painel-leitura.tsx` | `variante` texto (bloco `.leitura`) e completo (`itens`: texto e limitações visíveis, `visiveis` padrão 2) | Texto dinâmico em Inter, variante semântica `leitura` de `Texto`, igual em todas as rotas. As duas variantes são `aria-live="polite"`; o completo traz o "Por que vejo isto?" |
 | `PorQueVejoIsto` | `dados/painel-leitura.tsx` | nenhuma | `details` com regra, função, texto, evidências (rótulos de `lib/leitura.ts`) e limitações de cada item |
 | `CartaoCenario` | `dados/cartao-cenario.tsx` | `ativo` (borda e anel da marca, não cor de dado) | Cenário comparado: etiqueta (Base, Alternativo, Seu cenário), valor em 36 px (`data-valor`), detalhes, texto da regra e limitações |
 | `CartaoPrioridade` | `dados/cartao-prioridade.tsx` | nenhuma | Caso de `/prioridades`: posição, texto da regra, limitações, "Ação sugerida" com o link e "Por que vejo isto?" |
@@ -61,14 +61,14 @@ Primitivos genéricos em `components/ui/`; componentes do domínio em `component
 | `GraficoSerie` | `ui/grafico-serie.tsx` | por série: `cor` marca, acucar, etanol, neutro e `traco` continuo ou tracejado | Uma ou mais linhas no tempo, com rótulo direto no fim de cada linha e tabela equivalente com uma coluna por série |
 | `GraficoBarras` | `ui/grafico-barras.tsx` | `destaque` por barra | Barras horizontais com valor em texto em cada barra e tabela equivalente |
 | `TabelaEquivalente` | `ui/tabela-equivalente.tsx` | nenhuma | Tabela com legenda, cabeçalho de coluna e de linha. Serve de alternativa a qualquer gráfico. Células aceitam elementos (botão que abre o território) |
-| `GraficoRanking` | `ui/grafico-ranking.tsx` | `cor` neutra, marca ou sinal; `divergente`; `destaque` por item | Barras horizontais ordenadas de uma medida só. Com `divergente` o zero fica no centro, o sinal vai no texto e os rótulos "abaixo/acima" nomeiam a direção. `ausente` desenha hachura e "sem informação"; zero registrado é barra de largura zero com texto próprio. `aoSelecionar` torna a linha clicável e põe um botão por linha na tabela |
+| `GraficoRanking` | `ui/grafico-ranking.tsx` | `cor` neutra, marca ou sinal; `divergente`; `destaque`, `sentido` e `textoAcessivel` por item; `referencia` opcional | Barras horizontais ordenadas de uma medida só e domínio que inclui zero. A referência desenha linha e rótulo; `textoAcessivel` alimenta tooltip e tabela sem trocar a medida das barras. `ausente` desenha hachura e "sem informação". `aoSelecionar` torna a linha clicável e põe um botão por linha na tabela para navegação por teclado |
 | `GraficoSerieAnual` | `ui/grafico-serie-anual.tsx` | `baseZero`; opcionais `fases`, `marco`, `destaque`, `referencia`, `metas` (linhas horizontais com rótulo; a ativa é contínua e as demais tracejadas) | Linha anual com segmentos retos (sem suavização), média por fase, marco exploratório, ano em destaque e série de referência tracejada. Ano sem informação fica hachurado e a linha quebra |
 | `GraficoInclinacao` | `ui/grafico-inclinacao.tsx` | `oco` por linha | Inclinação com intervalo de 95% e zero marcado. A classe (sobe, estável, cai) vai em texto e símbolo |
 | `GraficoMapa` | `ui/grafico-mapa.tsx` | `cortes` da rampa (seis classes); `destaque` por área; `rotuloNoMapa` opcional; `semProducao` por área; `rotuloSemProducao` e `rotuloAusente` na legenda | Coroplético em Observable Plot (`geo`, Mercator). Rampa sequencial verde de luminância decrescente (`--color-rampa-1` a `6`); sem informação usa a hachura `url(#hachura-ausente)` e sem produção de cana usa o cinza claro `--color-sem-producao` (definido em `marca.css`, contorno escuro acima de 3:1); nenhum dos dois entra na rampa nem vira zero. A legenda traz os dois, em texto, abaixo, borda escura na área em destaque, `aoSelecionar` na área e botão por linha na tabela equivalente (alternativa por teclado) |
 | `GraficoSlope` | `ui/grafico-slope.tsx` | `destaque` por id; cor por movimento (ganhou, manteve, perdeu) | Duas épocas ligadas por linhas retas, com posição e valor em cada ponta e rótulos espalhados para não se sobrepor (`lib/slope.ts`). UF sem valor em um dos anos fica fora do desenho e aparece na tabela como «sem comparação». Não é o `GraficoInclinacao`, que mostra tendência estatística |
 | `GraficoMultiplos` | `ui/grafico-multiplos.tsx` | `colunas`; classe da tendência por quadro (sobe, estável, cai) | Quadros pequenos em grade (facetas do Plot) com a mesma escala em x e y, linhas retas, referência tracejada e marca vertical em 2013. A tendência vai em palavra e símbolo; a tabela traz dois anos, a tendência e, por quadro, `leitura` (variação por ano e margem) e `aviso` opcional |
 | `GraficoDispersao` | `ui/grafico-dispersao.tsx` | `pontos` (com `destacar` para rotular), `faixa` opcional (reta central e limites) | Pontos por observação, reta tracejada e faixa cinza da reta. Só os pontos destacados levam rótulo; todos aparecem no balão e na tabela. Título em forma de pergunta, fonte e «Ver como tabela» |
-| `InterpretacaoModelo` | `dados/interpretacao-modelo.tsx` | `diz`, `naoDiz`, `avisos` opcional | Duas regiões nomeadas, «O que isto diz» (Source Serif, como a leitura) e «O que isto não diz» (lista). Usado nos dois modelos da Task 15. Os textos vêm de `lib/tendencias.ts` e `lib/sensibilidade.ts` e passam na lista de termos proibidos |
+| `InterpretacaoModelo` | `dados/interpretacao-modelo.tsx` | `diz`, `naoDiz`, `avisos` opcional | Duas regiões nomeadas, «O que isto diz» com a variante `leitura` de `Texto` e «O que isto não diz» em lista na mesma família Inter. Usado nos dois modelos da Task 15. Os textos vêm de `lib/tendencias.ts` e `lib/sensibilidade.ts` e passam na lista de termos proibidos |
 | `LegendaGrafico` | `ui/legenda-grafico.tsx` | `tom` rampa1 a rampa6, semProducao, ausente, ganhou, perdeu, manteve; `forma` quadro ou linha | Legenda em texto sob o gráfico. Entra em `Grafico` pela prop `legenda` |
 | `VerMais` | `ui/ver-mais.tsx` | `titulo`, `descricao` opcional e `aoAbrir` | Seção recolhível sobre `<details>/<summary>` nativos (teclado e leitor de tela sem código extra). O conteúdo só é montado na primeira abertura, então o gráfico mede a largura já visível, e `aoAbrir` deixa a tela adiar a busca de dados. Guarda a regra de no máximo 3 gráficos visíveis por tela |
 | `Pilha` | `ui/pilha.tsx` | nenhuma | Coluna de cartões com espaço de 20 px (o mapa fica sobre a tabela de pares no Panorama) |
@@ -77,18 +77,20 @@ Primitivos genéricos em `components/ui/`; componentes do domínio em `component
 | `PainelInsights` | `dados/painel-insights.tsx` | nenhuma | Carrega a `/insights` no `PainelLeitura` completo |
 | `TabelaPares` | `dados/tabela-pares.tsx` | nenhuma | UFs do mesmo grupo de escala com o valor ao lado, linha em foco com `aria-current` |
 
-| `Logo` e `SimboloCanaVis` | `marca/logo.tsx` | `variante` completa, simbolo; `tamanho` pequeno, medio, grande | Marca do produto. O símbolo sozinho tem `role="img"` e nome "CanaVis"; na logo completa ele é `aria-hidden` e o texto "Cana" (verde) + "Vis" (laranja) dá o nome |
+| `Logo` e `SimboloCanaVis` | `marca/logo.tsx` | `variante` completa, simbolo; `tamanho` pequeno, medio, grande | Marca final copiada de `docs/icons` para `public/marca`: a assinatura horizontal `canavis.png` aparece no cabeçalho e o símbolo `cana.svg` no rodapé, na variante isolada e no favicon. O runtime não lê `docs` |
 | `CabecalhoSite` | `dados/cabecalho-site.tsx` | nenhuma | `<header>` com faixa de gradiente da marca, logo (link ao Panorama), frase de posicionamento (a partir de 1280 px), navegação e, abaixo, a barra de filtros |
 | `RodapeSite` | `dados/rodape-site.tsx` | nenhuma | Fontes de dados, data do dado da PAM (`ANO_MAX`), nota sobre as datas de mercado e botão "Metodologia" |
 | `Casca` | `ui/casca.tsx` | nenhuma | Layout raiz: link "Ir para o conteúdo", cabeçalho, conteúdo e rodapé em coluna de altura mínima da tela |
 | `Faixa` | `ui/faixa.tsx` | nenhuma | Linha na largura do conteúdo para avisos e selo de cenário |
 | `CabecalhoPagina` | `ui/cabecalho-pagina.tsx` | nenhuma | Sobretítulo com filete de marca, h1 que afirma o achado e subtítulo com o recorte |
-| `Grade` | `ui/grade.tsx` | `colunas` indicadores (2 → 4 a partir de 1024 px), pares (1 → 2 a partir de 1280 px), cenarios (colunas de pelo menos 17 rem, quebram sozinhas), fichas (1 → 2 a partir de 1280 px, altura própria) | Grade de cartões com espaço de 20 px |
+| `Grade` | `ui/grade.tsx` | `colunas` indicadores (2 → 4 a partir de 1024 px), pares (1 → 2 a partir de 1280 px), cenarios (colunas de pelo menos 17 rem), fichas (colunas responsivas de pelo menos 28 rem, cartões comparáveis alinhados) e fichas-longas (uma coluna) | Grade de cartões com espaço de 20 px. `/metodologia` usa `fichas-longas` nas definições extensas para não criar lacunas entre cartões de alturas muito diferentes |
 | `ControleSegmentado` | `ui/controle-segmentado.tsx` | nenhuma | `radiogroup` rotulado com `input[type=radio]` nativo; setas do teclado trocam a opção. Usado no período |
 | `RodapeFonte` | `dados/selo-fonte.tsx` | nenhuma | Lista curta de fontes sob cada gráfico: marca (●, ◆, ▲), nome, estado e data do dado |
-As classes globais `.leitura`, `.num`, `.hachura-ausente` e `.hachura-etanol` vêm de
-`src/styles/tokens.css` (e `.faixa-marca` e `.cabecalho-sombra` de `src/styles/marca.css`). O teste `src/design-system/componentes.test.tsx` renderiza cada variante
-e confere as classes de token.
+As classes globais `.leitura`, `.num`, `.hachura-ausente` e `.hachura-etanol` partem de
+`src/styles/tokens.css`. `src/styles/marca.css` sobrescreve a família de `.leitura` com `inherit`,
+aplica Inter a controles, tabelas, `summary` e texto SVG, e mantém `.faixa-marca` e
+`.cabecalho-sombra`. `componentes.test.tsx` cobre as variantes e `conformidade.test.ts` impede
+tipografia ad hoc em `components/dados`.
 ## O que entra depois, e em qual issue
 Nada abaixo existe hoje. Cada item nasce junto com a tela que o usa.
 | Componente | Issue |
@@ -100,8 +102,9 @@ Nada abaixo existe hoje. Cada item nasce junto com a tela que o usa.
 ## Identidade visual (marca)
 Os tokens novos moram em `src/styles/marca.css`, importado depois de `tokens.css`; a lista e o
 motivo de cada um estão na seção 11 de `design-system.md`. Contraste dos pares novos:
-`src/design-system/contraste-marca.test.ts`. A logo usa só `var(--color-marca)` e
-`var(--color-laranja-marca)`, sem hex no código. O favicon é `public/favicon.svg`.
+`src/design-system/contraste-marca.test.ts`. A identidade final usa os arquivos fornecidos em
+`docs/icons`, copiados para `public/marca`; a assinatura horizontal fica no cabeçalho e o símbolo
+vetorial em `public/favicon.svg`. Nenhum componente de runtime depende de `docs`.
 ## Como criar um componente novo
 1. Crie o arquivo em `components/ui/` (genérico) ou `components/dados/` (domínio).
 2. Tipe os props com `Omit<ComponentProps<"tag">, "className" | "style">` e exponha só

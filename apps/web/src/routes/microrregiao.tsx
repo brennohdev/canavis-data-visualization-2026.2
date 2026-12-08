@@ -133,14 +133,14 @@ export function TelaMicrorregiao({ cod, ano, referencia }: { cod: string; ano: n
         Voltar para a Paraíba
       </LinkRota>
       <CabecalhoPagina sobretitulo="Microrregião da Paraíba" titulo={titulo}>
-        <p>
+        <Texto>
           A comparação com a Paraíba usa o mesmo ano. Os municípios abaixo mostram onde está a área
           de cana desta microrregião.
-        </p>
+        </Texto>
       </CabecalhoPagina>
       {inexistente && (
         <EstadoAusente titulo={`Não encontramos a microrregião ${cod}`}>
-          <p>Confira o código no endereço ou escolha a microrregião na tela da Paraíba.</p>
+          <Texto>Confira o código no endereço ou escolha a microrregião na tela da Paraíba.</Texto>
           <LinkRota destino="uf" sigla="PB">
             Ver a Paraíba
           </LinkRota>

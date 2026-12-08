@@ -54,11 +54,20 @@ export function sentidoDe(valor: number): Sentido {
 export function valorDoIndicador(panorama: PanoramaResposta | undefined, id: string): number | null {
   return panorama?.indicadores.find((item) => item.id === id)?.valor ?? null;
 }
-export const PERGUNTA_DO_GRAFICO: Record<Ref, string> = {
-  selecao: "Quais UFs produzem acima ou abaixo da média das UFs com dados?",
-  grupo: "Quais UFs produzem acima ou abaixo da média das UFs de porte parecido?",
-  participacao: "Quanto cada UF pesa na produção das UFs com dados?",
-};
+export interface ComparacaoProdutividade {
+  diferenca: number;
+  sentido: "acima" | "abaixo" | "igual";
+}
+export function compararProdutividade(
+  produtividade: number,
+  referencia: number,
+): ComparacaoProdutividade {
+  const diferenca = produtividade - referencia;
+  return {
+    diferenca,
+    sentido: diferenca > 0 ? "acima" : diferenca < 0 ? "abaixo" : "igual",
+  };
+}
 export function tituloDoAchado(
   nome: string,
   ano: number,

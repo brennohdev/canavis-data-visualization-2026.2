@@ -199,9 +199,12 @@ mensagem. Biblioteca: Observable Plot (ADR 0017).
 
 ## 8. Tipografia e espaçamento
 
-- **Inter** para interface e números (`font-variant-numeric: tabular-nums`). **Source Serif 4**
-  apenas no painel de leitura. Ambas auto-hospedadas (Fontsource), sem CDN.
-- Escala de 14, 16, 20 e 28 px. Corpo em 16 px com entrelinha 1,5.
+- **Inter** é a família canônica de todo o site, auto-hospedada por Fontsource, sem CDN. Corpo,
+  conteúdo da API, botões, inputs, selects, tabelas, `summary` e textos SVG usam a mesma família.
+- Escala de 14, 16, 20 e 28 px. Corpo em 16 px com entrelinha 1,5. Valores de destaque, h1 e
+  metadados usam variantes semânticas de `Texto` e `Titulo`, não classes nos componentes de dados.
+- `PainelLeitura`, `PainelInsights`, `PorQueVejoIsto`, interpretações, cards e estados compõem
+  `Texto`; texto técnico continua secundário, na mesma família.
 - Espaçamento em múltiplos de 4 px. Desktop-first (≥ 1280 px); tablet (1024 px) em modo leitura.
 - Hierarquia de cada tela: pergunta e filtros, leitura em texto, evidência gráfica.
   Máximo de 3 gráficos por tela.
@@ -267,23 +270,25 @@ Os valores de contraste vêm de `src/design-system/contraste-marca.test.ts`, que
 WCAG a partir dos dois arquivos de tokens e falha abaixo de 4,5:1 (texto) ou 3:1 (forma).
 
 ### Regras que mudam ou se somam
-- **Tipografia.** Inter em toda a interface e Source Serif 4 só no bloco de leitura, como antes. Os
-  tamanhos de 14, 16 e 20 px seguem; entram 32 px para o h1 e 36 px para o valor do KPI. O bloco de
-  leitura passa a 18 px, com largura máxima de 70 caracteres.
+- **Tipografia.** Inter em toda a interface, inclusive blocos de leitura, dados dinâmicos, controles,
+  tabelas, `summary` e SVG. Os tamanhos de 14, 16 e 20 px seguem; entram 32 px para o h1 e 36 px
+  para valores de destaque. `Texto` centraliza tamanho, peso, entrelinha e tom semântico.
 - **Direção nunca só por cor.** O KPI com variação mostra seta (▲, ▼, ■), sinal (+ ou -), a palavra
   para leitor de tela ("Alta de", "Queda de") e a cor. Alta usa `marca`, queda usa `abaixo-texto`.
 - **Hierarquia de tela.** Sobretítulo da seção, h1 que afirma o achado do recorte, subtítulo com o
   recorte, KPIs, leitura em texto, gráficos em cartões. Seções usam o h2 discreto de 14 px.
 - **Gráficos.** Linhas retas, grade em `borda-suave`, sem linha de eixo, rótulo direto no fim da
-  série e dica ao passar o mouse. Barras com o valor em texto. O Brasil leva `marca`; os demais,
-  `neutro-dado`.
+  série e dica ao passar o mouse. O estilo SVG comum usa Inter em 14 px.
+- **Ranking do Panorama.** As barras medem produtividade real em t/ha, começam em zero e mostram o
+  valor da UF. A linha tracejada é a média nacional ponderada pela área; cor, tooltip e tabela dizem
+  acima, abaixo ou igual sem usar percentuais de grupos diferentes. O filtro de porte só recorta UFs
+  e não inclui nem destaca a Paraíba fora do grupo.
 - **Selo de fonte.** O status completo fica num cartão. Sob cada gráfico há só uma linha com marca,
   nome, estado e data do dado.
 - **Controle segmentado** para o período (3 opções curtas); `select` continua nos demais filtros.
 
 ### Logo
-Três colmos de cana em altura crescente. Cada colmo é cortado em segmentos pelos nós da cana, e a
-ponta do mais alto é laranja. Lido como gráfico, é uma barra por colmo, e a barra laranja é o
-destaque, como a PB nas telas. O topo de cada colmo encosta na linha do nó do colmo seguinte.
-Funciona sozinha a partir de 16 px (favicon em `public/favicon.svg`). O logotipo escreve "Cana" em
-`marca` e "Vis" em `laranja-marca`, como no Power BI.
+A identidade final é a fornecida em `docs/icons`: `Frame 9.png` é a assinatura horizontal e
+`Cana.svg`/`Cana.png` são o símbolo. Cópias de runtime ficam em `public/marca`, e
+`public/favicon.svg` recebe o mesmo SVG final. O cabeçalho usa a assinatura horizontal; o rodapé e
+a variante isolada usam o símbolo. O bundle e os componentes não leem arquivos de `docs`.

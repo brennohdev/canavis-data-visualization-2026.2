@@ -17,13 +17,17 @@ export function InterpretacaoModelo({ diz, naoDiz, avisos = [] }: InterpretacaoM
         </Titulo>
         <div className="leitura space-y-2 text-pretty">
           {diz.map((frase) => (
-            <p key={frase}>{frase}</p>
+            <Texto key={frase} tamanho="leitura">
+              {frase}
+            </Texto>
           ))}
         </div>
         {avisos.length > 0 && (
-          <ul className="space-y-1 text-sm text-texto-secundario">
+          <ul className="space-y-1">
             {avisos.map((aviso) => (
-              <li key={aviso}>{aviso}</li>
+              <Texto como="li" key={aviso} tamanho="pequeno" tom="secundario">
+                {aviso}
+              </Texto>
             ))}
           </ul>
         )}
@@ -37,7 +41,9 @@ export function InterpretacaoModelo({ diz, naoDiz, avisos = [] }: InterpretacaoM
         ) : (
           <ul className="list-disc space-y-1.5 pl-5 text-pretty marker:text-texto-secundario">
             {naoDiz.map((frase) => (
-              <li key={frase}>{frase}</li>
+              <Texto como="li" key={frase}>
+                {frase}
+              </Texto>
             ))}
           </ul>
         )}

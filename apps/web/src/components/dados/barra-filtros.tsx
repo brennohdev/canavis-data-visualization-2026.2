@@ -2,6 +2,7 @@ import { useState } from "react";
 import { ChipFiltro } from "@/components/dados/chip-filtro";
 import { Botao } from "@/components/ui/botao";
 import { CampoNumero } from "@/components/ui/campo-numero";
+import { Texto } from "@/components/ui/texto";
 import { ControleSegmentado } from "@/components/ui/controle-segmentado";
 import { Seletor, type OpcaoSeletor } from "@/components/ui/seletor";
 import {
@@ -149,7 +150,9 @@ export function BarraFiltros() {
         </div>
         {chips.length > 0 && (
           <div className="flex flex-wrap items-center gap-3">
-            <span className="text-sm font-medium text-texto-secundario">Filtros ativos</span>
+            <Texto como="span" tamanho="pequeno" peso="medio" tom="secundario">
+              Filtros ativos
+            </Texto>
             <ul aria-label="Filtros ativos" className="flex flex-wrap gap-2">
               {chips.map((chave) => (
                 <ChipFiltro
@@ -162,9 +165,13 @@ export function BarraFiltros() {
             </ul>
           </div>
         )}
-        <p role="status" className="text-sm text-texto-secundario empty:sr-only">
-          {mensagem}
-        </p>
+        <div role="status" className="empty:sr-only">
+          {mensagem !== "" && (
+            <Texto tamanho="pequeno" tom="secundario">
+              {mensagem}
+            </Texto>
+          )}
+        </div>
       </div>
     </div>
   );

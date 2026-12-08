@@ -42,14 +42,14 @@ describe("Mapa do Panorama", () => {
     expect(mapa.getByText(/Malhas Territoriais/)).toBeInTheDocument();
     expect(mapa.getByText("Ver como tabela")).toBeInTheDocument();
     expect(mapa.getByRole("row", { name: /Paraíba/ })).toHaveTextContent("64,69 t/ha");
-    expect(mapa.getByText("sem informação")).toBeInTheDocument();
+    expect(mapa.getAllByText("sem informação").length).toBeGreaterThan(0);
     expect(mapa.getByText("sem produção de cana")).toBeInTheDocument();
   });
 
   it("clicar na UF do mapa leva a /uf/:sigla mantendo o ano", async () => {
     const router = renderizar("/?ano=2021");
     const mapa = await grafico(/Onde a Paraíba está no mapa\?/);
-    await waitFor(() => expect(mapa.figura.querySelectorAll(".areas-clicaveis path")).toHaveLength(5));
+    await waitFor(() => expect(mapa.figura.querySelectorAll(".areas-clicaveis path")).toHaveLength(7));
     fireEvent.click(mapa.figura.querySelectorAll(".areas-clicaveis path")[2] as Element);
     await waitFor(() => expect(router.history.location.pathname).toBe("/uf/SP"));
     expect(router.history.location.search).toBe("?ano=2021");

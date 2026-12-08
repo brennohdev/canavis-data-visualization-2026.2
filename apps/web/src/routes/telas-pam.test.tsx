@@ -27,30 +27,86 @@ function linhasDaTabela(nome: RegExp) {
   return within(figura);
 }
 describe("Panorama", () => {
-  it("a barra mede uma medida só, a da referência, e acompanha a troca", async () => {
+  it("mostra produtividade e diferença em t/ha contra a mesma referência nacional", async () => {
     renderizar("/");
-    await screen.findByRole("heading", { level: 2, name: /média das UFs de porte parecido/ });
-    const grupo = linhasDaTabela(/Quais UFs/);
-    expect(grupo.getByRole("row", { name: /Paraíba/ })).toHaveTextContent("+3,41 %");
-    expect(grupo.getAllByRole("columnheader")).toHaveLength(2);
+    await screen.findByRole("heading", {
+      level: 2,
+      name: "Qual é a produtividade de cada UF em relação à média nacional?",
+    });
+    const grafico = linhasDaTabela(/Qual é a produtividade/);
+    expect(grafico.getByRole("row", { name: /Distrito Federal/ })).toHaveTextContent(
+      "85,00 t/ha; 7,10 t/ha acima da média nacional ponderada",
+    );
+    expect(grafico.getByRole("row", { name: /Goiás/ })).toHaveTextContent(
+      "83,41 t/ha; 5,51 t/ha acima da média nacional ponderada",
+    );
+    expect(grafico.getByRole("row", { name: /São Paulo/ })).toHaveTextContent(
+      "80,07 t/ha; 2,17 t/ha acima da média nacional ponderada",
+    );
+    expect(grafico.getByRole("row", { name: /Paraíba/ })).toHaveTextContent(
+      "64,69 t/ha; 13,21 t/ha abaixo da média nacional ponderada",
+    );
+    expect(grafico.getAllByRole("columnheader")).toHaveLength(2);
+    expect(grafico.getByText("Cor das barras")).toBeInTheDocument();
+    expect(grafico.getByText("acima da média nacional ponderada")).toBeInTheDocument();
+    expect(grafico.getByText("abaixo da média nacional ponderada")).toBeInTheDocument();
+    const imagem = grafico.getByRole("img", { name: /Barras horizontais/ });
+    expect(imagem).toHaveTextContent("0 t/ha");
+    expect(imagem).toHaveTextContent("Média nacional ponderada: 77,90 t/ha");
+    expect(screen.getByText(/Produção:/)).toHaveTextContent("Produção: 7.066.802 t");
+    expect(screen.getByText(/Área colhida:/)).toHaveTextContent("Área colhida: 109.237 ha");
     fireEvent.change(screen.getByLabelText("Referência"), { target: { value: "participacao" } });
-    await screen.findByRole("heading", { level: 2, name: /Quanto cada UF pesa/ });
-    expect(linhasDaTabela(/Quanto cada UF/).getByRole("row", { name: /São Paulo/ })).toHaveTextContent("55,00 %");
+    expect(
+      await screen.findByRole("heading", {
+        level: 2,
+        name: "Qual é a produtividade de cada UF em relação à média nacional?",
+      }),
+    ).toBeInTheDocument();
+    expect(linhasDaTabela(/Qual é a produtividade/).getByRole("row", { name: /São Paulo/ })).toHaveTextContent(
+      "80,07 t/ha; 2,17 t/ha acima da média nacional ponderada",
+    );
+  });
+  it("usa a variante tipográfica global no texto dinâmico do Panorama", async () => {
+    renderizar("/");
+    await waitFor(() => {
+      const texto = document.querySelector(".leitura p");
+      expect(texto).toHaveClass("text-lg", "leading-relaxed", "font-normal");
+      expect(texto).not.toHaveClass("font-serif");
+    });
   });
   it("UF sem valor na medida aparece como sem informação, não como zero", async () => {
     renderizar("/");
-    await screen.findByRole("heading", { level: 2, name: /Quais UFs/ });
-    const acre = linhasDaTabela(/Quais UFs/).getByRole("row", { name: /Acre/ });
+    await screen.findByRole("heading", { level: 2, name: /Qual é a produtividade/ });
+    const acre = linhasDaTabela(/Qual é a produtividade/).getByRole("row", { name: /Acre/ });
     expect(acre).toHaveTextContent("sem informação");
     expect(acre).not.toHaveTextContent("0,00");
   });
-  it("tier filtra as UFs mostradas e mantém a Paraíba", async () => {
+  it("tier mostra só as UFs do porte e não inclui a Paraíba à força", async () => {
     renderizar("/?tier=grande");
-    await screen.findByRole("heading", { level: 2, name: /Quais UFs/ });
-    const tabela = linhasDaTabela(/Quais UFs/);
+    await screen.findByRole("heading", { level: 2, name: /Qual é a produtividade/ });
+    const tabela = linhasDaTabela(/Qual é a produtividade/);
     expect(tabela.getByRole("row", { name: /São Paulo/ })).toBeInTheDocument();
-    expect(tabela.getByRole("row", { name: /Paraíba/ })).toBeInTheDocument();
+    expect(tabela.queryByRole("row", { name: /Paraíba/ })).toBeNull();
     expect(tabela.queryByRole("row", { name: /Pará\b/ })).toBeNull();
+    expect(screen.getByText(/A Paraíba não pertence ao porte selecionado/)).toBeInTheDocument();
+  });
+  it("ind=participacao muda a tabela de pares e mantém o gráfico de produtividade", async () => {
+    renderizar("/?ind=participacao");
+    expect(
+      await screen.findByRole("heading", {
+        level: 2,
+        name: "Qual é a produtividade de cada UF em relação à média nacional?",
+      }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", {
+        level: 2,
+        name: "Pares do mesmo porte: participação na produção",
+      }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole("table", { name: /UFs de médio porte em 2023/ })).toHaveTextContent(
+      "0,90 %",
+    );
   });
   it("ind=mix troca a tabela de pares por um aviso com link", async () => {
     renderizar("/?ind=mix");
@@ -65,8 +121,10 @@ describe("Panorama", () => {
   });
   it("clique em UF leva a /uf/:sigla mantendo ano, ref e janela", async () => {
     const router = renderizar("/?ano=2021&ref=selecao&janela=5");
-    await screen.findByRole("heading", { level: 2, name: /Quais UFs/ });
-    fireEvent.click(linhasDaTabela(/Quais UFs/).getByRole("button", { name: "Abrir São Paulo" }));
+    await screen.findByRole("heading", { level: 2, name: /Qual é a produtividade/ });
+    fireEvent.click(
+      linhasDaTabela(/Qual é a produtividade/).getByRole("button", { name: "Abrir São Paulo" }),
+    );
     await waitFor(() => expect(router.history.location.pathname).toBe("/uf/SP"));
     expect(router.history.location.search).toBe("?ano=2021&janela=5&ref=selecao");
   });

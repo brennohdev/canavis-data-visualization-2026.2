@@ -137,7 +137,7 @@ export const ESCOPO = {
   metodologia: [],
 } as const satisfies Record<Rota, readonly ChaveBusca[]>;
 export const VISIVEIS = {
-  panorama: ["ano", "ref", "tier", "ind", "janela"],
+  panorama: ["ano", "ref", "tier", "ind"],
   uf: ["ano", "ref", "janela", "meta"],
   microrregiao: ["ano", "janela"],
   municipio: ["ano"],

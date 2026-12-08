@@ -1,6 +1,6 @@
 import * as Plot from "@observablehq/plot";
 import { useMemo } from "react";
-import { Grafico } from "@/components/ui/grafico";
+import { ESTILO_GRAFICO, Grafico } from "@/components/ui/grafico";
 import { TabelaEquivalente } from "@/components/ui/tabela-equivalente";
 export interface PontoDispersao {
   id: string;
@@ -124,7 +124,7 @@ export function GraficoDispersao({
       marginBottom: 46,
       marginLeft: 52,
       marginRight: 24,
-      style: { fontFamily: "var(--font-sans)", fontSize: "13px", background: "transparent" },
+      style: ESTILO_GRAFICO,
       x: {
         label: `${rotuloX} →`,
         labelAnchor: "center",

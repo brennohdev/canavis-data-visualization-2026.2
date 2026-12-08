@@ -1,7 +1,7 @@
 from datetime import date
 from typing import Any, Literal
 
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 from canavis_api.dominio.indicadores import FiltroSugerido, IndicadorRanking, IndicadorSerie, Nivel
 
@@ -322,6 +322,12 @@ class RankingResposta(BaseModel):
     ano: int
     itens: list[ItemRankingResposta]
     status: Literal["ok", "base_insuficiente"]
+    referencia_produtividade_t_ha: float | None = Field(
+        description=(
+            "Produtividade do Brasil: produção somada dividida pela área colhida somada "
+            "das UFs com os dois valores disponíveis. Só acompanha o ranking de produtividade por UF."
+        )
+    )
 
 
 class PontoMixResposta(BaseModel):

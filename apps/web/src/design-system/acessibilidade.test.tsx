@@ -32,7 +32,7 @@ describe("acessibilidade com axe-core", () => {
   it("/ não tem violações", async () => {
     vi.stubGlobal("fetch", vi.fn(respostaDeApi));
     const { container } = renderizar("/");
-    await screen.findByRole("heading", { level: 2, name: /Quais UFs produzem/ });
+    await screen.findByRole("heading", { level: 2, name: /Qual é a produtividade/ });
     expect(await violacoes(container)).toEqual([]);
   });
 

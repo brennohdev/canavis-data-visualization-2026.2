@@ -6,7 +6,11 @@ export interface PainelInsightsProps {
   carregando?: boolean;
   aoTentarDeNovo?: () => void;
 }
-export function PainelInsights({ insights, carregando = false, aoTentarDeNovo }: PainelInsightsProps) {
+export function PainelInsights({
+  insights,
+  carregando = false,
+  aoTentarDeNovo,
+}: PainelInsightsProps) {
   if (carregando) return <Carregando aoTentarDeNovo={aoTentarDeNovo} />;
   return <PainelLeitura variante="completo" itens={insights?.itens ?? []} />;
 }

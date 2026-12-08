@@ -4,17 +4,17 @@ const UF = {
   territorio_id: "uf:25",
   nome: "Paraíba",
   ano: 2023,
-  produtividade_t_ha: 55.653875,
-  quantidade_produzida_t: 5630113,
-  area_colhida_ha: 101163,
+  produtividade_t_ha: 64.6923844485,
+  quantidade_produzida_t: 7066802,
+  area_colhida_ha: 109237,
 };
 
 const PANORAMA = {
   territorio: "uf:25",
   ano: 2023,
   situacao: "presente",
-  quantidade_produzida_t: 5630113,
-  area_colhida_ha: 101163,
+  quantidade_produzida_t: 7066802,
+  area_colhida_ha: 109237,
   industria: null,
   indicadores: [
     { id: "produtividade_ponderada", nome: "", unidade: "t/ha", sentido: "maior_melhor", valor: 64.7 },
@@ -46,8 +46,10 @@ const TERRITORIOS_UF = [
   { territorio_id: "uf:25", nome: "Paraíba", nivel: "uf", uf: "PB", tier: "media escala" },
   { territorio_id: "uf:15", nome: "Pará", nivel: "uf", uf: "PA", tier: "media escala" },
   { territorio_id: "uf:35", nome: "São Paulo", nivel: "uf", uf: "SP", tier: "grande escala industrial" },
+  { territorio_id: "uf:52", nome: "Goiás", nivel: "uf", uf: "GO", tier: "grande escala industrial" },
   { territorio_id: "uf:26", nome: "Pernambuco", nivel: "uf", uf: "PE", tier: "grande escala industrial" },
   { territorio_id: "uf:12", nome: "Acre", nivel: "uf", uf: "AC", tier: "pequena/marginal" },
+  { territorio_id: "uf:53", nome: "Distrito Federal", nivel: "uf", uf: "DF", tier: "pequena/marginal" },
 ];
 const TERRITORIOS_MICRO = [
   { territorio_id: "microrregiao:25021", nome: "Sapé - PB", nivel: "microrregiao", uf: "PB", tier: null },
@@ -57,10 +59,10 @@ const TERRITORIOS_MUNICIPIO = [
   { territorio_id: "municipio:2507507", nome: "João Pessoa - PB", nivel: "municipio", uf: "PB", tier: null },
 ];
 const VALORES_RANKING: Record<string, Record<string, number | null>> = {
-  desvio_vs_grupo: { "uf:25": 3.41, "uf:15": 10.6, "uf:35": 1.62, "uf:26": -21.64, "uf:12": null },
-  desvio_vs_selecao: { "uf:25": -16.96, "uf:15": -5, "uf:35": 1.62, "uf:26": -21.64, "uf:12": -25 },
-  participacao_regional: { "uf:25": 0.9, "uf:15": 1.2, "uf:35": 55, "uf:26": 3, "uf:12": 0.01 },
-  produtividade_ponderada: { "uf:25": 64.69, "uf:15": 69.19, "uf:35": 78, "uf:26": 52, "uf:12": 40 },
+  desvio_vs_grupo: { "uf:25": 3.407188, "uf:15": 10.602701, "uf:35": 1.615336, "uf:52": 5.855495, "uf:26": -21.642813, "uf:12": -24.998492, "uf:53": 142.607653 },
+  desvio_vs_selecao: { "uf:25": -16.955541, "uf:15": -11.176871, "uf:35": 2.779474, "uf:52": 7.06821, "uf:26": -20.745122, "uf:12": -66.268012, "uf:53": 9.112983 },
+  participacao_regional: { "uf:25": 0.903616, "uf:15": 0.154596, "uf:35": 56.146469, "uf:52": 10.433953, "uf:26": 2.057346, "uf:12": 0.001465, "uf:53": 0.002228 },
+  produtividade_ponderada: { "uf:25": 64.6923844485, "uf:15": 69.19395639, "uf:35": 80.0661395516, "uf:52": 83.4071033364, "uf:26": 61.7402619338, "uf:12": null, "uf:53": 85 },
 };
 function ranking(url: URL) {
   const nivel = url.searchParams.get("nivel");
@@ -72,7 +74,14 @@ function ranking(url: URL) {
       { posicao: null, territorio_id: "microrregiao:25099", nome: "Esperança - PB", valor: null, situacao: "sem_producao" },
       { posicao: null, territorio_id: "microrregiao:25098", nome: "Umbuzeiro - PB", valor: null, situacao: "suprimido" },
     ];
-    return { nivel, indicador, ano: 2023, itens, status: "ok" };
+    return {
+      nivel,
+      indicador,
+      ano: 2023,
+      itens,
+      status: "ok",
+      referencia_produtividade_t_ha: null,
+    };
   }
   const valores = VALORES_RANKING[indicador] ?? {};
   const itens = TERRITORIOS_UF.map((t) => ({
@@ -83,7 +92,15 @@ function ranking(url: URL) {
   }))
     .sort((a, b) => (b.valor ?? -1e9) - (a.valor ?? -1e9))
     .map((item, i) => ({ ...item, posicao: item.valor === null ? null : i + 1 }));
-  return { nivel: "uf", indicador, ano: 2023, itens, status: "ok" };
+  return {
+    nivel: "uf",
+    indicador,
+    ano: 2023,
+    itens,
+    status: "ok",
+    referencia_produtividade_t_ha:
+      indicador === "produtividade_ponderada" ? 77.900903882 : null,
+  };
 }
 function serieIndicador(url: URL) {
   const territorio = url.searchParams.get("territorio") ?? "uf:25";

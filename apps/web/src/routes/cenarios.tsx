@@ -100,12 +100,12 @@ export function TelaCenarios() {
         sobretitulo="Cenários"
         titulo={dados === undefined ? `Cenários de ${uf} em ${ano}` : tituloDeCenarios(dados)}
       >
-        <p>
+        <Texto>
           Hipóteses de leitura, não previsões. Compare metas de produtividade e o açúcar em reais lado
           a lado e abra o link para reencontrar o mesmo cenário.
-        </p>
+        </Texto>
         {referencia.ajustada && (
-          <p>A referência de participação não define meta. Usamos a média das UFs de porte parecido.</p>
+          <Texto>A referência de participação não define meta. Usamos a média das UFs de porte parecido.</Texto>
         )}
       </CabecalhoPagina>
       {consulta.isError && (

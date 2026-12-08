@@ -31,14 +31,20 @@ body {
   background-repeat: no-repeat;
   -webkit-font-smoothing: antialiased;
 }
+:where(button, input, select, textarea, table, summary) {
+  font-family: inherit;
+  letter-spacing: inherit;
+}
+svg text {
+  font-family: var(--font-sans);
+}
 .leitura {
   border: 1px solid var(--color-borda-suave);
   border-left: 4px solid var(--color-marca);
   border-radius: var(--radius-painel);
   box-shadow: var(--shadow-painel);
   padding: calc(var(--spacing) * 5) calc(var(--spacing) * 6);
-  font-size: 1.125rem;
-  line-height: 1.65;
+  font-family: inherit;
   max-width: 70ch;
 }
 .faixa-marca {

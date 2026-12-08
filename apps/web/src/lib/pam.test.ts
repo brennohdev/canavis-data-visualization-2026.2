@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  compararProdutividade,
   diferencaParaAnoAnterior,
   estadoDaSituacao,
   mediaPorFase,
@@ -7,6 +8,26 @@ import {
   posicaoNoGrupo,
   tituloDoAchado,
 } from "@/lib/pam";
+describe("compararProdutividade", () => {
+  const referenciaBrasil = 77.900903882;
+
+  it.each([
+    ["Distrito Federal", 85, 7.099096118, "acima"],
+    ["São Paulo", 80.0661395516, 2.1652356696, "acima"],
+    ["Paraíba", 64.6923844485, -13.2085194335, "abaixo"],
+  ] as const)("calcula %s em t/ha contra a mesma referência", (_, produtividade, diferenca, sentido) => {
+    const resultado = compararProdutividade(produtividade, referenciaBrasil);
+    expect(resultado.diferenca).toBeCloseTo(diferenca, 10);
+    expect(resultado.sentido).toBe(sentido);
+  });
+
+  it("marca igualdade sem depender de cor", () => {
+    expect(compararProdutividade(referenciaBrasil, referenciaBrasil)).toEqual({
+      diferenca: 0,
+      sentido: "igual",
+    });
+  });
+});
 describe("tituloDoAchado", () => {
   it("afirma o achado conforme a referência escolhida", () => {
     expect(tituloDoAchado("Paraíba", 2023, "grupo", 3.4071)).toBe(

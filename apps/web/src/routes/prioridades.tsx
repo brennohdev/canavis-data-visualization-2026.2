@@ -68,11 +68,11 @@ export function TelaPrioridades() {
         sobretitulo="Prioridades"
         titulo={consulta.isSuccess ? titulo(nome, ano, casos.length, recusa !== undefined) : `Prioridades de ${nome} em ${ano}`}
       >
-        <p>
+        <Texto>
           Casos escolhidos pelas regras de leitura, com a ação sugerida e o link para a evidência. São
           pontos para conversar, não conclusões. Copie o link da barra de filtros para reabrir o mesmo
           resumo.
-        </p>
+        </Texto>
       </CabecalhoPagina>
       {consulta.isError && (
         <ErroCarga mensagem={mensagemDeErro} aoTentarDeNovo={tentarDeNovo} />

@@ -135,6 +135,76 @@ def test_ranking_de_ufs_por_produtividade(cliente):
     assert valores == sorted(valores, reverse=True)
 
 
+def test_ranking_produtividade_expoe_referencia_e_contas_de_df_go_sp_pb(cliente):
+    resposta = cliente.get(
+        f"{BASE}/indicadores/ranking",
+        params={
+            "nivel": "uf",
+            "indicador": "produtividade_ponderada",
+            "ano": 2023,
+            "limite": 100,
+        },
+    )
+    assert resposta.status_code == 200
+    corpo = resposta.json()
+    referencia = corpo["referencia_produtividade_t_ha"]
+    assert referencia == pytest.approx(77.9009038820)
+    por_id = {item["territorio_id"]: item["valor"] for item in corpo["itens"]}
+    esperados = {
+        "uf:53": (85.0, 7.0990961180),
+        "uf:52": (83.4071033364, 5.5061994544),
+        "uf:35": (80.0661395516, 2.1652356696),
+        "uf:25": (64.6923844485, -13.2085194335),
+    }
+    for territorio_id, (produtividade, diferenca) in esperados.items():
+        assert por_id[territorio_id] == pytest.approx(produtividade)
+        assert por_id[territorio_id] - referencia == pytest.approx(diferenca)
+
+
+def test_formula_anterior_usa_uma_referencia_por_grupo_para_df_sp_pb(cliente):
+    produtividade = cliente.get(
+        f"{BASE}/indicadores/ranking",
+        params={
+            "nivel": "uf",
+            "indicador": "produtividade_ponderada",
+            "ano": 2023,
+            "limite": 100,
+        },
+    ).json()
+    desvios = cliente.get(
+        f"{BASE}/indicadores/ranking",
+        params={
+            "nivel": "uf",
+            "indicador": "desvio_vs_grupo",
+            "ano": 2023,
+            "limite": 100,
+        },
+    ).json()
+    produtividades = {item["territorio_id"]: item["valor"] for item in produtividade["itens"]}
+    percentuais = {item["territorio_id"]: item["valor"] for item in desvios["itens"]}
+    esperados = {
+        "uf:53": (85.0, 35.0359928014, 142.6076534543),
+        "uf:35": (80.0661395516, 78.7933619957, 1.6153360178),
+        "uf:25": (64.6923844485, 62.5608197218, 3.4071879750),
+    }
+    for territorio_id, (valor, referencia, percentual) in esperados.items():
+        assert produtividades[territorio_id] == pytest.approx(valor)
+        assert percentuais[territorio_id] == pytest.approx(percentual)
+        referencia_reconstituida = valor / (1 + percentual / 100)
+        assert referencia_reconstituida == pytest.approx(referencia)
+
+    ordem = [item["territorio_id"] for item in desvios["itens"]]
+    assert ordem.index("uf:25") < ordem.index("uf:35")
+
+
+def test_referencia_de_produtividade_nao_acompanha_outros_rankings(cliente):
+    corpo = cliente.get(
+        f"{BASE}/indicadores/ranking",
+        params={"nivel": "uf", "indicador": "participacao_regional", "ano": 2023},
+    ).json()
+    assert corpo["referencia_produtividade_t_ha"] is None
+
+
 def test_ranking_asc_e_filtro_por_uf(cliente):
     r = cliente.get(
         f"{BASE}/indicadores/ranking",

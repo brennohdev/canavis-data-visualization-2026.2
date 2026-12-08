@@ -1,4 +1,5 @@
 import type { ComponentProps, ReactNode } from "react";
+import { Texto } from "@/components/ui/texto";
 import type { components } from "@/lib/api-tipos";
 import { formatarInteiro, formatarPercentual, formatarUmaCasa } from "@/lib/formato";
 export type ItemMunicipio = components["schemas"]["ItemMunicipioResposta"];
@@ -32,44 +33,72 @@ export function TabelaMunicipios({
   ...props
 }: TabelaMunicipiosProps) {
   return (
-    <table className="w-full text-left text-sm" {...props}>
-      <caption className="pb-2 text-left text-texto-secundario">{legenda}</caption>
+    <table className="w-full text-left" {...props}>
+      <caption className="pb-2 text-left">
+        <Texto como="span" tamanho="pequeno" tom="secundario">
+          {legenda}
+        </Texto>
+      </caption>
       <thead>
         <tr>
           <th scope="col" className="px-3 py-2">
-            Município
+            <Texto como="span" tamanho="pequeno" peso="seminegrito">
+              Município
+            </Texto>
           </th>
           <th scope="col" className="px-3 py-2 text-right">
-            Área colhida (ha)
+            <Texto como="span" tamanho="pequeno" peso="seminegrito">
+              Área colhida (ha)
+            </Texto>
           </th>
           <th scope="col" className="px-3 py-2 text-right">
-            Participação
+            <Texto como="span" tamanho="pequeno" peso="seminegrito">
+              Participação
+            </Texto>
           </th>
           {comProdutividade && (
             <th scope="col" className="px-3 py-2 text-right">
-              Produtividade (t/ha), informativa
+              <Texto como="span" tamanho="pequeno" peso="seminegrito">
+                Produtividade (t/ha), informativa
+              </Texto>
             </th>
           )}
           <th scope="col" className="px-3 py-2">
-            Situação
+            <Texto como="span" tamanho="pequeno" peso="seminegrito">
+              Situação
+            </Texto>
           </th>
         </tr>
       </thead>
       <tbody>
         {itens.map((item) => (
           <tr key={item.territorio_id} className="border-t border-grade">
-            <th scope="row" className="px-3 py-1.5 font-normal">
-              {renderNome === undefined ? item.nome : renderNome(item)}
+            <th scope="row" className="px-3 py-1.5">
+              <Texto como="span" tamanho="pequeno">
+                {renderNome === undefined ? item.nome : renderNome(item)}
+              </Texto>
             </th>
-            <td className="num px-3 text-right">{formatarInteiro(item.area_colhida_ha)}</td>
-            <td className="num px-3 text-right">{formatarPercentual(item.participacao_area_pb)}</td>
+            <td className="px-3 text-right">
+              <Texto como="span" tamanho="pequeno" numerico>
+                {formatarInteiro(item.area_colhida_ha)}
+              </Texto>
+            </td>
+            <td className="px-3 text-right">
+              <Texto como="span" tamanho="pequeno" numerico>
+                {formatarPercentual(item.participacao_area_pb)}
+              </Texto>
+            </td>
             {comProdutividade && (
-              <td className="num px-3 text-right text-texto-secundario">
-                {formatarUmaCasa(item.produtividade_t_ha)}
+              <td className="px-3 text-right">
+                <Texto como="span" tamanho="pequeno" tom="secundario" numerico>
+                  {formatarUmaCasa(item.produtividade_t_ha)}
+                </Texto>
               </td>
             )}
             <td className="px-3">
-              <Situacao situacao={item.situacao} />
+              <Texto como="span" tamanho="pequeno">
+                <Situacao situacao={item.situacao} />
+              </Texto>
             </td>
           </tr>
         ))}

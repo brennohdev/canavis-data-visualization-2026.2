@@ -10,7 +10,7 @@ export function PaginaNaoEncontrada() {
   return (
     <Pagina>
       <CabecalhoPagina sobretitulo="Erro 404" titulo="Não encontramos esta página">
-        <p>O endereço pode ter mudado ou ter sido digitado de outro jeito.</p>
+        <Texto>O endereço pode ter mudado ou ter sido digitado de outro jeito.</Texto>
       </CabecalhoPagina>
       <Card espaco="compacto">
         <Texto tom="secundario">Estes caminhos levam aos dados:</Texto>
@@ -42,10 +42,10 @@ export function ErroGlobal({ error, reset }: ErroGlobalProps) {
   return (
     <Pagina>
       <CabecalhoPagina sobretitulo="Algo deu errado" titulo="Esta tela não conseguiu abrir">
-        <p>
+        <Texto>
           O problema ficou nesta tela. O resto do CanaVis segue funcionando, e os seus filtros
           continuam no endereço.
-        </p>
+        </Texto>
       </CabecalhoPagina>
       <Card espaco="compacto" role="alert">
         <Fila>
@@ -59,9 +59,19 @@ export function ErroGlobal({ error, reset }: ErroGlobalProps) {
             Metodologia
           </LinkRota>
         </Fila>
-        <details className="text-sm text-texto-secundario">
-          <summary className="cursor-pointer font-semibold">Detalhe técnico</summary>
-          <p>{error instanceof Error ? error.message : String(error)}</p>
+        <details>
+          <Texto
+            como="summary"
+            tamanho="pequeno"
+            peso="seminegrito"
+            tom="secundario"
+            interativo
+          >
+            Detalhe técnico
+          </Texto>
+          <Texto tamanho="pequeno" tom="secundario">
+            {error instanceof Error ? error.message : String(error)}
+          </Texto>
         </details>
       </Card>
     </Pagina>

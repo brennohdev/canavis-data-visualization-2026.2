@@ -1,10 +1,11 @@
 import { cva } from "class-variance-authority";
+import type { ReactNode } from "react";
 import { Card } from "@/components/ui/card";
 import { ListaFila } from "@/components/ui/fila";
 import { ListaDescricao } from "@/components/ui/lista-descricao";
 import { LinkTexto } from "@/components/ui/link-texto";
 import { NomeTecnico } from "@/components/ui/nome-tecnico";
-import { Texto } from "@/components/ui/texto";
+import { Texto, type TextoProps } from "@/components/ui/texto";
 import { Titulo } from "@/components/ui/titulo";
 import type { MetodologiaResposta } from "@/lib/api";
 import { ANCORA_DA_METODOLOGIA } from "@/lib/definicoes";
@@ -14,18 +15,21 @@ type Limitacao = MetodologiaResposta["limitacoes"][number];
 type Indicador = MetodologiaResposta["indicadores"][number];
 type Parametro = MetodologiaResposta["parametros"][number];
 type Atualizacao = MetodologiaResposta["atualizacao"];
-const selo = cva(
-  "inline-flex items-center gap-1 rounded-full border bg-superficie px-2.5 py-0.5 text-sm font-semibold",
-  {
-    variants: {
-      tom: {
-        marca: "border-marca text-marca",
-        fora: "border-dashed border-eixo text-neutro-dado-texto",
-        alerta: "border-dashed border-abaixo-texto text-abaixo-texto",
-      },
+type TomSelo = "marca" | "fora" | "alerta";
+const selo = cva("inline-flex items-center gap-1 rounded-full border bg-superficie px-2.5 py-0.5", {
+  variants: {
+    tom: {
+      marca: "border-marca",
+      fora: "border-dashed border-eixo",
+      alerta: "border-dashed border-abaixo-texto",
     },
   },
-);
+});
+const TOM_DO_SELO: Record<TomSelo, TextoProps["tom"]> = {
+  marca: "marca",
+  fora: "neutro",
+  alerta: "erro",
+};
 const SENTIDO: Record<string, string> = {
   maior_melhor: "Maior é melhor",
   menor_melhor: "Menor é melhor",
@@ -48,6 +52,15 @@ const SECOES = [
   { id: ANCORA_DA_METODOLOGIA.indicadores, rotulo: "Definições dos indicadores" },
   { id: ANCORA_DA_METODOLOGIA.parametros, rotulo: "Parâmetros e premissas" },
 ] as const;
+function SeloMetodologia({ tom, children }: { tom: TomSelo; children: ReactNode }) {
+  return (
+    <span className={selo({ tom })}>
+      <Texto como="span" tamanho="pequeno" peso="seminegrito" tom={TOM_DO_SELO[tom]}>
+        {children}
+      </Texto>
+    </span>
+  );
+}
 export function SumarioMetodologia() {
   return (
     <nav aria-label="Sumário da metodologia">
@@ -103,7 +116,9 @@ export function AtualizacaoDosDados({ atualizacao }: { atualizacao: Atualizacao 
               atualizacao.ultima_coleta === null ? (
                 "não registrada"
               ) : (
-                <span className="num">{formatarInstante(atualizacao.ultima_coleta)}</span>
+                <Texto como="span" tamanho="herdado" peso="herdado" numerico>
+                  {formatarInstante(atualizacao.ultima_coleta)}
+                </Texto>
               ),
           },
           {
@@ -112,7 +127,9 @@ export function AtualizacaoDosDados({ atualizacao }: { atualizacao: Atualizacao 
               atualizacao.processado_em === null ? (
                 "não registrado"
               ) : (
-                <span className="num">{formatarInstante(atualizacao.processado_em)}</span>
+                <Texto como="span" tamanho="herdado" peso="herdado" numerico>
+                  {formatarInstante(atualizacao.processado_em)}
+                </Texto>
               ),
           },
         ]}
@@ -130,21 +147,19 @@ export function FichaFonte({ fonte }: { fonte: Fonte }) {
   return (
     <Card id={`fonte-${fonte.fonte_id}`} espaco="compacto" data-fonte={fonte.fonte_id}>
       <div className="flex flex-wrap items-center gap-2">
-        <span className={selo({ tom: fonte.em_uso ? "marca" : "fora" })}>
-          <span aria-hidden="true">{fonte.em_uso ? "●" : "○"}</span>
+        <SeloMetodologia tom={fonte.em_uso ? "marca" : "fora"}>
+          <span aria-hidden="true">{fonte.em_uso ? "●" : "○"}</span>{" "}
           {fonte.em_uso ? "Usada no app" : "Não usada no app"}
-        </span>
+        </SeloMetodologia>
         {fonte.nao_oficial && (
-          <span className={selo({ tom: "alerta" })}>
-            <span aria-hidden="true">▲</span>
-            Fonte não oficial
-          </span>
+          <SeloMetodologia tom="alerta">
+            <span aria-hidden="true">▲</span> Fonte não oficial
+          </SeloMetodologia>
         )}
         {fonte.licenca !== null && !fonte.termos_confirmados && (
-          <span className={selo({ tom: "alerta" })}>
-            <span aria-hidden="true">▲</span>
-            Termos não confirmados
-          </span>
+          <SeloMetodologia tom="alerta">
+            <span aria-hidden="true">▲</span> Termos não confirmados
+          </SeloMetodologia>
         )}
       </div>
       <Titulo nivel={3}>{fonte.nome}</Titulo>
@@ -173,7 +188,11 @@ export function FichaFonte({ fonte }: { fonte: Fonte }) {
             : [
                 {
                   rotulo: "Dado até",
-                  valor: <span className="num">{data.length === 4 ? data : formatarData(data)}</span>,
+                  valor: (
+                    <Texto como="span" tamanho="herdado" peso="herdado" numerico>
+                      {data.length === 4 ? data : formatarData(data)}
+                    </Texto>
+                  ),
                 },
               ]),
           ...(fonte.coletado_em === null
@@ -181,7 +200,11 @@ export function FichaFonte({ fonte }: { fonte: Fonte }) {
             : [
                 {
                   rotulo: "Coletado em",
-                  valor: <span className="num">{formatarInstante(fonte.coletado_em)}</span>,
+                  valor: (
+                    <Texto como="span" tamanho="herdado" peso="herdado" numerico>
+                      {formatarInstante(fonte.coletado_em)}
+                    </Texto>
+                  ),
                 },
               ]),
           {
@@ -251,12 +274,14 @@ export function FichaIndicador({ indicador, nomeDaFonte }: FichaIndicadorProps) 
         ]}
       />
       <div className="space-y-1">
-        <Texto tamanho="pequeno">
-          <span className="font-semibold text-texto-secundario">Limitações</span>
+        <Texto tamanho="pequeno" peso="seminegrito" tom="secundario">
+          Limitações
         </Texto>
-        <ul className="list-disc space-y-1 pl-5 text-sm">
+        <ul className="list-disc space-y-1 pl-5">
           {indicador.limitacoes.map((limitacao) => (
-            <li key={limitacao}>{limitacao}</li>
+            <Texto como="li" key={limitacao} tamanho="pequeno">
+              {limitacao}
+            </Texto>
           ))}
         </ul>
       </div>
@@ -264,12 +289,13 @@ export function FichaIndicador({ indicador, nomeDaFonte }: FichaIndicadorProps) 
   );
 }
 export function FichaParametro({ parametro }: { parametro: Parametro }) {
+  const tom: TomSelo = parametro.status === "premissa" ? "alerta" : "marca";
   return (
     <Card id={parametro.id} espaco="compacto" data-parametro={parametro.id}>
       <div className="flex flex-wrap items-center gap-2">
-        <span className={selo({ tom: parametro.status === "premissa" ? "alerta" : "marca" })}>
+        <SeloMetodologia tom={tom}>
           {parametro.status === "premissa" ? "Premissa, não confirmada" : parametro.status}
-        </span>
+        </SeloMetodologia>
       </div>
       <Titulo nivel={3}>{NOME_DO_PARAMETRO[parametro.id] ?? parametro.id}</Titulo>
       <ListaDescricao
@@ -277,10 +303,10 @@ export function FichaParametro({ parametro }: { parametro: Parametro }) {
           {
             rotulo: "Valor",
             valor: (
-              <span className="num">
+              <Texto como="span" tamanho="herdado" peso="herdado" numerico>
                 {parametro.valor.toLocaleString("pt-BR", { maximumFractionDigits: 4 })}{" "}
                 {parametro.unidade}
-              </span>
+              </Texto>
             ),
           },
           { rotulo: "Origem", valor: parametro.origem },

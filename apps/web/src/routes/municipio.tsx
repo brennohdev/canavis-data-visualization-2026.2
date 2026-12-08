@@ -79,13 +79,13 @@ export function TelaMunicipio({ cod, ano, referencia }: { cod: string; ano: numb
         Voltar para os municípios
       </LinkRota>
       <CabecalhoPagina sobretitulo="Município da Paraíba" titulo={titulo}>
-        <p>
+        <Texto>
           {SITUACAO[situacao] ?? ""}. A área colhida é a medida para comparar municípios.
-        </p>
+        </Texto>
       </CabecalhoPagina>
       {inexistente && (
         <EstadoAusente titulo={`Não encontramos o município ${cod}`}>
-          <p>Confira o código no endereço ou escolha o município na lista da Paraíba.</p>
+          <Texto>Confira o código no endereço ou escolha o município na lista da Paraíba.</Texto>
           <LinkRota destino="municipios">Ver os municípios</LinkRota>
         </EstadoAusente>
       )}

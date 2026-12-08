@@ -12,6 +12,7 @@ import { Fila } from "@/components/ui/fila";
 import { Grade } from "@/components/ui/grade";
 import { GraficoMapa } from "@/components/ui/grafico-mapa";
 import { GraficoRanking, type ItemRanking } from "@/components/ui/grafico-ranking";
+import { LegendaGrafico } from "@/components/ui/legenda-grafico";
 import { Pagina } from "@/components/ui/pagina";
 import { Pilha } from "@/components/ui/pilha";
 import { Secao } from "@/components/ui/secao";
@@ -43,13 +44,22 @@ import { CORTES_PRODUTIVIDADE, areasDoMapa, textoDaProdutividade } from "@/lib/m
 import { useAtualizarBusca, useBuscaAtual, useIrPara } from "@/lib/navegacao";
 import {
   MEDIDA_DA_REF,
-  PERGUNTA_DO_GRAFICO,
+  compararProdutividade,
   diferencaParaAnoAnterior,
   tituloDoAchado,
   valorDoIndicador,
 } from "@/lib/pam";
 const PB = "uf:25";
 const SEM_ROTULO_NO_MAPA = new Set(["DF", "SE", "AL", "RN", "PE"]);
+const NUMERO_DO_EIXO = new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 1 });
+const LEGENDA_PRODUTIVIDADE = [
+  { id: "acima", tom: "ganhou", rotulo: "acima da média nacional ponderada" },
+  { id: "abaixo", tom: "perdeu", rotulo: "abaixo da média nacional ponderada" },
+  { id: "igual", tom: "manteve", rotulo: "igual à média nacional ponderada" },
+] as const;
+function formatarTickProdutividade(valor: number): string {
+  return `${NUMERO_DO_EIXO.format(valor)} t/ha`;
+}
 function variacaoDeDesvio(valor: number | null, contra: string): VariacaoKpi | undefined {
   if (valor === null) return undefined;
   const acima = valor > 0;
@@ -74,7 +84,6 @@ export function TelaInicio({ ano, referencia }: { ano: number; referencia: Ref }
   const panorama = usePanorama(PB, ano);
   const serie = useSerie(PB, "produtividade_t_ha");
   const territorios = useTerritorios("uf");
-  const barras = useRanking("uf", medida.id, ano);
   const produtividade = useRanking("uf", "produtividade_ponderada", ano);
   const participacao = useRanking("uf", "participacao_regional", ano);
   const insights = useInsights(PB, ano, referencia);
@@ -94,29 +103,46 @@ export function TelaInicio({ ano, referencia }: { ano: number; referencia: Ref }
   const grupoMostrado = tierFiltrado ?? tierDaPB;
   const siglas = useMemo(() => new Map(pares.map((par) => [par.id, par.sigla])), [pares]);
   const tiers = useMemo(() => new Map(pares.map((par) => [par.id, par.tier])), [pares]);
+  const referenciaBrasil = produtividade.data?.referencia_produtividade_t_ha ?? null;
   const itensBarra = useMemo<ItemRanking[]>(
     () =>
-      (barras.data?.itens ?? [])
+      (produtividade.data?.itens ?? [])
         .filter(
-          (item) =>
-            tierFiltrado === null ||
-            tiers.get(item.territorio_id) === tierFiltrado ||
-            item.territorio_id === PB,
+          (item) => tierFiltrado === null || tiers.get(item.territorio_id) === tierFiltrado,
         )
-        .map((item) => ({
-          id: item.territorio_id,
-          rotulo: item.nome,
-          valor: item.valor,
-          ausente: item.valor === null,
-          destaque: item.territorio_id === PB,
-          texto:
-            item.valor === null
-              ? "sem informação"
-              : medida.comSinal
-                ? formatarPercentualSinal(item.valor)
-                : formatarPercentual(item.valor),
-        })),
-    [barras.data, tierFiltrado, tiers, medida],
+        .map((item) => {
+          if (item.valor === null) {
+            return {
+              id: item.territorio_id,
+              rotulo: item.nome,
+              valor: null,
+              ausente: true,
+              destaque: item.territorio_id === PB,
+              texto: "sem informação",
+            };
+          }
+          if (referenciaBrasil === null) {
+            return {
+              id: item.territorio_id,
+              rotulo: item.nome,
+              valor: item.valor,
+              destaque: item.territorio_id === PB,
+              texto: formatarProdutividade(item.valor),
+            };
+          }
+          const comparacao = compararProdutividade(item.valor, referenciaBrasil);
+          const distancia = formatarProdutividade(Math.abs(comparacao.diferenca));
+          return {
+            id: item.territorio_id,
+            rotulo: item.nome,
+            valor: item.valor,
+            destaque: item.territorio_id === PB,
+            sentido: comparacao.sentido,
+            texto: formatarProdutividade(item.valor),
+            textoAcessivel: `${formatarProdutividade(item.valor)}; ${distancia} ${comparacao.sentido} da média nacional ponderada`,
+          };
+        }),
+    [produtividade.data, tierFiltrado, tiers, referenciaBrasil],
   );
   const areasMapa = useMemo(
     () =>
@@ -173,7 +199,7 @@ export function TelaInicio({ ano, referencia }: { ano: number; referencia: Ref }
     atualizar,
   );
   const posicaoPB = linhasPar.findIndex((linha) => linha.destaque === true) + 1;
-  const consultasDaTela = [panorama, serie, territorios, barras, produtividade, participacao, malha];
+  const consultasDaTela = [panorama, serie, territorios, produtividade, participacao, malha];
   const emFalha = consultasDaTela.find((consulta) => consulta.isError);
   const subtituloTabela =
     grupoMostrado === null
@@ -181,16 +207,37 @@ export function TelaInicio({ ano, referencia }: { ano: number; referencia: Ref }
       : posicaoPB > 0 && grupoMostrado === tierDaPB
         ? `UFs de ${rotuloDoGrupo(grupoMostrado)}: a Paraíba é a ${posicaoPB}ª de ${linhasPar.length} UFs.`
         : `UFs de ${rotuloDoGrupo(grupoMostrado)}: ${linhasPar.length} UFs.`;
+  const itemPBNoGrafico = itensBarra.find((item) => item.id === PB);
+  const referenciaDoGrafico =
+    referenciaBrasil === null
+      ? undefined
+      : {
+          valor: referenciaBrasil,
+          rotulo: `Média nacional ponderada: ${formatarProdutividade(referenciaBrasil)}`,
+        };
+  const textoDaReferencia =
+    referenciaBrasil === null
+      ? "A média nacional ponderada está sem informação; por isso, o gráfico mostra apenas os valores das UFs."
+      : "Os rótulos mostram a produtividade de cada UF. A linha tracejada marca a média nacional ponderada.";
+  const textoDoRecorte =
+    tierFiltrado === null
+      ? `As ${itensBarra.length} UFs estão ordenadas da maior para a menor produtividade.`
+      : `O filtro mostra só as UFs de ${rotuloDoGrupo(tierFiltrado)} e não altera a média nacional ponderada. ${tierFiltrado === tierDaPB ? "A Paraíba pertence a esse recorte." : "A Paraíba não pertence ao porte selecionado."}`;
+  const textoDaPBNoGrafico =
+    itemPBNoGrafico === undefined
+      ? "A Paraíba não pertence ao porte selecionado e não aparece no gráfico."
+      : `A Paraíba tem ${itemPBNoGrafico.textoAcessivel ?? itemPBNoGrafico.texto}.`;
   return (
     <Pagina>
       <CabecalhoPagina
         sobretitulo="Panorama nacional"
         titulo={tituloDoAchado("Paraíba", ano, referencia, valorRef)}
       >
-        <p>
-          Medida em uso: {medida.eixo}. Troque a referência na barra de filtros para
-          ver a Paraíba contra as UFs de porte parecido, a seleção de UFs ou o peso na produção.
-        </p>
+        <Texto>
+          O gráfico sempre mostra produtividade em t/ha contra a média nacional ponderada. O filtro
+          Referência não controla esse gráfico: ele altera apenas o resumo e o texto dinâmico da
+          Paraíba. Indicador altera a tabela de pares, e Porte das UFs limita as barras e a tabela.
+        </Texto>
       </CabecalhoPagina>
       {emFalha !== undefined && (
         <ErroCarga
@@ -204,6 +251,7 @@ export function TelaInicio({ ano, referencia }: { ano: number; referencia: Ref }
           <Kpi
             rotulo="Produtividade da Paraíba"
             valor={formatarProdutividade(valorDoIndicador(dados, "produtividade_ponderada"))}
+            marcado="Medida do gráfico abaixo"
             variacao={
               variacao === undefined
                 ? undefined
@@ -220,23 +268,29 @@ export function TelaInicio({ ano, referencia }: { ano: number; referencia: Ref }
                   ? formatarInteiro(null)
                   : `${formatarInteiro(dados.quantidade_produzida_t)} t`,
             }}
+            outros={[
+              {
+                rotulo: "Área colhida",
+                valor:
+                  dados.area_colhida_ha === null
+                    ? formatarInteiro(null)
+                    : `${formatarInteiro(dados.area_colhida_ha)} ha`,
+              },
+            ]}
           />
           <Kpi
             rotulo={MEDIDA_DA_REF.grupo.rotuloKpi}
             valor={formatarPercentualSinal(valorDoIndicador(dados, "desvio_vs_grupo"))}
             variacao={variacaoDeDesvio(valorDoIndicador(dados, "desvio_vs_grupo"), "das UFs de porte parecido")}
-            marcado={referencia === "grupo" ? "Medida do gráfico abaixo" : undefined}
           />
           <Kpi
             rotulo={MEDIDA_DA_REF.selecao.rotuloKpi}
             valor={formatarPercentualSinal(valorDoIndicador(dados, "desvio_vs_selecao"))}
             variacao={variacaoDeDesvio(valorDoIndicador(dados, "desvio_vs_selecao"), "da seleção de UFs")}
-            marcado={referencia === "selecao" ? "Medida do gráfico abaixo" : undefined}
           />
           <Kpi
             rotulo={MEDIDA_DA_REF.participacao.rotuloKpi}
             valor={formatarPercentual(valorDoIndicador(dados, "participacao_regional"))}
-            marcado={referencia === "participacao" ? "Medida do gráfico abaixo" : undefined}
             detalhe={{ rotulo: "Base", valor: "UFs com dado no ano" }}
           />
         </Grade>
@@ -249,20 +303,33 @@ export function TelaInicio({ ano, referencia }: { ano: number; referencia: Ref }
       <Secao rotulo="Evidência">
         <Grade colunas="principal">
           <Card>
-            {barras.isPending && <Carregando altura="grafico" aoTentarDeNovo={tentarDeNovo} />}
-            {barras.isSuccess && (
+            {produtividade.isPending && (
+              <Carregando altura="grafico" aoTentarDeNovo={tentarDeNovo} />
+            )}
+            {produtividade.isSuccess && (
               <GraficoRanking
-                titulo={PERGUNTA_DO_GRAFICO[referencia]}
-                subtitulo={`${medida.eixo}, ${ano}. A Paraíba está em destaque${tierFiltrado === null ? "" : `; o filtro mostra só as UFs de ${rotuloDoGrupo(tierFiltrado)}`}.`}
-                alt={`Barras horizontais por UF em ${ano}: ${medida.eixo}. Paraíba ${itensBarra.find((item) => item.id === PB)?.texto ?? "sem informação"}. Há ${itensBarra.length} UFs no gráfico, ordenadas do maior para o menor valor.`}
-                unidade={medida.eixo}
+                titulo="Qual é a produtividade de cada UF em relação à média nacional?"
+                subtitulo={`Produtividade = cana produzida ÷ área colhida, em ${ano}. As barras começam em zero, e o eixo mostra t/ha sem corte. ${textoDaReferencia} ${textoDoRecorte}`}
+                alt={`Barras horizontais da produtividade por UF em ${ano}, com escala iniciada em zero. ${referenciaBrasil === null ? "A média nacional ponderada está sem informação." : `A média nacional ponderada é ${formatarProdutividade(referenciaBrasil)}.`} ${textoDaPBNoGrafico} ${textoDoRecorte}`}
+                unidade="Produtividade e diferença para a média nacional"
                 colunaRotulo="UF"
                 itens={itensBarra}
-                divergente={medida.comSinal}
-                eixo={medida.comSinal ? { esquerda: "abaixo da referência", direita: "acima da referência" } : undefined}
+                cor={referenciaBrasil === null ? "neutra" : "sinal"}
+                referencia={referenciaDoGrafico}
+                formatarTick={formatarTickProdutividade}
                 aoSelecionar={abrirUF}
                 clicavel="Clique em uma barra para abrir o detalhe da UF. O ano, a referência e a janela são mantidos."
                 fonteTexto={FONTE_PAM}
+                legenda={
+                  referenciaBrasil === null ? undefined : (
+                    <LegendaGrafico
+                      titulo="Cor das barras"
+                      itens={LEGENDA_PRODUTIVIDADE}
+                      forma="linha"
+                    />
+                  )
+                }
+                nota="Média nacional ponderada = produção total das UFs com dados ÷ área colhida total dessas UFs. Não é a média simples das produtividades. O filtro de porte não muda essa referência."
               />
             )}
           </Card>

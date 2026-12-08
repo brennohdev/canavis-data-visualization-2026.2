@@ -1,7 +1,7 @@
 import * as Plot from "@observablehq/plot";
 import { useCallback, useMemo } from "react";
 import { Botao } from "@/components/ui/botao";
-import { Grafico } from "@/components/ui/grafico";
+import { ESTILO_GRAFICO, Grafico } from "@/components/ui/grafico";
 import { LegendaGrafico } from "@/components/ui/legenda-grafico";
 import { TabelaEquivalente } from "@/components/ui/tabela-equivalente";
 import { espalharRotulos, type LinhaDePosicao, type Movimento } from "@/lib/slope";
@@ -101,7 +101,7 @@ export function GraficoSlope({
       marginBottom: MARGEM_BASE,
       marginLeft: 118,
       marginRight: 118,
-      style: { fontFamily: "var(--font-sans)", fontSize: "12px", background: "transparent" },
+      style: ESTILO_GRAFICO,
       x: { domain: [0, 1], axis: null },
       y: { domain: [Math.min(...todos), Math.max(...todos)], axis: null },
       marks: [

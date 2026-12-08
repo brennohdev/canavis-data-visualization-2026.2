@@ -1,6 +1,6 @@
 import * as Plot from "@observablehq/plot";
 import { useMemo } from "react";
-import { Grafico } from "@/components/ui/grafico";
+import { ESTILO_GRAFICO, Grafico } from "@/components/ui/grafico";
 import type { FonteMercado } from "@/lib/api-mercado";
 import { TabelaEquivalente } from "@/components/ui/tabela-equivalente";
 export interface BarraGrafico {
@@ -25,7 +25,7 @@ export function GraficoBarras({ titulo, alt, unidade, barras, formatarValor, fon
       marginBottom: 8,
       marginLeft: 96,
       marginRight: 72,
-      style: { fontFamily: "var(--font-sans)", fontSize: "13px", background: "transparent" },
+      style: ESTILO_GRAFICO,
       x: { axis: null, domain: [0, Math.max(...barras.map((barra) => barra.valor), 1)] },
       y: { label: null, tickSize: 0, domain: barras.map((barra) => barra.rotulo) },
       marks: [

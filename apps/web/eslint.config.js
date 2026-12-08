@@ -44,6 +44,18 @@ const regrasDeClasse = [
     message: `Rotas não recebem style. Componha componentes de src/components. ${catalogo}`,
   },
 ];
+const classesTipograficas =
+  "(font-(sans|serif|mono|thin|extralight|light|normal|medium|semibold|bold|extrabold|black)|text-(xs|sm|base|lg|xl|[2-9]xl|titulo|destaque|\\[[^\\]]+\\])|leading-[^\\s]+|tracking-[^\\s]+)";
+const regrasDeTipografiaDinamica = [
+  ...proibirString(
+    `(^|[\\s:])${classesTipograficas}($|[\\s])`,
+    `Componentes de dados usam variantes de Texto ou Titulo, sem tipografia ad hoc. ${catalogo}`,
+  ),
+  {
+    selector: "JSXAttribute[name.name='style']",
+    message: `Componentes de dados não recebem style. Use uma variante semântica. ${catalogo}`,
+  },
+];
 
 const importsDeClasse = {
   paths: ["clsx", "class-variance-authority", "tailwind-merge", "@/lib/utils"].map((name) => ({
@@ -73,6 +85,12 @@ export default tseslint.config(
     rules: {
       "no-restricted-syntax": ["error", ...regrasDeString, ...regrasDeClasse],
       "no-restricted-imports": ["error", importsDeClasse],
+    },
+  },
+  {
+    files: ["src/components/dados/**/*.{ts,tsx}"],
+    rules: {
+      "no-restricted-syntax": ["error", ...regrasDeString, ...regrasDeTipografiaDinamica],
     },
   },
   {

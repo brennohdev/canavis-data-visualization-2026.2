@@ -311,6 +311,7 @@ class Ranking:
     ano: int
     itens: tuple[ItemRanking, ...]
     status: Literal["ok", "base_insuficiente"] = "ok"
+    referencia_produtividade_t_ha: float | None = None
 
 
 @dataclass(frozen=True)

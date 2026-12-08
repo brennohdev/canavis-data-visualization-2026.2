@@ -74,7 +74,7 @@ import { Pilha } from "@/components/ui/pilha";
 import { VerMais } from "@/components/ui/ver-mais";
 import { linhasDePosicao } from "@/lib/slope";
 import { GraficoSerieAnual } from "@/components/ui/grafico-serie-anual";
-import { Grafico } from "@/components/ui/grafico";
+import { ESTILO_GRAFICO, Grafico } from "@/components/ui/grafico";
 import { GraficoBarras } from "@/components/ui/grafico-barras";
 import { GraficoSerie } from "@/components/ui/grafico-serie";
 import { TabelaEquivalente } from "@/components/ui/tabela-equivalente";
@@ -123,9 +123,10 @@ describe("NomeTecnico", () => {
 });
 describe("Texto", () => {
   it.each([
-    ["padrao", "base", []],
-    ["secundario", "pequeno", ["text-texto-secundario", "text-sm"]],
-    ["erro", "base", ["text-abaixo-texto"]],
+    ["padrao", "base", ["text-texto", "text-base", "leading-normal"]],
+    ["secundario", "pequeno", ["text-texto-secundario", "text-sm", "leading-normal"]],
+    ["erro", "base", ["text-abaixo-texto", "text-base"]],
+    ["marca", "leitura", ["text-marca", "text-lg", "leading-relaxed"]],
   ] as const)("tom %s e tamanho %s", (tom, tamanho, classes) => {
     render(
       <Texto tom={tom} tamanho={tamanho}>
@@ -133,7 +134,25 @@ describe("Texto", () => {
       </Texto>,
     );
     const texto = screen.getByText("conteúdo");
+    expect(texto).toHaveClass("font-normal");
     for (const classe of classes) expect(texto).toHaveClass(classe);
+  });
+
+  it("centraliza destaque, peso, números e elemento semântico", () => {
+    render(
+      <Texto como="summary" tamanho="destaque" peso="negrito" numerico interativo>
+        77,90 t/ha
+      </Texto>,
+    );
+    expect(screen.getByText("77,90 t/ha")).toHaveClass(
+      "text-destaque",
+      "leading-none",
+      "tracking-tight",
+      "font-bold",
+      "num",
+      "cursor-pointer",
+    );
+    expect(screen.getByText("77,90 t/ha").tagName).toBe("SUMMARY");
   });
 });
 
@@ -223,9 +242,11 @@ describe("Kpi", () => {
 });
 
 describe("PainelLeitura, Card e Pagina", () => {
-  it("PainelLeitura usa a classe leitura", () => {
+  it("PainelLeitura usa o painel visual e a variante semântica de leitura", () => {
     render(<PainelLeitura>texto</PainelLeitura>);
-    expect(screen.getByText("texto")).toHaveClass("leitura");
+    const texto = screen.getByText("texto");
+    expect(texto).toHaveClass("text-lg", "leading-relaxed");
+    expect(texto.parentElement).toHaveClass("leitura");
   });
 
   it("Card usa superfície, raio e sombra dos tokens", () => {
@@ -500,8 +521,11 @@ describe("SeloFonte", () => {
       expect(
         container.querySelector(`[data-estado='${estado}']`),
       ).not.toBeNull();
-      const selo = screen.getByText(rotulo);
-      for (const classe of classes) expect(selo).toHaveClass(classe);
+      const rotuloDoSelo = screen.getByText(rotulo);
+      for (const classe of classes) {
+        const elemento = classe.startsWith("border-") ? rotuloDoSelo.parentElement : rotuloDoSelo;
+        expect(elemento).toHaveClass(classe);
+      }
     },
   );
   it("mostra data do dado, defasagem e a data da coleta", () => {
@@ -559,6 +583,13 @@ describe("TabelaEquivalente", () => {
   });
 });
 describe("Grafico", () => {
+  it("centraliza a família e a escala dos textos SVG", () => {
+    expect(ESTILO_GRAFICO).toEqual({
+      fontFamily: "var(--font-sans)",
+      fontSize: "var(--text-sm)",
+      background: "transparent",
+    });
+  });
   it("tem texto alternativo, svg oculto da leitura e tabela atrás de Ver como tabela", () => {
     const { container } = render(
       <Grafico
@@ -663,34 +694,26 @@ describe("GraficoBarras", () => {
   });
 });
 describe("Logo", () => {
-  it("símbolo sozinho tem nome acessível e usa só tokens", () => {
+  it("símbolo sozinho usa o SVG final com nome acessível", () => {
     const { container } = render(<Logo variante="simbolo" />);
     const simbolo = screen.getByRole("img", { name: "CanaVis" });
-    expect(simbolo).toBe(container.querySelector("svg"));
-    const preenchimentos = [...container.querySelectorAll("path")].map((p) =>
-      p.getAttribute("fill"),
-    );
-    expect(new Set(preenchimentos)).toEqual(
-      new Set(["var(--color-marca)", "var(--color-laranja-marca)"]),
-    );
+    expect(simbolo).toBe(container.querySelector('img[src="/marca/cana.svg"]'));
+    expect(simbolo.getAttribute("src")).not.toContain("docs");
   });
-  it("logo completa esconde o símbolo e escreve Cana em verde e Vis em laranja", () => {
-    const { container } = render(<Logo />);
-    expect(container.querySelector("svg")).toHaveAttribute(
-      "aria-hidden",
-      "true",
+  it("logo completa usa a assinatura horizontal final", () => {
+    render(<Logo />);
+    expect(screen.getByRole("img", { name: "CanaVis" })).toHaveAttribute(
+      "src",
+      "/marca/canavis.png",
     );
-    expect(screen.getByText("Cana")).toHaveClass("text-marca");
-    expect(screen.getByText("Vis")).toHaveClass("text-laranja-marca");
-    expect(container).toHaveTextContent("CanaVis");
   });
   it.each([
-    ["pequeno", "size-6"],
-    ["medio", "size-9"],
-    ["grande", "size-14"],
+    ["pequeno", "w-6"],
+    ["medio", "w-9"],
+    ["grande", "w-14"],
   ] as const)("tamanho %s do símbolo", (tamanho, classe) => {
     const { container } = render(<SimboloCanaVis tamanho={tamanho} />);
-    expect(container.querySelector("svg")).toHaveClass(classe);
+    expect(container.querySelector("img")).toHaveClass(classe);
   });
 });
 describe("ControleSegmentado", () => {
@@ -744,7 +767,7 @@ describe("Kpi com variação", () => {
         />,
       );
       const direcao = container.querySelector(`[data-direcao='${sentido}']`);
-      expect(direcao).toHaveClass(cor);
+      expect(direcao?.querySelector(`.${cor}`)).not.toBeNull();
       expect(direcao).toHaveTextContent(seta);
       expect(direcao).toHaveTextContent(texto);
       expect(direcao).toHaveTextContent(palavra);
@@ -878,6 +901,48 @@ describe("GraficoRanking", () => {
     expect(svg).toHaveTextContent("0 · sem produção");
     expect(screen.getByRole("row", { name: /Delta/ })).toHaveTextContent("sem informação");
     expect(screen.getByRole("row", { name: /Gama/ })).toHaveTextContent("0 · sem produção");
+  });
+  it("usa o sentido da comparação para cor, tooltip e tabela quando as barras são positivas", () => {
+    const { container } = render(
+      <GraficoRanking
+        titulo="Produtividade"
+        alt="Barras"
+        unidade="Produtividade e diferença para o Brasil"
+        colunaRotulo="UF"
+        itens={[
+          {
+            id: "sp",
+            rotulo: "São Paulo",
+            valor: 80.07,
+            texto: "+2,17 t/ha",
+            textoAcessivel: "80,07 t/ha; 2,17 t/ha acima da média nacional ponderada",
+            sentido: "acima",
+          },
+          {
+            id: "pb",
+            rotulo: "Paraíba",
+            valor: 64.69,
+            texto: "-13,21 t/ha",
+            textoAcessivel: "64,69 t/ha; 13,21 t/ha abaixo da média nacional ponderada",
+            sentido: "abaixo",
+          },
+        ]}
+        cor="sinal"
+        aoSelecionar={vi.fn()}
+      />,
+    );
+    const svg = container.querySelector("svg");
+    expect(svg?.innerHTML).toContain("var(--color-marca)");
+    expect(svg?.innerHTML).toContain("var(--color-abaixo)");
+    expect(screen.getByRole("row", { name: /São Paulo/ })).toHaveTextContent(
+      "80,07 t/ha; 2,17 t/ha acima da média nacional ponderada",
+    );
+    expect(screen.getByRole("row", { name: /Paraíba/ })).toHaveTextContent(
+      "64,69 t/ha; 13,21 t/ha abaixo da média nacional ponderada",
+    );
+    expect(svg?.querySelectorAll("title")[1]).toHaveTextContent(
+      "Paraíba: 64,69 t/ha; 13,21 t/ha abaixo da média nacional ponderada",
+    );
   });
   it("referência trocada muda os valores e a tabela equivalente", () => {
     const base = { titulo: "Ref", alt: "Barras", unidade: "%", colunaRotulo: "UF" };
@@ -1029,7 +1094,8 @@ describe("TabelaPares, PainelInsights, Secao e Fila", () => {
     const { container } = render(<PainelInsights insights={{ itens }} />);
     expect(container.querySelector(".leitura")).toHaveTextContent("Texto R02.");
     expect(container.querySelector(".leitura")).not.toHaveTextContent("Texto R03.");
-    expect(screen.getByText("Por que vejo isto?")).toBeInTheDocument();
+    expect(container.querySelector(".leitura p")).toHaveClass("text-lg", "leading-relaxed");
+    expect(screen.getByText("Por que vejo isto?")).toHaveClass("text-sm", "font-semibold");
     expect(container.querySelector("details")).toHaveTextContent("Datas das fontes");
     expect(container.querySelector("details")).toHaveTextContent("Limitações: Limite.");
   });
@@ -1115,7 +1181,7 @@ describe("PainelLeitura completo", () => {
   });
   it("a variante de texto também é aria-live polite", () => {
     render(<PainelLeitura>texto</PainelLeitura>);
-    expect(screen.getByText("texto")).toHaveAttribute("aria-live", "polite");
+    expect(screen.getByText("texto").parentElement).toHaveAttribute("aria-live", "polite");
   });
 });
 describe("CartaoCenario", () => {
@@ -1297,9 +1363,14 @@ describe("Titulo, Secao, Grade e ListaDescricao novos", () => {
     expect(screen.getByRole("region", { name: "Evidência" })).toBeInTheDocument();
     expect(screen.queryByRole("heading")).toBeNull();
   });
-  it("Grade fichas empilha em uma coluna e divide em duas a partir de xl", () => {
-    const { container } = render(<Grade colunas="fichas">x</Grade>);
-    expect(container.firstChild).toHaveClass("grid-cols-1", "xl:grid-cols-2", "items-start");
+  it("Grade fichas responde pela largura e Grade fichas-longas ocupa uma coluna", () => {
+    const { container, rerender } = render(<Grade colunas="fichas">x</Grade>);
+    expect(container.firstChild).toHaveClass(
+      "grid-cols-[repeat(auto-fit,minmax(min(100%,28rem),1fr))]",
+      "items-stretch",
+    );
+    rerender(<Grade colunas="fichas-longas">x</Grade>);
+    expect(container.firstChild).toHaveClass("grid-cols-1");
   });
   it("Secao em subseção vira região com h3 ligada ao título", () => {
     render(
