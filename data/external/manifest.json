@@ -2,18 +2,18 @@
   "fontes": {
     "bcb_sgs": {
       "arquivo": "bcb_sgs.parquet",
-      "coletado_em": "2026-12-08T18:34:12Z",
+      "coletado_em": "2026-12-09T21:08:23Z",
       "erro": null,
       "licenca": "Open Data Commons Open Database License (ODbL), Portal de Dados Abertos do Banco Central do Brasil; citar a fonte",
-      "linhas": 6764,
-      "periodo_fim": "2026-12-08",
+      "linhas": 6765,
+      "periodo_fim": "2026-12-09",
       "periodo_ini": "2000-01-03",
-      "sha256": "5138a96f80056e3f314f078a7846b982bd444f7aeb84edb9747bef8ee304b2d8",
-      "sha256_bruto": "4c62df90622fb020cf8e4063c1e8284e8eb78441766ab4c2832dcf315c5073f6",
-      "sha256_dados": "5e698c0137447e44efa14d7a84d2479e1a254d51da03a805923af4686d49be90",
+      "sha256": "b95bc0a9bc79c7d15d47076a3509f27bc550d1866188a871b09c7b260c9c2dba",
+      "sha256_bruto": "c9e1b9d30332c46ce86014ac3df9a89c4854d85ec249011e12c41e7e4d931167",
+      "sha256_dados": "388c5dedcd585e70751ec7409bd86e3b4d2cb14b657ecdd93ecfb3bb38286778",
       "status": "ok",
       "url": "https://api.bcb.gov.br/dados/serie/bcdata.sgs.1/dados",
-      "versao_fonte": "2026-12-08"
+      "versao_fonte": "2026-12-09"
     },
     "cftc": {
       "arquivo": "cftc.parquet",
@@ -77,20 +77,20 @@
     },
     "yahoo": {
       "arquivo": "yahoo.parquet",
-      "coletado_em": "2026-12-08T18:34:13Z",
+      "coletado_em": "2026-12-09T21:08:25Z",
       "erro": null,
       "licenca": "Fonte não oficial; os termos do Yahoo Finance não permitem coleta automática nem uso comercial sem autorização",
       "linhas": 2515,
-      "periodo_fim": "2026-12-08",
-      "periodo_ini": "2016-12-08",
-      "sha256": "3fb973bcf99d5552874826aecc3ed3d9a2188768cfd7c15f32d1a44696b400f2",
-      "sha256_bruto": "3bc734e9be5c47f4dc481c3f1a2e0a5c754bc0e5dc8bfa9e64fe995cef34d0f1",
-      "sha256_dados": "ec719047a907575bdb29404839702c5f50ee7ed79873aa353fe8d1d35c24767f",
+      "periodo_fim": "2026-12-09",
+      "periodo_ini": "2016-12-09",
+      "sha256": "fa71cf371153954b2be1b952d4890ac60b4598533f70765c76a777480f347058",
+      "sha256_bruto": "370e15c8e34d99c2efc37d1b12430d1f3b161f2260605060492f6c40ed8e184d",
+      "sha256_dados": "14d20a03ef428d598f16c94aabe2973de0cb4f431636be0e4d68a8a005875c8a",
       "status": "ok",
       "url": "https://query1.finance.yahoo.com/v8/finance/chart/SB=F?range=10y&interval=1d",
-      "versao_fonte": "2026-12-08"
+      "versao_fonte": "2026-12-09"
     }
   },
-  "gerado_em": "2026-12-08T18:34:21Z",
+  "gerado_em": "2026-12-09T21:08:33Z",
   "versao_manifesto": 1
 }
