@@ -17,18 +17,18 @@
     },
     "cftc": {
       "arquivo": "cftc.parquet",
-      "coletado_em": "2026-12-05T15:41:35Z",
+      "coletado_em": "2026-12-11T23:37:18Z",
       "erro": null,
       "licenca": "Domínio público (dados do governo dos EUA); citar a CFTC",
-      "linhas": 3110,
-      "periodo_fim": "2026-12-01",
+      "linhas": 3115,
+      "periodo_fim": "2026-12-08",
       "periodo_ini": "2015-01-06",
-      "sha256": "5e012ac2c1229885c6604b1e68c100cdec60c34817e178af72cc26c2ef69fbd3",
-      "sha256_bruto": "5945eb5fb7e0cbaae185997d0d53a41969e1fa2c6c14c87354b2225c1044b109",
-      "sha256_dados": "b345c319b772cbe384e52d312bdb1117afce097c2ce5ac6d57c668b3ca8ba25b",
+      "sha256": "c8826310bd1ba0760bbb5dfebce79fed5bac25bcddee207bef0faff3dfad6d46",
+      "sha256_bruto": "4d8919425627845a4e61c0096353f661b3b91956392b8ef1d7f9b8c5c055cd38",
+      "sha256_dados": "87a906dfea26703cc342717fdc773c4a0731cc6cdf1c9f3b576714dbee3a9a5c",
       "status": "ok",
       "url": "https://www.cftc.gov/files/dea/history/fut_disagg_txt_{ano}.zip",
-      "versao_fonte": "2026-12-01"
+      "versao_fonte": "2026-12-08"
     },
     "fred": {
       "arquivo": "fred.parquet",
@@ -77,20 +77,20 @@
     },
     "yahoo": {
       "arquivo": "yahoo.parquet",
-      "coletado_em": "2026-12-10T22:53:33Z",
+      "coletado_em": "2026-12-11T23:37:14Z",
       "erro": null,
       "licenca": "Fonte não oficial; os termos do Yahoo Finance não permitem coleta automática nem uso comercial sem autorização",
-      "linhas": 2515,
-      "periodo_fim": "2026-12-10",
+      "linhas": 2516,
+      "periodo_fim": "2026-12-11",
       "periodo_ini": "2016-12-12",
-      "sha256": "93a83928fec9882a4ed9347e2dc219e2ee408a37c00d5ea42de93a3b4b5e825b",
-      "sha256_bruto": "00a3f40078e6565d47a2d856cbe2d3eb2502c085f3979fbc88736ffafb723cf0",
-      "sha256_dados": "efa2414cda43ae6e57f7e3810ec73398b21afb8cf378094a9084d7a246160ea9",
+      "sha256": "b99258d626506146aa6788ede9996f146573e4fa60b69a3fc47ab0fcf57daf2d",
+      "sha256_bruto": "82e556a55d9a5b313eb1979835913c3d8c36c10e6daf02908f4de069adfb9e50",
+      "sha256_dados": "1976581a57c6ec81620fad7364cec5b35bfe15b323e87b2120fffa50c0363bf1",
       "status": "ok",
       "url": "https://query1.finance.yahoo.com/v8/finance/chart/SB=F?range=10y&interval=1d",
-      "versao_fonte": "2026-12-10"
+      "versao_fonte": "2026-12-11"
     }
   },
-  "gerado_em": "2026-12-10T22:53:42Z",
+  "gerado_em": "2026-12-11T23:37:21Z",
   "versao_manifesto": 1
 }
