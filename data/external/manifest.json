@@ -2,38 +2,38 @@
   "fontes": {
     "bcb_sgs": {
       "arquivo": "bcb_sgs.parquet",
-      "coletado_em": "2026-12-18T12:52:12Z",
+      "coletado_em": "2026-12-19T12:16:45Z",
       "erro": null,
       "licenca": "Open Data Commons Open Database License (ODbL), Portal de Dados Abertos do Banco Central do Brasil; citar a fonte",
-      "linhas": 6771,
-      "periodo_fim": "2026-12-17",
+      "linhas": 6772,
+      "periodo_fim": "2026-12-18",
       "periodo_ini": "2000-01-03",
-      "sha256": "72eeb8f1654681c11f3f4043e6ed8e1da4e2bad3a267de894d4cdd5300386fe8",
-      "sha256_bruto": "39dde839afa393d6d069f3bf346e00b1f3f08c2dba3c5f26d59a6836fc9a5e97",
-      "sha256_dados": "0c41593d69c6ed37ad45a1a888459b4695e65e008a12413331cf8c2df4684990",
+      "sha256": "6a58658df85eded771a402a8325920872d271dd5a5a05b507c3bd15f50cbf1a7",
+      "sha256_bruto": "f33c9723cd6a2ea8bb35b7a488564c7e86f0d1aeeb8b13979d91c10915b9f0d9",
+      "sha256_dados": "f4a96bea508d99b5baeba3205dbb7969fd52e99c584b20c66a660aec2f2a0c87",
       "status": "ok",
       "url": "https://api.bcb.gov.br/dados/serie/bcdata.sgs.1/dados",
-      "versao_fonte": "2026-12-17"
+      "versao_fonte": "2026-12-18"
     },
     "cftc": {
       "arquivo": "cftc.parquet",
-      "coletado_em": "2026-12-18T12:52:26Z",
+      "coletado_em": "2026-12-19T12:17:13Z",
       "erro": null,
       "licenca": "Domínio público (dados do governo dos EUA); citar a CFTC",
-      "linhas": 3120,
-      "periodo_fim": "2026-12-14",
+      "linhas": 3125,
+      "periodo_fim": "2026-12-16",
       "periodo_ini": "2015-01-06",
-      "sha256": "2f05b0937d627bbf17f08a8de64e137ed9cf442d8e6f8d46be9fbfd976e87bcc",
-      "sha256_bruto": "a03a445241c77628bfdea5c848c327deb545026022143390e41ccf0d16c5a2c1",
-      "sha256_dados": "979e0e1fe0f90593c1bd6ab13d5a16c904f0bac3939172e55b2cb45e90e5f957",
+      "sha256": "e789414c58e494dfa3525333c1c52a7b0ba258718b143461cf49e9dd410f3732",
+      "sha256_bruto": "fca339960cffc8f994ede088c0dc6d2fba44e0f298b6114f43155c71ccbdfbe7",
+      "sha256_dados": "03c93af35166b3273a2d81ef81fbb1a8ce6f7ca403e7820aefd3916ea0eb7875",
       "status": "ok",
       "url": "https://www.cftc.gov/files/dea/history/fut_disagg_txt_{ano}.zip",
-      "versao_fonte": "2026-12-14"
+      "versao_fonte": "2026-12-16"
     },
     "fred": {
       "arquivo": "fred.parquet",
       "coletado_em": "2026-12-18T12:52:21Z",
-      "erro": null,
+      "erro": "HTTPError: 403 Client Error: Forbidden for url: https://fred.stlouisfed.org/graph/fredgraph.csv?id=PSUGAISAUSDM",
       "licenca": "Série do FMI com direitos autorais, reproduzida no FRED com permissão; uso além do pessoal exige permissão do FMI",
       "linhas": 419,
       "periodo_fim": "2026-11-01",
@@ -41,7 +41,7 @@
       "sha256": "9a00198eaa46ad3d7b2c191833bc17398bf81c95b192e56d51bf07cb81c542f8",
       "sha256_bruto": "136fe21881ba6f62fa263bae08c86c29f062e5ed165005f9327030513d604542",
       "sha256_dados": "ce3e2ffd4e9a9291bc1b70a4ba4260082ceef57fb537e04fa2685cbc202ee674",
-      "status": "ok",
+      "status": "falha",
       "url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=PSUGAISAUSDM",
       "versao_fonte": "2026-11-01"
     },
@@ -91,6 +91,6 @@
       "versao_fonte": "2026-12-18"
     }
   },
-  "gerado_em": "2026-12-18T12:52:28Z",
+  "gerado_em": "2026-12-19T12:17:16Z",
   "versao_manifesto": 1
 }
