@@ -2,33 +2,33 @@
   "fontes": {
     "bcb_sgs": {
       "arquivo": "bcb_sgs.parquet",
-      "coletado_em": "2026-12-23T13:53:46Z",
+      "coletado_em": "2026-12-24T13:57:36Z",
       "erro": null,
       "licenca": "Open Data Commons Open Database License (ODbL), Portal de Dados Abertos do Banco Central do Brasil; citar a fonte",
-      "linhas": 6774,
-      "periodo_fim": "2026-12-22",
+      "linhas": 6775,
+      "periodo_fim": "2026-12-23",
       "periodo_ini": "2000-01-03",
-      "sha256": "b72d806560ca6439c03b63533e7cb8568b21cc6637548ec7683ba913906772b3",
-      "sha256_bruto": "c870c3fd232e20556a569ba9b961c8197e4d2dec5024bac92920d4006a6a02f0",
-      "sha256_dados": "ba8c01b9e736f609b24899b853606e4f485d7f08ff06adc806ca17cf629b5b9e",
+      "sha256": "710eb16962dfd7d02348bb5be6bd5b0123b86b823e1367eb9c07534ff4f8147b",
+      "sha256_bruto": "4a2440f8fa070c2606168cf8f5d01432289cae9c102328d7eca1f52f0b1050cf",
+      "sha256_dados": "d2cbca6f13b6e94091813a5a6f04fb2ab965bd8392576cce886160226cd37efc",
       "status": "ok",
       "url": "https://api.bcb.gov.br/dados/serie/bcdata.sgs.1/dados",
-      "versao_fonte": "2026-12-22"
+      "versao_fonte": "2026-12-23"
     },
     "cftc": {
       "arquivo": "cftc.parquet",
-      "coletado_em": "2026-12-19T12:17:13Z",
+      "coletado_em": "2026-12-24T13:57:51Z",
       "erro": null,
       "licenca": "Domínio público (dados do governo dos EUA); citar a CFTC",
-      "linhas": 3125,
-      "periodo_fim": "2026-12-16",
+      "linhas": 3130,
+      "periodo_fim": "2026-12-21",
       "periodo_ini": "2015-01-06",
-      "sha256": "e789414c58e494dfa3525333c1c52a7b0ba258718b143461cf49e9dd410f3732",
-      "sha256_bruto": "fca339960cffc8f994ede088c0dc6d2fba44e0f298b6114f43155c71ccbdfbe7",
-      "sha256_dados": "03c93af35166b3273a2d81ef81fbb1a8ce6f7ca403e7820aefd3916ea0eb7875",
+      "sha256": "99ff5a3ef30db8ae172bf33a54a016680e3facd47a3de470dde7c7d6172fbbe2",
+      "sha256_bruto": "241e423783f29bef91224b56f0c3695a2ba2218cdc96b06a36f297bbc680fc29",
+      "sha256_dados": "c3ea624150098cf43ebd95576c41d7d71dff2b6e6feff1643924c29ea606afe3",
       "status": "ok",
       "url": "https://www.cftc.gov/files/dea/history/fut_disagg_txt_{ano}.zip",
-      "versao_fonte": "2026-12-16"
+      "versao_fonte": "2026-12-21"
     },
     "fred": {
       "arquivo": "fred.parquet",
@@ -77,20 +77,20 @@
     },
     "yahoo": {
       "arquivo": "yahoo.parquet",
-      "coletado_em": "2026-12-23T13:53:49Z",
+      "coletado_em": "2026-12-24T13:57:45Z",
       "erro": null,
       "licenca": "Fonte não oficial; os termos do Yahoo Finance não permitem coleta automática nem uso comercial sem autorização",
       "linhas": 2515,
-      "periodo_fim": "2026-12-23",
-      "periodo_ini": "2016-12-23",
-      "sha256": "3af752fe1f74992060f98753ff4f7b4165aaa8b9a708fc0bee97eb267a46ff00",
-      "sha256_bruto": "bfcac4a8a1cce6622d705a5213e74e9059d0d868880d3e04535d38a8f9ce5fc7",
-      "sha256_dados": "174a5d643bb2a50171232913b0cd3a1be4d105b23ac1a289462defd44ef434aa",
+      "periodo_fim": "2026-12-24",
+      "periodo_ini": "2016-12-27",
+      "sha256": "3a89b47057a75b70d62aa219aae39f76436621bbb9ea2f011ef0638fe4cd07e6",
+      "sha256_bruto": "595911ffffce93db9b45e3172fe94252b9ff3a1a014825014f8d051db688dee9",
+      "sha256_dados": "db8138d8785f75281ca71734744e54fca9bd53c1cdab8dd159bff20b0dadd6c2",
       "status": "ok",
       "url": "https://query1.finance.yahoo.com/v8/finance/chart/SB=F?range=10y&interval=1d",
-      "versao_fonte": "2026-12-23"
+      "versao_fonte": "2026-12-24"
     }
   },
-  "gerado_em": "2026-12-23T13:53:56Z",
+  "gerado_em": "2026-12-24T13:57:54Z",
   "versao_manifesto": 1
 }
