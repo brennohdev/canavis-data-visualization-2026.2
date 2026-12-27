@@ -77,20 +77,20 @@
     },
     "yahoo": {
       "arquivo": "yahoo.parquet",
-      "coletado_em": "2026-12-25T13:53:36Z",
+      "coletado_em": "2026-12-27T13:25:28Z",
       "erro": null,
       "licenca": "Fonte não oficial; os termos do Yahoo Finance não permitem coleta automática nem uso comercial sem autorização",
       "linhas": 2515,
       "periodo_fim": "2026-12-24",
       "periodo_ini": "2016-12-27",
-      "sha256": "c9bb453ae263975a9d6704eccc2909dc4ade66099d0b3ffdb8834a129fcd6e35",
-      "sha256_bruto": "13933fea19f6734c89f4178362709b0316275a40d31f47e7482e79c7789c136f",
-      "sha256_dados": "7219a2a6657f8082b7171245ad7434772fabcf7ae7b7e2d4f3ca1009e76086b0",
+      "sha256": "2cdd7c1b2a59ced39543effb103f98797895eb1381fa4b39d3d93b80d1abc1f0",
+      "sha256_bruto": "3f9a00f635480130e1534fbc1a1b96e51d14f55a552771a94831dff8c0ac4205",
+      "sha256_dados": "88238dbace903d5b6007be8d291f105df8738683a6579062e2d6687c4dd96509",
       "status": "ok",
       "url": "https://query1.finance.yahoo.com/v8/finance/chart/SB=F?range=10y&interval=1d",
       "versao_fonte": "2026-12-24"
     }
   },
-  "gerado_em": "2026-12-25T13:53:41Z",
+  "gerado_em": "2026-12-27T13:25:35Z",
   "versao_manifesto": 1
 }
